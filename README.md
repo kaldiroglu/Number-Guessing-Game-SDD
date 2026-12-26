@@ -27,7 +27,7 @@ the git history shows what was decided and when.
 | Stage | Question it answers | File | Status |
 |---|---|---|---|
 | 1. Plan | What do we want, and why? | `intent/intent.md` | accepted 2026-12-27 |
-| 2. Design | What exactly must the game do? | `spec/spec.md` | not started |
+| 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 |
 | 3. Build | How will we build it, and in what order? | `plan/plan.md`, `CLAUDE.md`, then the code | not started |
 | 4. Test | How do we know it works? | the tests and `Test.md` | not started |
 | 5. Deploy | Is it good enough to release? | `REVIEW.md` | not started |
