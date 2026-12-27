@@ -1,0 +1,37 @@
+@startuml
+!include style.iuml
+title Use case 3: See all history
+
+actor Admin
+participant "Browser page" as Page
+participant GameServer
+participant AdminPassword
+participant AdminSessions
+participant GameHistory
+
+Admin -> Page : enters the password
+Page -> GameServer : POST /api/admin/sign-in\n{password}
+GameServer -> AdminPassword : matches(password)
+AdminPassword --> GameServer : true or false
+
+alt the password is wrong (NG-Adm.4)
+  GameServer --> Page : 401
+  Page --> Admin : "Wrong password"
+else the password is correct
+  GameServer -> AdminSessions : open()
+  AdminSessions --> GameServer : token
+  GameServer --> Page : 204 with the token in a cookie
+  note right of Page : The browser sends the cookie\nwith every later request.
+
+  Page -> GameServer : GET /api/admin/players
+  GameServer -> AdminSessions : isOpen(token)
+  AdminSessions --> GameServer : true
+  GameServer -> GameHistory : players()
+  GameHistory --> GameServer : all players
+  GameServer --> Page : 200 [names]
+  Page --> Admin : shows the players (NG-Adm.3)
+
+  Admin -> Page : chooses a player
+  ref over Page, GameHistory : The list and the details work as in\n"Use case 2: See my history",\nafter the same isOpen(token) check
+end
+@enduml

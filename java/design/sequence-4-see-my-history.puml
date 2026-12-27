@@ -1,0 +1,23 @@
+@startuml
+!include style.iuml
+title Use case 2: See my history
+
+actor Player
+participant "Browser page" as Page
+participant GameServer
+participant GameHistory
+
+Player -> Page : enters a name, presses "My history"
+Page -> GameServer : GET /api/history?name=Ada
+GameServer -> GameHistory : gamesOf(player)
+GameHistory --> GameServer : the player's games, newest first
+GameServer --> Page : 200 [{id, date, secret, result, tries, totalTime}, ...]
+Page --> Player : shows the list (NG-His.3)
+
+Player -> Page : presses "Details" next to a game
+Page -> GameServer : GET /api/history/{id}
+GameServer -> GameHistory : find(id)
+GameHistory --> GameServer : the finished game with its turns
+GameServer --> Page : 200 {turns: [{guess, answer, timeTaken}, ...]}
+Page --> Player : shows each guess, answer and time (NG-His.4)
+@enduml

@@ -1,0 +1,20 @@
+' Shared look of all diagrams in this folder.
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #37474F
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #BCAA7A
+skinparam class {
+  BackgroundColor #F5F9FC
+  BorderColor #37474F
+}
+skinparam sequence {
+  LifeLineBorderColor #78909C
+  ParticipantBackgroundColor #F5F9FC
+  ParticipantBorderColor #37474F
+  GroupBackgroundColor #ECEFF1
+}
+hide empty members

@@ -1,0 +1,34 @@
+@startuml
+!include style.iuml
+title The packages and which one uses which
+
+package "dev.kaldiroglu.numbergame" as root {
+  class Main
+}
+package "dev.kaldiroglu.numbergame.web" as web {
+  class GameServer
+}
+package "dev.kaldiroglu.numbergame.history" as history {
+  class GameHistory
+}
+package "dev.kaldiroglu.numbergame.admin" as admin {
+  class AdminPassword
+}
+package "dev.kaldiroglu.numbergame.game" as game {
+  class Game
+}
+
+root ..> web
+root ..> history
+root ..> admin
+web ..> history
+web ..> admin
+web ..> game
+history ..> game
+
+note bottom of game
+  The rules of the game.
+  This package uses none of the others,
+  so it can be tested alone.
+end note
+@enduml

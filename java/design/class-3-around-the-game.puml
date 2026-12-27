@@ -1,0 +1,82 @@
+@startuml
+!include style.iuml
+title The classes around the game: start, web, history and admin
+skinparam nodesep 60
+skinparam ranksep 70
+
+package "numbergame" {
+  class Main {
+    + {static} main(args : String[]) : void
+  }
+  class Options <<record>> {
+    + port : int
+    + dataFolder : Path
+    + resetAdminPassword : boolean
+    + {static} parse(args : String[]) : Options
+  }
+}
+
+package "web" {
+  class GameServer {
+    + start() : void
+    + stop() : void
+  }
+  class GamesInProgress {
+    + start(player : PlayerName, timeLimit : Duration) : Game
+    + find(id : String) : Optional<Game>
+    + endExpiredGames() : void
+  }
+  class AdminSessions {
+    + open() : String
+    + isOpen(token : String) : boolean
+    + closeAll() : void
+  }
+}
+
+package "history" {
+  class GameHistory {
+    - file : Path
+    + save(game : FinishedGame) : void
+    + gamesOf(player : PlayerName) : List<FinishedGame>
+    + find(id : String) : Optional<FinishedGame>
+    + players() : List<PlayerName>
+    + bestOf(player : PlayerName) : Optional<FinishedGame>
+    + bestOfAll() : Optional<FinishedGame>
+  }
+}
+
+package "admin" {
+  class AdminPassword {
+    - file : Path
+    + isSet() : boolean
+    + set(password : String) : void
+    + matches(password : String) : boolean
+    + change(current : String, replacement : String) : PasswordChange
+  }
+  enum PasswordChange {
+    CHANGED
+    WRONG_PASSWORD
+    TOO_SHORT
+  }
+}
+
+package "game" {
+  class Game
+  class FinishedGame <<record>>
+  class BestGame
+}
+
+Main ..> Options : reads
+Main ..> GameServer : starts
+Main ..> GameHistory : creates
+Main ..> AdminPassword : creates
+GameServer *--> GamesInProgress
+GameServer *--> AdminSessions
+GameServer --> GameHistory
+GameServer --> AdminPassword
+GamesInProgress o--> Game : holds many
+GamesInProgress --> GameHistory : saves ended games
+GameHistory ..> FinishedGame : saves and reads
+GameHistory ..> BestGame : finds records with
+AdminPassword ..> PasswordChange : returns
+@enduml

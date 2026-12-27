@@ -1,0 +1,52 @@
+@startuml
+!include style.iuml
+title Use case 1, Play the game: making a guess
+
+actor Player
+participant "Browser page" as Page
+participant GameServer
+participant "game : Game" as Game
+participant "GameNumber" as GameNumber
+participant GameHistory
+
+Player -> Page : enters 1234
+Page -> GameServer : POST /api/games/{id}/guesses\n{guess: "1234"}
+GameServer -> Game : submit("1234")
+activate Game
+
+alt the game has ended, or the time limit has just passed (NG-End.4, NG-End.5)
+  Game --> GameServer : GameOver
+  GameServer --> Page : 409 {result, secret}
+  Page --> Player : shows how the game ended
+else the guess is invalid (NG-Gue.2)
+  Game -> GameNumber : problemIn("1234")
+  GameNumber --> Game : a problem
+  Game -> Game : restart the time limit only
+  Game --> GameServer : Refused(problem)
+  GameServer --> Page : 400 {error}
+  Page --> Player : explains the problem
+else the guess is valid
+  Game -> GameNumber : problemIn("1234")
+  GameNumber --> Game : nothing
+  Game -> GameNumber : secret.answerTo(guess)
+  GameNumber --> Game : Answer
+  Game -> Game : add a Turn with the time taken,\nrestart both times
+  opt the answer is +4 (NG-End.1)
+    Game -> Game : stop the clock, result = WON
+    Game -> GameHistory : whenEnded: save(finishedGame)
+  end
+  Game --> GameServer : Answered(turn)
+  opt the game was won (NG-End.2)
+    GameServer -> GameHistory : bestOf(player)
+    GameHistory --> GameServer : is it this game?
+  end
+  GameServer --> Page : 200 {answer, result, ...}
+  Page --> Player : shows the answer, or the congratulation
+end
+deactivate Game
+
+note over Game, GameHistory
+  Game does not know GameHistory. It is given a function to call when it ends (whenEnded),
+  and that function saves the game. This keeps the game package independent.
+end note
+@enduml

@@ -1,0 +1,64 @@
+# Design diagrams of the Java version
+
+**Model:** Claude Opus 5.6
+**Created:** 2026-12-27
+
+Status: accepted together with the plan, 2026-12-27. These diagrams show the design that
+`java/plan/plan.md` describes. If the code turns out differently, the diagram is updated
+in the same commit.
+
+## How to read them
+
+- A **class diagram** shows the parts of the program and how they are connected. It does not show time.
+- A **sequence diagram** shows one use case as a conversation. Time runs from top to bottom. A solid
+  arrow is a request or a call, and a dashed arrow is the reply.
+- In a sequence diagram, `alt` means that one of several cases happens, `opt` means that something
+  happens only under a condition, and `loop` means that it repeats.
+- Codes such as NG-End.2 are requirements in `spec/spec.md`.
+
+A good order for a lesson: class diagram 1 for the overview, class diagram 2 for the rules, then
+sequence diagram 2, which shows those rules at work.
+
+## Class diagrams
+
+### 1. The packages
+
+![The packages](class-1-packages.svg)
+
+### 2. The rules of the game
+
+`Game` is one game being played. `FinishedGame` is what remains when it ends, and it never changes.
+
+![The game package](class-2-game.svg)
+
+### 3. The classes around the game
+
+![The classes around the game](class-3-around-the-game.svg)
+
+## Sequence diagrams
+
+### Use case 1: Play the game
+
+![Starting a game](sequence-1-start-a-game.svg)
+
+![Making a guess](sequence-2-make-a-guess.svg)
+
+![Ending without a win](sequence-3-end-without-a-win.svg)
+
+### Use case 2: See my history
+
+![See my history](sequence-4-see-my-history.svg)
+
+### Use case 3: See all history
+
+![The admin sees all history](sequence-5-admin-sees-all-history.svg)
+
+![The admin changes the password](sequence-6-admin-changes-password.svg)
+
+## Making the pictures again
+
+The `.puml` files are the sources, written for PlantUML. After changing one, run this in this folder:
+
+```bash
+plantuml -tsvg *.puml && plantuml -tpng *.puml
+```

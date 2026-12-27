@@ -1,0 +1,39 @@
+@startuml
+!include style.iuml
+title Use case 1, Play the game: ending without a win
+
+actor Player
+participant "Browser page" as Page
+participant GameServer
+participant GamesInProgress
+participant "game : Game" as Game
+participant GameHistory
+
+== The player gives up (NG-End.3) ==
+Player -> Page : presses "Give up"
+Page -> GameServer : POST /api/games/{id}/give-up
+GameServer -> Game : giveUp()
+Game -> Game : stop the clock, result = GIVEN_UP
+Game -> GameHistory : whenEnded: save(finishedGame)
+GameServer --> Page : 200 {result, secret, tries}
+Page --> Player : shows the number and the tries
+
+== The player has left (NG-End.4) ==
+loop every second
+  GamesInProgress -> GamesInProgress : endExpiredGames()
+  GamesInProgress -> Game : endIfTimeLimitPassed()
+  opt the time limit has passed
+    Game -> Game : stop the clock, result = ABANDONED
+    Game -> GameHistory : whenEnded: save(finishedGame)
+  end
+end
+note over GamesInProgress, Game
+  This runs in the program, not on the page,
+  so it also works when the browser is closed (D11).
+end note
+opt the page is still open
+  Page -> GameServer : GET /api/games/{id}
+  GameServer --> Page : 200 {result, secret}
+  Page --> Player : shows the reason and the number
+end
+@enduml

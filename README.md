@@ -28,7 +28,7 @@ the git history shows what was decided and when.
 |---|---|---|---|
 | 1. Plan | What do we want, and why? | `intent/intent.md` | accepted 2026-12-27 |
 | 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 |
-| 3. Build | How will we build it, and in what order? | `plan/plan.md`, `CLAUDE.md`, then the code | not started |
+| 3. Build | How will we build it, and in what order? | `java/plan/plan.md`, `java/design/`, `CLAUDE.md`, then the code | plan accepted 2026-12-27 |
 | 4. Test | How do we know it works? | the tests and `Test.md` | not started |
 | 5. Deploy | Is it good enough to release? | `REVIEW.md` | not started |
 | 6. Maintain | What did we learn from using it? | the next `intent.md` | not started |
@@ -45,7 +45,8 @@ The full description is in `intent/intent.md`.
 
 ## Architecture
 
-Not decided yet. It is decided in Stage 3 and recorded in `plan/plan.md`.
+Plain Java 25 with the web server included in the JDK, and no framework. `java/plan/plan.md` records
+the decisions, and `java/design/` shows them as diagrams.
 
 ## Run it with
 

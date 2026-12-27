@@ -1,0 +1,99 @@
+@startuml
+!include style.iuml
+title The game package: the rules
+
+class Game {
+  - id : String
+  - player : PlayerName
+  - secret : GameNumber
+  - timeLimit : Duration
+  - clock : Clock
+  - whenEnded : Consumer<FinishedGame>
+  + submit(input : String) : GuessOutcome
+  + giveUp() : void
+  + endIfTimeLimitPassed() : void
+  + turns() : List<Turn>
+  + elapsedTime() : Duration
+  + finished() : Optional<FinishedGame>
+}
+
+class GameNumber <<record>> {
+  + digits : String
+  + {static} problemIn(input : String) : Optional<NumberProblem>
+  + {static} random(random : RandomGenerator) : GameNumber
+  + answerTo(guess : GameNumber) : Answer
+}
+
+enum NumberProblem {
+  NOT_FOUR_DIGITS
+  STARTS_WITH_ZERO
+  REPEATED_DIGIT
+}
+
+class Answer <<record>> {
+  + inPlace : int
+  + misplaced : int
+  + isWin() : boolean
+  + toString() : String
+}
+
+class Turn <<record>> {
+  + guess : GameNumber
+  + answer : Answer
+  + timeTaken : Duration
+}
+
+class PlayerName <<record>> {
+  + text : String
+  + isSamePlayerAs(other : PlayerName) : boolean
+}
+
+class FinishedGame <<record>> {
+  + id : String
+  + player : PlayerName
+  + date : LocalDate
+  + secret : GameNumber
+  + result : Result
+  + totalTime : Duration
+  + turns : List<Turn>
+  + tries() : int
+}
+
+enum Result {
+  WON
+  GIVEN_UP
+  ABANDONED
+}
+
+class BestGame {
+  + {static} of(games : List<FinishedGame>) : Optional<FinishedGame>
+}
+
+interface GuessOutcome <<sealed>>
+class Answered <<record>> {
+  + turn : Turn
+}
+class Refused <<record>> {
+  + problem : NumberProblem
+}
+class GameOver <<record>>
+
+GuessOutcome <|.. Answered
+GuessOutcome <|.. Refused
+GuessOutcome <|.. GameOver
+
+Game --> PlayerName : player
+Game --> GameNumber : secret
+Game *--> "0..*" Turn
+Game ..> GuessOutcome : returns
+Game ..> FinishedGame : creates when it ends
+Turn --> GameNumber : guess
+Turn --> Answer
+GameNumber ..> NumberProblem
+GameNumber ..> Answer : creates
+FinishedGame --> Result
+FinishedGame *--> "0..*" Turn
+BestGame ..> FinishedGame : compares
+Answered --> Turn
+Refused --> NumberProblem
+@enduml
