@@ -178,6 +178,17 @@ class GameServerTest {
     }
 
     @Test
+    @DisplayName("NG-Rec.1: a win updates the records at the top of the page")
+    void updatesTheRecordsAfterAWin() {
+        String id = startGame("Ada");
+        guess(id, "1234");
+        Reply reply = guess(id, "5174");
+
+        assertEquals(2, reply.body().path("yourBest").path("tries").asInt());
+        assertEquals("Ada", reply.body().path("bestOfAll").path("player").asString(""));
+    }
+
+    @Test
     @DisplayName("NG-End.2: a win that is not the player's best is not called the best")
     void doesNotPraiseAWorseGame() {
         win(startGame("Ada"));

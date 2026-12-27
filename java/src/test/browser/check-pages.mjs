@@ -1,0 +1,247 @@
+// Plays the game in a real browser, against the real program, as a person would.
+//
+// Needs: Node.js, Google Chrome, the package puppeteer-core, and java/target/number-game.jar.
+// Test.md shows how to run it.
+//
+// The program is started with its own temporary folder and port, so real saved games are not touched.
+import { spawn } from "node:child_process";
+import { mkdtempSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import puppeteer from "puppeteer-core";
+
+const PORT = 18080;
+const ADDRESS = `http://localhost:${PORT}/`;
+const PASSWORD = "first-secret";
+const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const jar = resolve(dirname(fileURLToPath(import.meta.url)), "../../../target/number-game.jar");
+const shots = resolve(process.argv[2] ?? "screenshots");
+const data = mkdtempSync(join(tmpdir(), "number-game-"));
+mkdirSync(shots, { recursive: true });
+
+let failures = 0;
+function check(ids, what, ok, seen = "") {
+  console.log(`${ok ? "ok  " : "FAIL"}  ${ids}: ${what}${ok ? "" : `  (seen: ${seen})`}`);
+  if (!ok) failures++;
+}
+const wait = (millis) => new Promise((done) => setTimeout(done, millis));
+
+/** Starts the program. The typed lines answer its questions. Returns the process and its output. */
+async function startProgram(typed) {
+  const program = spawn("java", ["-jar", jar, "--port", PORT, "--data", data]);
+  const output = { text: "" };
+  program.stdout.on("data", (part) => (output.text += part));
+  program.stderr.on("data", (part) => (output.text += part));
+  program.stdin.end(typed);
+  for (let i = 0; i < 100 && !output.text.includes("is running"); i++) await wait(100);
+  return { program, output };
+}
+async function stopProgram(program) {
+  const ended = new Promise((done) => program.once("exit", done));
+  program.kill();
+  await ended;
+}
+
+const answerTo = (secret, guess) => {
+  const plus = [...guess].filter((d, i) => secret[i] === d).length;
+  const minus = [...guess].filter((d) => secret.includes(d)).length - plus;
+  return plus + minus === 0 ? "0" : [plus && `+${plus}`, minus && `-${minus}`].filter(Boolean).join(" ");
+};
+const allNumbers = [...Array(9000).keys()].map((n) => String(n + 1000)).filter((n) => new Set(n).size === 4);
+
+const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
+const errors = [];
+async function newPlayerPage() {
+  const context = await browser.createBrowserContext(); // like another person's browser
+  const page = await context.newPage();
+  await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(ADDRESS);
+  await page.waitForSelector("#start:not([hidden])");
+  return page;
+}
+const textOf = (page, selector) => page.$eval(selector, (e) => e.textContent.trim());
+const visible = (page, selector) => page.$eval(selector, (e) => e.offsetParent !== null);
+const type = async (page, selector, value) => {
+  await page.$eval(selector, (e) => (e.value = ""));
+  await page.type(selector, value);
+};
+const start = async (page, name, seconds) => {
+  await type(page, "#name", name);
+  await type(page, "#time-limit", seconds);
+  await page.click("#start-form [type=submit]");
+};
+const guess = async (page, digits) => {
+  await type(page, "#guess", digits);
+  await page.click("#guess-form [type=submit]");
+  await wait(150);
+};
+const turns = (page) => page.$$eval("#turns tr", (rows) => rows.map((r) => [...r.cells].map((c) => c.textContent)));
+/** Finds the number by reasoning from the answers. */
+async function solve(page) {
+  let possible = allNumbers;
+  while (!(await visible(page, "#ending"))) {
+    const next = possible[0];
+    await guess(page, next);
+    const [, , answer] = (await turns(page)).at(-1);
+    possible = possible.filter((secret) => secret !== next && answerTo(secret, next) === answer);
+  }
+}
+const shot = (page, name) => page.screenshot({ path: join(shots, name + ".png") });
+
+let { program, output } = await startProgram(`${PASSWORD}\n${PASSWORD}\n`);
+try {
+  check("NG-Adm.1", "the first start asks for the admin password", output.text.includes("Admin password"), output.text);
+  check("NG-Host.1, NG-His.5", "the start message shows the address and the folder",
+    output.text.includes(`http://localhost:${PORT}`) && output.text.includes(data), output.text);
+
+  // Start page
+  const ada = await newPlayerPage();
+  check("NG-Lang.4", "the first visit is in English", (await textOf(ada, "h1")) === "Number Guessing Game");
+  check("NG-Start.6", "the nickname note is visible", (await textOf(ada, "#name-note")) === "You can use a nickname");
+  check("NG-Start.4", "the time limit offered is 60", (await ada.$eval("#time-limit", (e) => e.value)) === "60");
+  await shot(ada, "1-start");
+  await start(ada, "", "60");
+  await wait(200);
+  check("NG-Start.2", "an empty name is explained", (await textOf(ada, "#problem")).includes("1 to 30"));
+  await start(ada, "Ada", "5");
+  await wait(200);
+  check("NG-Start.5", "a wrong time limit is explained", (await textOf(ada, "#problem")).includes("10 to 600"));
+
+  // Playing
+  await start(ada, "Ada", "60");
+  await ada.waitForSelector("#game:not([hidden])");
+  check("NG-Rec.3", "without a won game both records say so",
+    (await textOf(ada, "#your-best")) === "No record yet" && (await textOf(ada, "#best-of-all")) === "No record yet");
+  const before = await textOf(ada, "#clock");
+  await wait(2200);
+  const after = await textOf(ada, "#clock");
+  check("NG-Time.1", "the clock moves every second", before === "0:00" && ["0:02", "0:03"].includes(after), `${before} ${after}`);
+  await guess(ada, "1123");
+  check("NG-Gue.2", "an invalid guess is explained and not listed",
+    (await textOf(ada, "#problem")) === "All 4 digits must be different." && (await turns(ada)).length === 0);
+  await guess(ada, "1234");
+  await guess(ada, "5678");
+  check("NG-Gue.5", "earlier guesses stay visible", (await turns(ada)).map((t) => t[1]).join() === "1234,5678");
+  await shot(ada, "2-game");
+
+  // Language during a game
+  const clockBefore = await textOf(ada, "#clock");
+  await ada.type("#guess", "98");
+  await ada.click("#turkish");
+  check("NG-Lang.1, NG-Lang.2", "the switch changes the game page to Turkish",
+    (await textOf(ada, "h1")) === "Sayı Tahmin Oyunu" && (await textOf(ada, "#give-up")) === "Pes et");
+  check("NG-Lang.3", "guesses, typed digits and clock are kept",
+    (await turns(ada)).length === 2 && (await ada.$eval("#guess", (e) => e.value)) === "98"
+      && (await textOf(ada, "#clock")) >= clockBefore);
+  await shot(ada, "3-game-turkish");
+  await ada.click("#english");
+
+  // Winning
+  await solve(ada);
+  const winText = await textOf(ada, "#ending-text");
+  check("NG-End.1", "a win shows name, number, tries and time", (await textOf(ada, "#ending-title")) === "Brilliant, Ada!"
+    && /^You found \d{4} in \d+ tr(y|ies) and \d+:\d\d\.$/.test(winText), winText);
+  check("NG-End.2", "the first win is the best game", await visible(ada, "#best-so-far"));
+  check("NG-Rec.1", "the win is shown as the new record", (await textOf(ada, "#your-best")) !== "No record yet"
+    && (await textOf(ada, "#best-of-all")).startsWith("Ada, "));
+  const stopped = await textOf(ada, "#clock");
+  await wait(1500);
+  check("NG-Time.1", "the clock stops at the end", (await textOf(ada, "#clock")) === stopped);
+  check("NG-End.5", "after the end no guess can be entered", !(await visible(ada, "#guess-form")));
+  await wait(700);
+  await shot(ada, "4-won");
+
+  // A second player at the same time, who gives up
+  const grace = await newPlayerPage();
+  await start(grace, "Grace", "10");
+  await grace.waitForSelector("#game:not([hidden])");
+  check("NG-Rec.1", "another player sees the best game of all", (await textOf(grace, "#best-of-all")).startsWith("Ada, ")
+    && (await textOf(grace, "#your-best")) === "No record yet");
+  await ada.click("#play-again");
+  await start(ada, "Ada", "60");
+  await ada.waitForSelector("#game:not([hidden])");
+  await guess(ada, "1234");
+  check("NG-Mul.1", "two people play at the same time", (await turns(ada)).length === 1 && (await turns(grace)).length === 0);
+  await ada.click("#give-up");
+  await wait(200);
+  check("NG-End.3", "giving up shows the number and the tries", /^The number was \d{4}\. You made 1 try\.$/.test(await textOf(ada, "#ending-text")),
+    await textOf(ada, "#ending-text"));
+
+  // The time limit: Grace does nothing
+  await grace.waitForSelector("#ending:not([hidden])", { timeout: 15000 });
+  check("NG-End.4", "the time limit ends the game with the reason and the number",
+    /^There was no guess for 10 seconds\. The number was \d{4}\.$/.test(await textOf(grace, "#ending-text")));
+  await shot(grace, "5-abandoned");
+
+  // History
+  await ada.click("#history-after");
+  await ada.waitForSelector("#history:not([hidden])");
+  const list = await ada.$$eval("#games tr", (rows) => rows.map((r) => r.cells[2].textContent));
+  check("NG-His.3", "the history lists the player's own games, newest first", list.join() === "Given up,Won", list.join());
+  await ada.click("#games tr:last-child button");
+  await ada.waitForSelector("#details:not([hidden])");
+  check("NG-His.4", "the details show each guess with its answer and time",
+    (await ada.$$eval("#details-turns tr:first-child td", (c) => c.map((x) => x.textContent))).slice(0, 2).join() === "1,1234");
+  await shot(ada, "6-history");
+  await ada.click("#turkish");
+  check("NG-Lang.5", "a game played in English is readable in Turkish",
+    (await ada.$$eval("#games tr", (rows) => rows.map((r) => r.cells[2].textContent))).join() === "Pes edildi,Kazanıldı");
+  await ada.reload();
+  await ada.waitForSelector("#start:not([hidden])");
+  check("NG-Lang.4", "the browser remembers the language", (await textOf(ada, "h1")) === "Sayı Tahmin Oyunu");
+
+  // Admin
+  const admin = await newPlayerPage();
+  await admin.click("#to-admin");
+  await admin.waitForSelector("#sign-in:not([hidden])");
+  await type(admin, "#password", "wrong-secret");
+  await admin.click("#sign-in-form [type=submit]");
+  await admin.waitForSelector("#problem:not([hidden])");
+  check("NG-Adm.4", "a wrong password shows nothing", !(await visible(admin, "#players")));
+  await type(admin, "#password", PASSWORD);
+  await admin.click("#sign-in-form [type=submit]");
+  await admin.waitForSelector("#players:not([hidden])");
+  const names = await admin.$$eval("#player-list tr", (rows) => rows.map((r) => r.cells[0].textContent));
+  check("NG-Adm.3", "the admin sees all players", names.sort().join() === "Ada,Grace", names.join());
+  await shot(admin, "7-admin");
+  await admin.click("#player-list tr button");
+  await admin.waitForSelector("#history:not([hidden])");
+  check("NG-Adm.3", "the admin opens a player's games", (await admin.$$("#games tr")).length > 0);
+  await admin.click("#history-back");
+  await type(admin, "#current-password", PASSWORD);
+  await type(admin, "#new-password", "second-secret");
+  await admin.click("#password-form [type=submit]");
+  await admin.waitForSelector("#password-changed:not([hidden])");
+  check("NG-Adm.5", "the admin changes the password", true);
+
+  // A name that looks like HTML must stay text
+  const guest = await newPlayerPage();
+  await start(guest, "<b>Eve</b>", "60");
+  await guest.waitForSelector("#game:not([hidden])");
+  check("Robustness", "a name is never read as HTML", (await textOf(guest, "#player")) === "<b>Eve</b>");
+
+  // Starting the program again
+  await stopProgram(program);
+  ({ program, output } = await startProgram(""));
+  check("NG-Adm.1", "a later start does not ask for the password", !output.text.includes("Admin password") && output.text.includes("is running"), output.text);
+  await type(guest, "#guess", "1234");
+  await guest.click("#guess-form [type=submit]");
+  await wait(300);
+  check("D11", "a game in progress is lost, and the player is told so", (await textOf(guest, "#problem")).includes("no longer available"));
+  const again = await newPlayerPage();
+  await type(again, "#name", "ada");
+  await again.click("#my-history");
+  await again.waitForSelector("#history:not([hidden])");
+  check("NG-His.2, NG-Start.3", "saved games are still there, also for \"ada\"", (await again.$$("#games tr")).length === 2);
+  await again.setViewport({ width: 390, height: 760, deviceScaleFactor: 2 });
+  check("Phone", "the history fits a narrow screen", await again.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    await again.evaluate(() => document.documentElement.scrollWidth));
+  await shot(again, "8-phone");
+  check("Pages", "no script errors", errors.length === 0, errors.join("; "));
+} finally {
+  await Promise.all([browser.close(), stopProgram(program)]);
+}
+console.log(failures === 0 ? "\nALL BROWSER CHECKS PASSED" : `\n${failures} BROWSER CHECKS FAILED`);
+process.exit(failures === 0 ? 0 : 1);

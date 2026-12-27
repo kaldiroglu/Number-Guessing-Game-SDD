@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Number Guessing Game</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Every data-text names a text in en.json and tr.json. app.js fills them in. -->
+  <header>
+    <h1 data-text="title"></h1>
+    <nav aria-label="Language">
+      <button type="button" id="english" lang="en">English</button>
+      <button type="button" id="turkish" lang="tr">Türkçe</button>
+    </nav>
+  </header>
+
+  <main>
+    <p id="problem" role="alert" hidden></p>
+
+    <section id="start" hidden>
+      <form id="start-form" novalidate>
+        <label for="name" data-text="yourName"></label>
+        <input id="name" maxlength="60" autocomplete="off" aria-describedby="name-note">
+        <small id="name-note" data-text="nicknameNote"></small>
+
+        <label for="time-limit" data-text="timeLimit"></label>
+        <input id="time-limit" value="60" inputmode="numeric" maxlength="6" autocomplete="off"
+               aria-describedby="limit-note">
+        <small id="limit-note" data-text="timeLimitNote"></small>
+
+        <div class="buttons">
+          <button type="submit" class="main" data-text="startGame"></button>
+          <button type="button" id="my-history" data-text="myHistory"></button>
+          <button type="button" id="to-admin" class="quiet" data-text="admin"></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="game" hidden>
+      <dl class="records">
+        <div><dt data-text="yourBest"></dt><dd id="your-best"></dd></div>
+        <div><dt data-text="bestOfAll"></dt><dd id="best-of-all"></dd></div>
+      </dl>
+      <div class="status">
+        <p><span data-text="player"></span>: <strong id="player"></strong></p>
+        <p><span data-text="time"></span> <strong id="clock">0:00</strong></p>
+      </div>
+
+      <div id="ending" role="status" hidden>
+        <p id="secret" class="tiles" aria-hidden="true"></p>
+        <h2 id="ending-title"></h2>
+        <p id="ending-text"></p>
+        <p id="best-so-far" data-text="bestSoFar" hidden></p>
+        <div class="buttons">
+          <button type="button" id="play-again" class="main" data-text="playAgain"></button>
+          <button type="button" id="history-after" data-text="myHistory"></button>
+        </div>
+      </div>
+
+      <form id="guess-form" novalidate>
+        <label for="guess" data-text="yourGuess"></label>
+        <input id="guess" inputmode="numeric" maxlength="10" autocomplete="off">
+        <button type="submit" class="main" data-text="guess"></button>
+        <button type="button" id="give-up" data-text="giveUp"></button>
+      </form>
+
+      <table aria-live="polite">
+        <thead><tr><th>#</th><th data-text="guess"></th><th data-text="answer"></th></tr></thead>
+        <tbody id="turns"></tbody>
+      </table>
+    </section>
+
+    <section id="history" hidden>
+      <h2 id="history-title"></h2>
+      <p id="no-games" data-text="noGames" hidden></p>
+      <table id="games-table">
+        <thead><tr>
+          <th data-text="date"></th><th data-text="number"></th><th data-text="result"></th>
+          <th data-text="tries"></th><th data-text="time"></th><th></th>
+        </tr></thead>
+        <tbody id="games"></tbody>
+      </table>
+      <div id="details" hidden>
+        <h3 id="details-title"></h3>
+        <table>
+          <thead><tr>
+            <th>#</th><th data-text="guess"></th><th data-text="answer"></th><th data-text="timeTaken"></th>
+          </tr></thead>
+          <tbody id="details-turns"></tbody>
+        </table>
+      </div>
+      <button type="button" id="history-back" data-text="back"></button>
+    </section>
+
+    <section id="sign-in" hidden>
+      <h2 data-text="admin"></h2>
+      <form id="sign-in-form" novalidate>
+        <label for="password" data-text="password"></label>
+        <input id="password" type="password" autocomplete="current-password">
+        <div class="buttons">
+          <button type="submit" class="main" data-text="signIn"></button>
+          <button type="button" id="sign-in-back" data-text="back"></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="players" hidden>
+      <h2 data-text="players"></h2>
+      <p id="no-players" data-text="noGames" hidden></p>
+      <table><tbody id="player-list"></tbody></table>
+      <h2 data-text="changePassword"></h2>
+      <form id="password-form" novalidate>
+        <label for="current-password" data-text="currentPassword"></label>
+        <input id="current-password" type="password" autocomplete="current-password">
+        <label for="new-password" data-text="newPassword"></label>
+        <input id="new-password" type="password" autocomplete="new-password" aria-describedby="password-note">
+        <small id="password-note" data-text="passwordNote"></small>
+        <p id="password-changed" role="status" data-text="passwordChanged" hidden></p>
+        <div class="buttons">
+          <button type="submit" class="main" data-text="save"></button>
+          <button type="button" id="players-back" data-text="back"></button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

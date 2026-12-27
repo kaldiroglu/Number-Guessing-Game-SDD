@@ -1,0 +1,360 @@
+"use strict";
+
+// The page keeps what it knows in "state" and draws it with render(). A change of language only draws
+// the same state again with other words, so it cannot affect a running game.
+const state = {
+  language: savedLanguage(),
+  screen: "start",
+  problem: null,          // code of the message at the top, for example "REPEATED_DIGIT"
+  game: null,             // the game being played, as described in startGame()
+  history: null,          // {player, games, details, backTo}
+  players: [],
+  passwordChanged: false,
+};
+
+const texts = {};
+const $ = (id) => document.getElementById(id);
+
+// ---- Language
+
+function savedLanguage() {
+  try {
+    return localStorage.getItem("language") === "tr" ? "tr" : "en";
+  } catch {
+    return "en"; // The browser does not allow storage: start in English every time.
+  }
+}
+
+function switchLanguage(language) {
+  state.language = language;
+  try {
+    localStorage.setItem("language", language);
+  } catch {
+    // The choice then lasts only until the page is closed.
+  }
+  render();
+}
+
+/** The text with this name in the current language, with {places} replaced by values. */
+function text(name, values = {}) {
+  return texts[state.language][name].replace(/\{(\w+)\}/g, (place, key) => values[key] ?? place);
+}
+
+/** English needs "1 try" but "2 tries", so such texts exist in two forms. */
+function countedText(name, tries, values = {}) {
+  return text(name + (tries === 1 ? "One" : "Many"), { tries, ...values });
+}
+
+function minutesAndSeconds(millis) {
+  const seconds = Math.floor(millis / 1000);
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+
+// ---- Talking to the program
+
+/** Sends a request. Returns {ok, status, data}. Problems are returned as a code in data.error. */
+async function send(method, address, body) {
+  try {
+    const response = await fetch(address, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    return { ok: response.ok, status: response.status, data: await response.json() };
+  } catch {
+    return { ok: false, status: 0, data: { error: "CONNECTION" } };
+  }
+}
+
+function show(screen) {
+  state.screen = screen;
+  state.problem = null;
+  state.passwordChanged = false;
+  render();
+}
+
+function showProblem(reply) {
+  const known = "problem." + reply.data.error in texts.en;
+  state.problem = known ? reply.data.error : "INTERNAL";
+  render();
+}
+
+// ---- Use case 1: play the game
+
+async function startGame() {
+  const seconds = $("time-limit").value.trim();
+  const timeLimitSeconds = /^\d+$/.test(seconds) ? Number(seconds) : null;
+  const reply = await send("POST", "/api/games", { name: $("name").value, timeLimitSeconds });
+  if (!reply.ok) {
+    showProblem(reply);
+    return;
+  }
+  state.game = {
+    ...reply.data,        // id, player, yourBest, bestOfAll
+    timeLimitSeconds,
+    turns: [],
+    result: null,
+    startedAt: performance.now(),
+    lastGuessAt: performance.now(),
+  };
+  $("guess").value = "";
+  show("game");
+  $("guess").focus();
+}
+
+async function submitGuess() {
+  const game = state.game;
+  const reply = await send("POST", `/api/games/${game.id}/guesses`, { guess: $("guess").value.trim() });
+  if (reply.status === 400) {
+    game.lastGuessAt = performance.now(); // An invalid guess restarts the time limit too.
+    showProblem(reply);
+    $("guess").select();
+  } else {
+    $("guess").value = reply.status === 0 ? $("guess").value : "";
+    updateGame(reply);
+    $(game.result ? "play-again" : "guess").focus();
+  }
+}
+
+async function giveUp() {
+  updateGame(await send("POST", `/api/games/${state.game.id}/give-up`, {}));
+}
+
+/** Takes over what the program says about the game. 409 means that the game had already ended. */
+function updateGame(reply) {
+  if (!reply.ok && reply.status !== 409) {
+    showProblem(reply);
+    return;
+  }
+  const game = state.game;
+  if (reply.data.turns.length > game.turns.length) {
+    game.lastGuessAt = performance.now();
+  }
+  Object.assign(game, reply.data);
+  game.startedAt = performance.now() - reply.data.elapsedMillis;
+  state.problem = null;
+  render();
+}
+
+let askingWhetherItEnded = false;
+
+/** Moves the clock. After the time limit, asks the program whether the game has ended. */
+async function tick() {
+  const game = state.game;
+  if (!game || game.result || state.screen !== "game") {
+    return;
+  }
+  $("clock").textContent = minutesAndSeconds(performance.now() - game.startedAt);
+  const waited = performance.now() - game.lastGuessAt;
+  if (waited >= game.timeLimitSeconds * 1000 && !askingWhetherItEnded) {
+    askingWhetherItEnded = true;
+    updateGame(await send("GET", `/api/games/${game.id}`));
+    askingWhetherItEnded = false;
+  }
+}
+
+// ---- Use case 2: see my history
+
+async function showHistory(name, backTo) {
+  const reply = await send("GET", "/api/history?name=" + encodeURIComponent(name));
+  if (!reply.ok) {
+    showProblem(reply);
+    return;
+  }
+  state.history = { ...reply.data, details: null, backTo };
+  show("history");
+}
+
+async function showDetails(id) {
+  const reply = await send("GET", "/api/history/" + encodeURIComponent(id));
+  if (!reply.ok) {
+    showProblem(reply);
+    return;
+  }
+  state.history.details = reply.data;
+  render();
+  $("details").scrollIntoView({ block: "nearest" });
+}
+
+// ---- Use case 3: see all history
+
+async function showPlayers() {
+  const reply = await send("GET", "/api/admin/players");
+  if (reply.status === 401) {
+    show("sign-in");
+    $("password").focus();
+  } else if (!reply.ok) {
+    showProblem(reply);
+  } else {
+    state.players = reply.data.players;
+    show("players");
+  }
+}
+
+async function signIn() {
+  const reply = await send("POST", "/api/admin/sign-in", { password: $("password").value });
+  $("password").value = "";
+  if (reply.ok) {
+    await showPlayers();
+  } else {
+    showProblem(reply);
+  }
+}
+
+async function changePassword() {
+  const reply = await send("POST", "/api/admin/password", {
+    current: $("current-password").value,
+    replacement: $("new-password").value,
+  });
+  state.passwordChanged = reply.ok;
+  if (reply.ok) {
+    $("current-password").value = "";
+    $("new-password").value = "";
+    state.problem = null;
+    render();
+  } else {
+    showProblem(reply);
+  }
+}
+
+// ---- Drawing
+
+function render() {
+  document.documentElement.lang = state.language;
+  document.title = text("title");
+  for (const element of document.querySelectorAll("[data-text]")) {
+    element.textContent = text(element.dataset.text);
+  }
+  $("english").setAttribute("aria-pressed", state.language === "en");
+  $("turkish").setAttribute("aria-pressed", state.language === "tr");
+  for (const section of document.querySelectorAll("main > section")) {
+    section.hidden = section.id !== state.screen;
+  }
+  $("problem").hidden = !state.problem;
+  $("problem").textContent = state.problem ? text("problem." + state.problem) : "";
+  $("password-changed").hidden = !state.passwordChanged;
+
+  if (state.screen === "game") {
+    renderGame(state.game);
+  } else if (state.screen === "history") {
+    renderHistory(state.history);
+  } else if (state.screen === "players") {
+    $("no-players").hidden = state.players.length > 0;
+    fillTable("player-list", state.players.map((name) =>
+      [name, button("seeGames", () => showHistory(name, "players"))]));
+  }
+}
+
+function renderGame(game) {
+  $("your-best").textContent = game.yourBest ? recordText(game.yourBest) : text("noRecord");
+  $("best-of-all").textContent = game.bestOfAll
+    ? game.bestOfAll.player + ", " + recordText(game.bestOfAll) : text("noRecord");
+  $("player").textContent = game.player;
+  $("clock").textContent = minutesAndSeconds(
+    game.result ? game.elapsedMillis : performance.now() - game.startedAt);
+  fillTable("turns", game.turns.map((turn, index) => [index + 1, turn.guess, turn.answer]));
+
+  $("guess-form").hidden = Boolean(game.result);
+  $("ending").hidden = !game.result;
+  if (!game.result) {
+    return;
+  }
+  $("ending").className = game.result;
+  $("secret").replaceChildren(...[...game.secret].map((digit) => element("span", digit)));
+  $("best-so-far").hidden = !game.bestSoFar;
+  const values = { player: game.player, secret: game.secret, time: minutesAndSeconds(game.elapsedMillis),
+    seconds: game.timeLimitSeconds };
+  if (game.result === "WON") {
+    $("ending-title").textContent = text("won", values);
+    $("ending-text").textContent = countedText("won", game.tries, values);
+  } else if (game.result === "GIVEN_UP") {
+    $("ending-title").textContent = text("givenUp");
+    $("ending-text").textContent = countedText("givenUp", game.tries, values);
+  } else {
+    $("ending-title").textContent = text("abandoned");
+    $("ending-text").textContent = text("abandonedText", values);
+  }
+}
+
+function recordText(best) {
+  return countedText("record", best.tries, { time: minutesAndSeconds(best.totalMillis) });
+}
+
+function renderHistory(history) {
+  $("history-title").textContent = text("historyOf", { player: history.player });
+  $("no-games").hidden = history.games.length > 0;
+  $("games-table").hidden = history.games.length === 0;
+  fillTable("games", history.games.map((game) => [
+    game.date, game.secret, text("result." + game.result), game.tries,
+    minutesAndSeconds(game.totalMillis), button("details", () => showDetails(game.id)),
+  ]));
+  $("details").hidden = !history.details;
+  if (history.details) {
+    $("details-title").textContent = text("detailsOf", history.details.game);
+    fillTable("details-turns", history.details.turns.map((turn, index) =>
+      [index + 1, turn.guess, turn.answer, minutesAndSeconds(turn.millis)]));
+  }
+}
+
+function fillTable(id, rows) {
+  $(id).replaceChildren(...rows.map((cells) => {
+    const row = document.createElement("tr");
+    row.append(...cells.map((cell) => element("td", cell)));
+    return row;
+  }));
+}
+
+/** textContent and append never read a player's name as HTML, so a name cannot contain a script. */
+function element(tag, content) {
+  const created = document.createElement(tag);
+  created.append(content);
+  return created;
+}
+
+function button(textName, action) {
+  const created = element("button", text(textName));
+  created.type = "button";
+  created.addEventListener("click", action);
+  return created;
+}
+
+// ---- Connecting the page with the functions above
+
+function onSubmit(formId, action) {
+  $(formId).addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submit = event.target.querySelector("[type=submit]");
+    submit.disabled = true; // Prevents a second click while the first one is being answered.
+    await action();
+    submit.disabled = false;
+  });
+}
+
+function onClick(id, action) {
+  $(id).addEventListener("click", action);
+}
+
+async function open() {
+  for (const language of ["en", "tr"]) {
+    texts[language] = await (await fetch(`/${language}.json`)).json();
+  }
+  onClick("english", () => switchLanguage("en"));
+  onClick("turkish", () => switchLanguage("tr"));
+  onSubmit("start-form", startGame);
+  onSubmit("guess-form", submitGuess);
+  onSubmit("sign-in-form", signIn);
+  onSubmit("password-form", changePassword);
+  onClick("give-up", giveUp);
+  onClick("play-again", () => show("start"));
+  onClick("my-history", () => showHistory($("name").value, "start"));
+  onClick("history-after", () => showHistory(state.game.player, "start"));
+  onClick("history-back", () => show(state.history.backTo));
+  onClick("to-admin", showPlayers);
+  onClick("sign-in-back", () => show("start"));
+  onClick("players-back", () => show("start"));
+  setInterval(tick, 250);
+  render();
+  $("name").focus();
+}
+
+open();

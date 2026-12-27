@@ -9,7 +9,6 @@ import dev.kaldiroglu.numbergame.game.Game;
 import dev.kaldiroglu.numbergame.game.GameNumber;
 import dev.kaldiroglu.numbergame.game.GuessOutcome;
 import dev.kaldiroglu.numbergame.game.PlayerName;
-import dev.kaldiroglu.numbergame.game.Result;
 import dev.kaldiroglu.numbergame.history.GameHistory;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -193,9 +192,10 @@ public final class GameServer {
     }
 
     private Replies.GameView viewOf(FinishedGame game) {
-        boolean bestSoFar = game.result() == Result.WON
-                && history.bestOf(game.player()).filter(best -> best.id().equals(game.id())).isPresent();
-        return Replies.GameView.ended(game, bestSoFar);
+        Optional<FinishedGame> yourBest = history.bestOf(game.player());
+        boolean bestSoFar = yourBest.filter(best -> best.id().equals(game.id())).isPresent();
+        return Replies.GameView.ended(game, bestSoFar, Replies.BestView.of(yourBest),
+                Replies.BestView.of(history.bestOfAll()));
     }
 
     // ---- Use case 2: see my history

@@ -36,9 +36,11 @@ else the guess is valid
     Game -> GameHistory : whenEnded: save(finishedGame)
   end
   Game --> GameServer : Answered(turn)
-  opt the game was won (NG-End.2)
+  opt the game was won (NG-End.2, NG-Rec.1)
     GameServer -> GameHistory : bestOf(player)
     GameHistory --> GameServer : is it this game?
+    GameServer -> GameHistory : bestOfAll()
+    GameHistory --> GameServer : the best game of all players
   end
   GameServer --> Page : 200 {turns, result, secret, ...}
   Page --> Player : shows the answer, or the congratulation

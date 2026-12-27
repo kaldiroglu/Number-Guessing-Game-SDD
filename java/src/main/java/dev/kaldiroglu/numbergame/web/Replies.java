@@ -42,20 +42,21 @@ final class Replies {
     record StartedView(String id, String player, BestView yourBest, BestView bestOfAll) {
     }
 
-    /** A game on the player's screen. The secret is included only when the game has ended. */
+    /** A game on the player's screen. The secret and the records are included only when it has ended. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record GameView(String player, List<TurnView> turns, int tries, long elapsedMillis,
-            String result, String secret, Boolean bestSoFar) {
+            String result, String secret, Boolean bestSoFar, BestView yourBest, BestView bestOfAll) {
 
         static GameView playing(Game game) {
             List<TurnView> turns = TurnView.of(game.turns());
             return new GameView(game.player().text(), turns, turns.size(),
-                    game.elapsedTime().toMillis(), null, null, null);
+                    game.elapsedTime().toMillis(), null, null, null, null, null);
         }
 
-        static GameView ended(FinishedGame game, boolean bestSoFar) {
+        static GameView ended(FinishedGame game, boolean bestSoFar, BestView yourBest, BestView bestOfAll) {
             return new GameView(game.player().text(), TurnView.of(game.turns()), game.tries(),
-                    game.totalTime().toMillis(), game.result().name(), game.secret().digits(), bestSoFar);
+                    game.totalTime().toMillis(), game.result().name(), game.secret().digits(), bestSoFar,
+                    yourBest, bestOfAll);
         }
     }
 
