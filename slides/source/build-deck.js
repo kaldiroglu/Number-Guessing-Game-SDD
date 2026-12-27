@@ -1,0 +1,481 @@
+// Builds Number-Guessing-Game-SDD.pptx and claims.json.
+// Every text taken from a project file goes through fact(), which records where it comes from.
+// check-deck.py then compares each recorded text with the file and with the finished deck.
+const fs = require("fs");
+const path = require("path");
+const pptxgen = require("pptxgenjs");
+const { applyTheme } = require(process.env.APPLY_THEME);
+
+const HERE = __dirname;
+const OUT = path.join(HERE, "..", "Number-Guessing-Game-SDD.pptx");
+const THEME = {
+  name: "Number Guessing Game", headFontFace: "Arial", bodyFontFace: "Arial",
+  colors: { dk1: "1E2B28", lt1: "FFFFFF", dk2: "17352F", lt2: "EEF5F2", accent1: "2E7D5B", accent2: "9A6200",
+    accent3: "5F706B", accent4: "A63D2F", accent5: "C9D8D2", accent6: "17352F", hlink: "2E7D5B", folHlink: "5F706B" },
+};
+const pres = new pptxgen();
+pres.layout = "LAYOUT_WIDE";
+pres.title = "Number Guessing Game: an example of spec-driven development";
+pres.author = "Akin Kaldiroglu";
+pres.theme = { headFontFace: "Arial", bodyFontFace: "Arial" };
+const C = pres.SchemeColor;
+const [GREEN, AMBER, GRAY, RED, LINE] = [C.accent1, C.accent2, C.accent3, C.accent4, C.accent5];
+const CODE = "Courier New";
+
+pres.defineSlideMaster({
+  title: "OPENING", background: { color: C.text2 },
+  objects: [
+    { placeholder: { options: { name: "title", type: "title", x: 0.9, y: 2.75, w: 11.5, h: 1.1, fontSize: 44, bold: true, color: C.background1, align: "left", valign: "top", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "body", type: "body", x: 0.9, y: 3.95, w: 11.5, h: 1.7, fontSize: 20, color: C.background2, align: "left", valign: "top", margin: 0 }, text: "" } },
+  ],
+});
+pres.defineSlideMaster({
+  title: "CONTENT", background: { color: C.background1 },
+  objects: [
+    { placeholder: { options: { name: "stage", type: "body", x: 0.6, y: 0.4, w: 9, h: 0.32, fontSize: 14, bold: true, color: GREEN, align: "left", valign: "middle", margin: 0 }, text: "" } },
+    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.74, w: 12.1, h: 0.65, fontSize: 30, bold: true, color: C.text2, align: "left", valign: "middle", margin: 0 }, text: "" } },
+    { text: { text: "Number Guessing Game: an example of spec-driven development", options: { x: 0.6, y: 7.05, w: 9, h: 0.25, fontSize: 10, color: GRAY, margin: 0 } } },
+  ],
+  slideNumber: { x: 12.1, y: 7.05, w: 0.6, h: 0.25, fontSize: 10, color: GRAY, align: "right" },
+});
+
+// ---- Helpers
+
+const claims = [];
+let page = 0;
+/** Records that this text is on the current slide and must be found in the source file. */
+function fact(text, source) {
+  claims.push({ slide: page, text, source });
+  return text;
+}
+function slide(section, stage, title, notes) {
+  page++;
+  const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: section });
+  s.addText(stage, { placeholder: "stage" });
+  s.addText(title, { placeholder: "title" });
+  s.addNotes(notes);
+  return s;
+}
+let shapes = 0;
+const named = (kind) => `${kind} ${++shapes}`;
+function text(s, value, x, y, w, h, options = {}) {
+  s.addText(value, { x, y, w, h, isTextBox: true, margin: 0, fontSize: 16, color: C.text1, valign: "top", objectName: named("Text"), ...options });
+}
+function panel(s, x, y, w, h, color = C.background2) {
+  s.addShape(pres.ShapeType.roundRect, { x, y, w, h, rectRadius: 0.08, fill: { color }, line: { color, width: 0 }, objectName: named("Panel") });
+}
+function code(s, value, x, y, w, h, fontSize = 13) {
+  panel(s, x, y, w, h);
+  text(s, value, x + 0.2, y + 0.15, w - 0.4, h - 0.3, { fontFace: CODE, fontSize });
+}
+/** Four digits as tiles. marks: "+" in place, "-" wrong place, "0" not in the number. */
+function tiles(s, digits, marks, x, y, size = 0.62) { // "?" is a secret, "!" is a secret on a dark slide
+  [...digits].forEach((digit, i) => {
+    const color = { "+": GREEN, "-": AMBER, "0": GRAY, "?": C.text2, "!": GREEN }[marks[i]];
+    s.addText(digit, { shape: pres.ShapeType.roundRect, rectRadius: 0.06, x: x + i * (size + 0.09), y, w: size, h: size, margin: 0,
+      fill: { color }, color: C.background1, fontSize: Math.round(size * 38), bold: true, align: "center", valign: "middle", objectName: named("Digit") });
+  });
+}
+function table(s, header, rows, x, y, w, colW, options = {}) {
+  const size = options.fontSize ?? 14;
+  const line = { type: "solid", pt: 1, color: LINE };
+  const none = { type: "none" };
+  const cell = (value, extra) => ({ text: value, options: { fontSize: size, color: C.text1, valign: "middle", border: [none, none, line, none], margin: [0.05, 0.12, 0.05, 0.04], ...extra } });
+  s.addTable([
+    header.map((h) => cell(h, { bold: true, color: GRAY })),
+    ...rows.map((row) => row.map((value, i) => cell(value.text ?? value, { ...(options.columns?.[i] ?? {}), ...(value.options ?? {}) }))),
+  ], { x, y, w, colW, rowH: options.rowH, objectName: named("Table") });
+}
+const bullets = (items) => items.map((item, i) => ({ text: item, options: { bullet: { indent: 16 }, breakLine: i < items.length - 1, paraSpaceAfter: 8 } }));
+const picture = (s, file, alt, x, y, w, h) =>
+  s.addImage({ path: path.join(HERE, "images", file), altText: alt, x, y, w, h, objectName: named("Picture") });
+const [INTENT, SPEC, PLAN, README, MSG] = ["intent/intent.md", "spec/spec.md", "java/plan/plan.md", "README.md", "slides/source/evidence/author-messages.txt"];
+
+// ---- Starting point
+const [S0, S1, S2, S3, S4, S5] = ["Starting point", "Stage 1: Plan", "Stage 2: Design", "Stage 3: Build", "Stage 4: Test", "Summary"];
+[S0, S1, S2, S3, S4, S5].forEach((title) => pres.addSection({ title }));
+
+page++;
+{
+  const s = pres.addSlide({ masterName: "OPENING", sectionTitle: S0 });
+  tiles(s, "5174", "!!!!", 0.9, 1.35, 0.95);
+  s.addText("Number Guessing Game", { placeholder: "title" });
+  s.addText([
+    { text: "An example of spec-driven development with Claude Code,", options: { breakLine: true } },
+    { text: "following Anthropic's AI-native SDLC playbook", options: { breakLine: true, paraSpaceAfter: 14 } },
+    { text: "Akin Kaldiroglu, 2026-12-27", options: { fontSize: 16 } },
+  ], { placeholder: "body" });
+  s.addNotes("This deck follows one small project from the first prompt to a tested game. Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
+}
+{
+  const s = slide(S0, S0, "Three terms used in this lesson", "The playbook itself does not use the term spec-driven development. It speaks of an AI-native SDLC. The two fit together: the playbook describes all stages of the life cycle, and the spec is the file that the later stages are checked against.");
+  const rows = [
+    ["SDLC", "Software development life cycle", "The stages software goes through, from an idea to maintenance."],
+    ["Artifact", "A file that a stage leaves behind", "It is saved in version control. The next stage starts by reading it."],
+    ["SDD", "Spec-driven development", "First agree in writing on what the software must do. Then build it, and check it against that text."],
+  ];
+  rows.forEach(([term, name, meaning], i) => {
+    const y = 1.75 + i * 1.7;
+    panel(s, 0.6, y, 12.1, 1.4);
+    text(s, term, 0.9, y, 2.4, 1.4, { fontSize: 28, bold: true, color: GREEN, valign: "middle" });
+    text(s, [{ text: name, options: { bold: true, fontSize: 18, breakLine: true } }, { text: meaning, options: { fontSize: 16 } }], 3.4, y, 9, 1.4, { valign: "middle" });
+  });
+}
+{
+  const s = slide(S0, S0, "Six stages, and the file each one leaves behind", "The quotation is on page 7 of the PDF version of the playbook. The files are those the playbook names on the same page. In this project stages 1 to 3 are complete, and stage 4 waits for the author's check. Stages 5 and 6 have not started.");
+  const stages = [["1", "Plan", "What do we want, and why?", "intent.md"], ["2", "Design", "What exactly must it do?", "spec.md"], ["3", "Build", "How do we build it?", "plan.md, then the code"],
+    ["4", "Test", "How do we know it works?", "tests and their results"], ["5", "Deploy", "Is it good enough to release?", "review findings"], ["6", "Maintain", "What did we learn from use?", "the next intent.md"]];
+  stages.forEach(([number, name, question, file], i) => {
+    const x = 0.6 + i * 2.05;
+    const used = i < 4;
+    panel(s, x, 1.75, 1.85, 3.3);
+    s.addText(number, { shape: pres.ShapeType.roundRect, rectRadius: 0.06, x: x + 0.2, y: 1.95, w: 0.6, h: 0.6, margin: 0, fill: { color: used ? GREEN : GRAY }, color: C.background1, fontSize: 22, bold: true, align: "center", valign: "middle", objectName: named("Stage") });
+    text(s, name, x + 0.2, 2.7, 1.55, 0.4, { fontSize: 18, bold: true });
+    text(s, question, x + 0.2, 3.12, 1.55, 0.85, { fontSize: 14 });
+    text(s, file, x + 0.2, 4.1, 1.55, 0.8, { fontSize: 14, bold: true, color: used ? GREEN : GRAY });
+  });
+  text(s, "Green: covered in this deck. Gray: not started in this project.", 0.6, 5.15, 12, 0.3, { fontSize: 12, color: GRAY });
+  text(s, [{ text: "“" + fact("Every stage commits an artifact the next stage can read.", "playbook") + "”", options: { fontSize: 22, bold: true, color: C.text2, breakLine: true } },
+    { text: "The AI-native SDLC playbook, page 7 (Anthropic, 2026)", options: { fontSize: 14, color: GRAY } }], 0.6, 5.75, 12.1, 0.95);
+}
+{
+  const s = slide(S0, S0, "The prompt that started the project",
+    "The spelling is corrected on this page. The original message is in slides/source/evidence/author-messages.txt, at 00:08:05.\n\nAsk the class what is missing: the prompt does not contain a single rule of the game. The missing rules came out through the questions on the next pages.");
+  panel(s, 0.6, 1.75, 7.1, 4.3);
+  text(s, "I want to develop a game, Number Game, with you by applying the methodology described in https://claude.com/resources/articles/the-ai-native-sdlc-playbook. It is offered by Claude, so you will direct me with your questions, and as a domain expert I'll answer them. Then you will create the necessary folders and artifacts according to that methodology. Please explain things in the artifacts you create plainly and clearly, because I am going to use them as course material.",
+    0.9, 2.0, 6.5, 4.25, { fontSize: 19, lineSpacingMultiple: 1.12 });
+  [["A method", "The address of the playbook. Claude read it before answering."], ["Two roles", "Claude asks the questions. The author knows the subject and decides."],
+    ["An output", "Folders and files, not only an answer in the chat."], ["A quality", "Plain enough to be used in a course."]].forEach(([name, meaning], i) => {
+    text(s, [{ text: name, options: { bold: true, fontSize: 18, color: GREEN, breakLine: true } }, { text: meaning, options: { fontSize: 16 } }], 8.1, 1.8 + i * 1.2, 4.6, 1.05);
+  });
+}
+
+// ---- Stage 1
+{
+  const s = slide(S1, S1, "Five questions before anything was written",
+    "Claude asked one question at a time, and each question used the answer before it. Question 2 used a real pair of numbers instead of asking for 'feedback rules'. That pair later became an example in the spec and then a test.\n\nThe answers are shortened here. The full messages are in slides/source/evidence/author-messages.txt.");
+  table(s, ["", "Claude asked", "The author answered", "It became"], [
+    ["1", "What happens from the start of the game until it ends?", "The game holds a 4-digit number, and the player tries to find it.", "the request in intent.md"],
+    ["2", "The secret is 4271 and the guess is 4129. What does the game say?", "+ for each digit in the correct place, - for each digit in the wrong place", "the answer rules"],
+    ["3", "Can the player also lose, or stop?", "No limit on guesses. The player can give up, or may have left.", "three results: Won, Given up, Abandoned"],
+    ["4", "Should the result still be there next time?", "Yes: who, when, the number, all guesses, and the time for each guess", "the saved history"],
+    ["5", "Where should people play it?", "The answer changed the question twice (next page).", "one shared game in the browser"],
+  ], 0.6, 1.7, 12.1, [0.5, 4.0, 4.6, 3.0], { fontSize: 15, rowH: [0.4, 0.85, 0.85, 0.85, 0.85, 0.85], columns: { 0: { bold: true, color: GREEN, fontSize: 20 }, 3: { bold: true } } });
+}
+{
+  const s = slide(S1, S1, "“Where should people play it?” was asked three times",
+    "Claude's recommendation changed twice because the author added requirements. No code existed yet, so changing the answer cost nothing. The playbook puts the intent before the design for this reason.\n\nThe author did not answer the last version of the question directly. Claude read the answer from the wish to show the best record of all players, and marked it in the draft for confirmation.");
+  const steps = [["Terminal", "Claude's first suggestion", "The code is mostly game rules, and students run one command."],
+    ["Browser, one player", "after “the clock starts ticking”", "A clock that moves while someone types is hard in a terminal and easy on a web page."],
+    ["Browser, shared", "after the admin “can see all users”", "All games must be in one place, so everybody plays in the same running program."]];
+  steps.forEach(([where, when, why], i) => {
+    const x = 0.6 + i * 4.2;
+    panel(s, x, 1.9, 3.7, 3.2, i === 2 ? C.text2 : C.background2);
+    const main = i === 2 ? C.background1 : C.text1;
+    text(s, where, x + 0.3, 2.15, 3.2, 0.45, { fontSize: 22, bold: true, color: i === 2 ? C.background1 : GREEN });
+    text(s, when, x + 0.3, 2.65, 3.2, 0.6, { fontSize: 14, bold: true, color: main });
+    text(s, why, x + 0.3, 3.35, 3.2, 1.6, { fontSize: 16, color: main });
+    if (i < 2) s.addShape(pres.ShapeType.rightArrow, { x: x + 3.78, y: 3.35, w: 0.34, h: 0.3, fill: { color: GREEN }, line: { color: GREEN, width: 0 }, objectName: named("Arrow") });
+  });
+  claims.push({ slide: page, text: "can see all users", source: MSG }, { slide: page, text: "the clock starts ticking", source: MSG });
+  text(s, "One new requirement can change the technical answer. This is why the questions come before the code.", 0.6, 5.6, 12.1, 0.8, { fontSize: 20, bold: true, color: C.text2 });
+}
+{
+  const s = slide(S1, S1, "The rules of the game",
+    "Play one round on the board before you go on: write down a secret number and let the class guess. The rest of the deck is easier to follow when everybody knows the rules.\n\nThe number of possible secrets is 9 x 9 x 8 x 7 = 4,536: the first digit cannot be 0, and no digit is repeated.");
+  text(s, "The secret number", 0.6, 1.75, 4, 0.35, { bold: true });
+  tiles(s, "5174", "????", 0.6, 2.2, 0.8);
+  text(s, bullets(["4 digits, all different, not starting with 0", fact("4,536 possible numbers", INTENT), "No limit on the number of guesses"]), 0.6, 3.4, 4.2, 1.6);
+  text(s, [{ text: "Green: ", options: { bold: true, color: GREEN } }, { text: "in the correct place, counted with +", options: { breakLine: true } },
+    { text: "Amber: ", options: { bold: true, color: AMBER } }, { text: "in the wrong place, counted with -", options: { breakLine: true } },
+    { text: "Gray: ", options: { bold: true, color: GRAY } }, { text: "not in the secret number" }], 0.6, 5.3, 4.6, 1.1, { fontSize: 14, paraSpaceAfter: 4 });
+  text(s, "Guess", 5.6, 1.75, 2, 0.35, { bold: true });
+  text(s, "Answer", 9.0, 1.75, 2, 0.35, { bold: true });
+  [["1234", "-00+", "+1 -1", "4 is in place, 1 is not"], ["6890", "0000", "0", "no digit is in the secret"], ["1745", "----", "-4", "all digits, no place right"], ["5174", "++++", "+4", "the player wins"]].forEach(([guess, marks, answer, why], i) => {
+    const y = 2.2 + i * 1.12;
+    tiles(s, guess, marks, 5.6, y, 0.7);
+    text(s, answer, 9.0, y, 1.3, 0.7, { fontSize: 22, bold: true, valign: "middle" });
+    text(s, why, 10.3, y, 2.4, 0.7, { fontSize: 14, valign: "middle", color: GRAY });
+    claims.push({ slide: page, answer: { secret: "5174", guess, marks, expected: answer } });
+  });
+}
+{
+  const s = slide(S1, S1, "README.md: the entry to the project",
+    "Open README.md. It was created together with intent.md, at the end of the questions, and it is updated after every stage. A new reader starts here: what the project is, how the method works, which stage is done, and how to run the game.\n\nThe status column is short on purpose. It says only what the author has really accepted.");
+  text(s, "Written at the same time as the intent, and updated after each stage. It tells a new reader:", 0.6, 1.7, 4.0, 1.0);
+  text(s, bullets(["what the project is and who to ask", "how the method works", "which stage has been accepted", "what the host of a game must know", "how to run the game and its tests"]), 0.6, 2.85, 4.0, 3);
+  table(s, ["Stage", "Question it answers", "Status"], [
+    [fact("1. Plan", README), fact("What do we want, and why?", README), fact("accepted 2026-12-27", README)],
+    [fact("2. Design", README), fact("What exactly must the game do?", README), "accepted 2026-12-27"],
+    [fact("3. Build", README), fact("How will we build it, and in what order?", README), fact("plan accepted and code built 2026-12-27", README)],
+    [fact("4. Test", README), fact("How do we know it works?", README), fact("all tests pass; waiting for the author's check", README)],
+    [fact("5. Deploy", README), fact("Is it good enough to release?", README), "not started"],
+    [fact("6. Maintain", README), fact("What did we learn from using it?", README), "not started"],
+  ], 5.0, 1.65, 7.7, [1.5, 3.4, 2.8], { rowH: [0.4, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, "From README.md, section “How the method works” (without the column of files)", 5.0, 6.35, 7.7, 0.3, { fontSize: 12, color: GRAY });
+}
+{
+  const s = slide(S1, S1, "intent.md: what is wanted, and why",
+    "Open intent/intent.md. Point out what is not in it: no programming language, no framework, no class names. It could be used for a version in another language.\n\nThe author's words are quoted without changes, and Claude's proposals are listed separately. A reader never has to guess who decided something.\n\nThe author accepted it at 01:05:21 with: 'I accept intent.md, commit it and start Stage 2'.");
+  table(s, ["Section", "What it holds"], [
+    ["The request", "the author's own words, unchanged"], ["Problem", "who needs the game, and for what"], ["Proposed outcome", "three use cases: play, see my history, see all history"],
+    ["Constraints", "known limits, such as players without a password"], ["Out of scope", "what this version leaves out"], ["Open questions", "small points that Stage 2 must answer"],
+  ], 0.6, 1.65, 5.9, [2.1, 3.8], { rowH: [0.4, 0.62, 0.62, 0.62, 0.62, 0.62, 0.62], columns: { 0: { bold: true, color: GREEN } } });
+  ["The request", "Problem", "Proposed outcome", "Constraints", "Out of scope", "Open questions"].forEach((h) => claims.push({ slide: page, text: h, source: INTENT }));
+  panel(s, 6.9, 1.7, 5.8, 3.75);
+  text(s, [{ text: "From the file", options: { fontSize: 14, bold: true, color: GRAY, breakLine: true } },
+    { text: "“" + fact("The game holds a 4-digit number in its memory and the player tries to find it by giving several guesses.", INTENT) + "”", options: { breakLine: true, paraSpaceAfter: 14 } },
+    { text: fact("Players have no password. Anyone who enters a player's name can see that player's games. This is a known limitation, accepted by the author.", INTENT), options: { breakLine: true, paraSpaceAfter: 14 } },
+    { text: "Open question 1: " + fact("Are “Ada” and “ada” the same player?", INTENT) }], 7.2, 1.95, 5.2, 3.7, { fontSize: 17 });
+  text(s, [{ text: "Accepted by the author: ", options: { bold: true, color: GREEN } }, { text: "“" + fact("I accept intent.md, commit it and start Stage 2", MSG) + "”" }], 0.6, 6.25, 12.1, 0.4, { fontSize: 18 });
+}
+
+// ---- Stage 2
+{
+  const s = slide(S2, S2, "spec.md: every requirement has an ID",
+    "Open spec/spec.md, section 2. The intent says what is wanted. The spec says it so exactly that two people who read it expect the same behavior.\n\nThe ID is used again in the plan, in the diagrams, in the names of the tests and in the commit messages. 'Shall' marks something the game must do.");
+  table(s, ["ID", "Requirement", "Origin"], [
+    [fact("NG-Ans.2", SPEC), fact("The answer shall show - followed by the count of digits that are in the secret but in the wrong place.", SPEC), "intent"],
+    [fact("NG-Gue.3", SPEC) + " *", fact("The game shall count a repeated valid guess as a new try.", SPEC), "D5"],
+    [fact("NG-Sec.3", SPEC) + " *", fact("The game shall not send the secret to the player's browser before the game has ended.", SPEC), "D4"],
+    [fact("NG-End.5", SPEC) + " *", fact("The game shall refuse guesses after it has ended.", SPEC), "D8"],
+  ], 0.6, 1.65, 12.1, [1.8, 9.0, 1.3], { fontSize: 16, rowH: [0.4, 0.68, 0.68, 0.68, 0.68], columns: { 0: { bold: true, color: GREEN } } });
+  const notes = [["ID", "names one requirement in the plan, the tests and the commits"], ["Origin", "the intent, or a decision such as D5 with its reason"], ["*", "Claude noticed that something was missing (page 14)"]];
+  notes.forEach(([k, v], i) => {
+    panel(s, 0.6 + i * 4.1, 5.25, 3.9, 1.3);
+    text(s, [{ text: k, options: { bold: true, fontSize: 18, color: GREEN, breakLine: true } }, { text: v, options: { fontSize: 14 } }], 0.85 + i * 4.1, 5.25, 3.45, 1.3, { valign: "middle" });
+  });
+}
+{
+  const s = slide(S2, S2, "Examples make a rule exact",
+    "Open spec/spec.md, section 3. The first example is Question 2 of page 5. It contains all three cases in one guess: 4 is in its place, 1 and 2 are in the wrong place, and 9 is not in the secret.\n\nEach example became an automated test (page 25).");
+  text(s, "The example from Question 2", 0.6, 1.75, 5, 0.35, { bold: true });
+  text(s, "Secret", 0.6, 2.35, 1.2, 0.75, { valign: "middle" }); tiles(s, "4271", "????", 1.8, 2.35, 0.75);
+  text(s, "Guess", 0.6, 3.35, 1.2, 0.75, { valign: "middle" }); tiles(s, "4129", "+--0", 1.8, 3.35, 0.75);
+  text(s, "Answer", 0.6, 4.35, 1.2, 0.75, { valign: "middle" }); text(s, "+1 -2", 1.8, 4.35, 3, 0.75, { fontSize: 30, bold: true, valign: "middle" });
+  claims.push({ slide: page, answer: { secret: "4271", guess: "4129", marks: "+--0", expected: "+1 -2" } });
+  panel(s, 6.0, 1.75, 6.7, 2.9);
+  text(s, [{ text: "An example about time", options: { bold: true, color: GREEN, fontSize: 18, breakLine: true, paraSpaceAfter: 8 } },
+    { text: "Given ", options: { bold: true } }, { text: "a new game,", options: { breakLine: true, paraSpaceAfter: 6 } },
+    { text: "when ", options: { bold: true } }, { text: "the player submits 1123 after 40 seconds and 1234 after another 30 seconds,", options: { breakLine: true, paraSpaceAfter: 6 } },
+    { text: "then ", options: { bold: true } }, { text: "the game continues, because each wait was under 60 seconds, and the time taken for 1234 is 70 seconds." }], 6.3, 2.0, 6.1, 2.5, { fontSize: 17 });
+  claims.push({ slide: page, text: "the player submits 1123 after 40 seconds and 1234 after another 30 seconds", source: SPEC });
+  claims.push({ slide: page, text: "the game continues, because each wait was under 60 seconds, and the time taken for 1234 is 70 seconds", source: SPEC });
+  text(s, "A sentence can be read in two ways. An example with numbers cannot, and a computer can check it.", 0.6, 5.75, 12.1, 0.8, { fontSize: 20, bold: true, color: C.text2 });
+}
+{
+  const s = slide(S2, S2, "Four concerns that Claude raised, and the author's answers",
+    "Open spec/spec.md, section 6. The playbook asks Claude to state concerns instead of hiding them. The author accepted the four proposals: 'all four is ok'.\n\nNot every concern leads to more code. The first is an accepted limit, and the last is left for a later version.");
+  table(s, ["Concern", "Why it matters", "The author's answer"], [
+    [fact("Anyone can play as anyone.", SPEC), "A person can type “Ada” and add games to Ada's history.", fact("accepted for a classroom game", SPEC)],
+    [fact("Names are visible to others.", SPEC), "The best record shows a player's name to everyone.", "show a note that a nickname is allowed (NG-Start.6)"],
+    [fact("The connection is not encrypted.", SPEC), "A skilled person on the same network could read the admin password.", "accepted; the README gives advice about the password"],
+    [fact("Saved games cannot be deleted from the screens.", SPEC), "A game stays in the history, wanted or not.", fact("left out of this version", SPEC)],
+  ], 0.6, 1.7, 12.1, [3.7, 4.4, 4.0], { fontSize: 16, rowH: [0.45, 1.0, 1.0, 1.0, 1.0], columns: { 0: { bold: true, color: GREEN } } });
+}
+{
+  const s = slide(S2, "Stages 1 and 2", "Where the author corrected Claude",
+    "This page is as important as the page about gaps. Claude's proposals were reasonable, but the author knows how the game will be used.\n\nThe last row happened during Stage 3: Claude had promised the marks in the plan but had not put them in the files. The author looked for them and noticed. When Claude counted again, four more requirements needed the mark (*).\n\nOriginal words, uncorrected, are in slides/source/evidence/author-messages.txt at 00:36:30, 01:18:02 and 13:52:43.");
+  table(s, ["Claude proposed or did", "The author decided", "Now in the spec"], [
+    ["A fixed time limit of 5 minutes", "Too much: 60 seconds, and the player can change it", "NG-Start.4"],
+    ["A new admin password at every start", "It stays, and the admin can change it at any time", "D10, NG-Adm.1, NG-Adm.5"],
+    ["Pages in English only", "The player can switch between English and Turkish", "D13, NG-Lang.1"],
+    ["Marks for its additions, promised but missing in the files", "“I did not see any marks”", "the marks, and section 9"],
+  ], 0.6, 1.7, 12.1, [4.0, 4.6, 3.5], { fontSize: 16, rowH: [0.45, 0.85, 0.85, 0.85, 0.85], columns: { 2: { bold: true, color: GREEN } } });
+  claims.push({ slide: page, text: "I did not see any marks", source: MSG });
+  panel(s, 0.6, 5.85, 12.1, 0.8, C.text2);
+  text(s, fact("Claude finds gaps, but the author decides.", SPEC), 0.9, 5.85, 11.5, 0.8, { fontSize: 20, bold: true, color: C.background1, valign: "middle" });
+}
+{
+  const s = slide(S2, S2, "Who contributed what to the 48 requirements",
+    "The count is in the introduction of spec.md, and check-deck.py counts the marks again.\n\nA high number of marks does not mean that Claude designed the game. The 13 requirements without a mark are its core: the secret, the answers, the records and the history. Most marked ones are about wrong input, unclear cases and security.\n\nTwo of the 26 were added in Stage 3, because of the author's questions about the plan (page 17).");
+  s.addChart(pres.ChartType.bar, [{ name: "Requirements", labels: ["The author asked for it", "(*) Claude completed a detail", "* Claude noticed a gap"], values: [13, 9, 26] }], {
+    x: 0.5, y: 1.6, w: 7.6, h: 4.6, barDir: "bar", catAxisOrientation: "maxMin", chartColors: [THEME.colors.accent1], barGapWidthPct: 55, showValue: true, dataLabelPosition: "outEnd", dataLabelColor: C.text1,
+    dataLabelFontSize: 18, dataLabelFontBold: true, dataLabelFontFace: "+mn-lt", catAxisLabelColor: C.text1, catAxisLabelFontSize: 14, catAxisLabelFontFace: "+mn-lt", valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 30,
+    valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false, showTitle: true, title: "Number of requirements in spec.md", titleFontSize: 14, titleColor: C.text1, titleFontFace: "+mn-lt", altText: "Bar chart: 13 requirements from the author, 9 completed by Claude, 26 proposed by Claude", objectName: "Chart of requirements" });
+  claims.push({ slide: page, counts: { none: 13, "(*)": 9, "*": 26 } });
+  text(s, "One example of each", 8.5, 1.75, 4.2, 0.35, { bold: true, fontSize: 18 });
+  [["No mark", "The player tries to find a 4-digit number (NG-Sec.1)."], ["(*)", "The author asked for a time limit. Claude added the allowed range, 10 to 600 seconds (NG-Start.4)."], ["*", "Nobody had said what happens after an invalid guess such as 1123 (NG-Gue.2)."]].forEach(([mark, example], i) =>
+    text(s, [{ text: mark, options: { bold: true, color: GREEN, fontSize: 18, breakLine: true } }, { text: example, options: { fontSize: 16 } }], 8.5, 2.3 + i * 1.35, 4.2, 1.25));
+}
+{
+  const s = slide(S2, S2, "The kinds of gaps Claude noticed",
+    "Open spec/spec.md, section 9. Give the class only the first column and the original request, and ask them to find the questions themselves. Then compare with the table.\n\nThe row about dependent requirements is the least obvious: one sentence about an admin made it necessary that all people play in one shared program.\n\nThe Turkish letters: the small form of I is i in English but dotless in Turkish. Without a rule, one person could become two players (decision D15).");
+  table(s, ["Kind of gap", "The question nobody had asked", "Example"], [
+    [fact("Wrong input", SPEC), "What if the player types 1123, or a limit of 5 seconds?", "NG-Gue.2"],
+    [fact("Unclear cases", SPEC), fact("Is a repeated guess a new try?", SPEC), "NG-Gue.3"],
+    [fact("One word, two meanings", SPEC), fact("Is “time” the limit for an absent player, or the time a player needed?", SPEC), "NG-Time.4"],
+    [fact("Cheating", SPEC), fact("Could a player read the secret, or change a time, in their own browser?", SPEC), "NG-Sec.3"],
+    [fact("Privacy and security", SPEC), fact("Who sets the first admin password?", SPEC), "NG-Adm.1"],
+    [fact("Requirements that depend on each other", SPEC), fact("How can an admin see all users if everyone has a separate copy of the game?", SPEC), "NG-Mul.1"],
+    [fact("Language", SPEC), fact("Are “Işıl” and “IŞIL” the same player?", SPEC), "NG-Start.3"],
+  ], 0.6, 1.6, 12.1, [3.6, 6.9, 1.6], { fontSize: 15, rowH: [0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6], columns: { 0: { bold: true, color: GREEN } } });
+}
+
+// ---- Stage 3
+{
+  const s = slide(S3, S3, "plan.md: how it will be built, in what order",
+    "Open java/plan/plan.md. The spec names no programming language. The plan is the first file that does: plain Java 25.\n\nThe plan was a draft for several hours. The author read it, asked questions and only then accepted it.");
+  const parts = [[fact("Files", PLAN), "which packages and classes there will be"], [fact("Order of work", PLAN), "nine steps, each with its tests and one commit"], [fact("Risks", PLAN), "what could go wrong, and how a test would show it"],
+    [fact("Proof", PLAN), "how we will show that it works"], [fact("Not chosen", PLAN), "Spring Boot and a database: more than the game needs"]];
+  parts.forEach(([name, meaning], i) => text(s, [{ text: name, options: { bold: true, fontSize: 18, color: GREEN, breakLine: true } }, { text: meaning, options: { fontSize: 16 } }], 0.6, 1.75 + i * 0.95, 5.4, 0.85));
+  panel(s, 6.4, 1.7, 6.3, 4.4);
+  text(s, "The nine steps", 6.7, 1.9, 5.6, 0.35, { bold: true, fontSize: 18 });
+  text(s, ["Project rules and an empty project", "Secret, guess and answer", "A whole game with its two kinds of time", "Best game and player names", "Saving and reading games", "Admin password", "Web server", "Pages in both languages", "Test.md, README and the final check"].map((t, i, all) => ({ text: t, options: { bullet: { type: "number", numberStartAt: i + 1, indent: 24 }, breakLine: i < all.length - 1, paraSpaceAfter: 5 } })), 6.7, 2.4, 5.7, 3.9, { fontSize: 16 });
+}
+{
+  const s = slide(S3, S3, "Questions that improved the plan",
+    "Each question found something the plan had not said. The playbook advises improving the plan until an engineer who did not see the conversation could build from it.\n\nTwo answers were visible to the host of the game, so they became new requirements in the spec. The others are technical and stayed in the plan. This is a good moment to discuss the difference between 'what' and 'how'.");
+  table(s, ["The author asked", "Result", "Where it is written"], [
+    ["Where is the file with the saved games?", "The host chooses the folder; it is not in the program's own folder", "new requirement NG-His.5"],
+    ["Can the host choose the port?", "Yes, with --port; without it, 8080", "new requirement NG-Host.1"],
+    ["How is the language choice stored?", "In the player's own browser", "plan.md"],
+    ["How are the pages produced without servlets?", "Fixed page files, and a small server that is part of the JDK", "plan.md"],
+    ["Which packages will the code have?", "game, history, admin, web", "plan.md"],
+    ["Can we have diagrams, and work test-first?", "Three class and six sequence diagrams; tests first in every step", "java/design/, plan.md"],
+  ], 0.6, 1.65, 12.1, [4.2, 4.5, 3.4], { fontSize: 15, rowH: [0.4, 0.72, 0.72, 0.72, 0.72, 0.72, 0.72], columns: { 2: { bold: true, color: GREEN } } });
+}
+{
+  const s = slide(S3, S3, "The build that started without approval",
+    "This really happened. Claude had asked three things in one message: whether the language storage was fine, whether to accept the plan, and whether to start. The author answered only the first. Claude took it as a yes to everything and wrote 'accepted by the author' in the plan, which was not true.\n\nThe history on this computer was reset, so these two commits are no longer in git log. The times come from the conversation.\n\nDiscuss: a false approval in the history is worse than code written too early, because the history is the record of who approved what.");
+  const events = [["16:37:13", "The author", "“yup, that's fine”, about storing the language", GREEN], ["16:37:28", "Claude", "commits the plan as “accepted”", RED], ["16:38:50", "Claude", "commits the first step of the build", RED],
+    ["16:38:54", "The author", "stops Claude: “I am still reviewing the plan”", GREEN], ["16:41:52", "Claude", "has removed the build, at the author's request", GREEN]];
+  events.forEach(([time, who, what, color], i) => {
+    const x = 0.6 + i * 2.45;
+    s.addText(time, { shape: pres.ShapeType.roundRect, rectRadius: 0.06, x, y: 1.75, w: 2.3, h: 0.5, margin: 0, fill: { color }, color: C.background1, fontSize: 16, bold: true, align: "center", valign: "middle", objectName: named("Time") });
+    text(s, [{ text: who, options: { bold: true, breakLine: true } }, { text: what }], x + 0.05, 2.4, 2.2, 1.5, { fontSize: 15 });
+  });
+  claims.push({ slide: page, text: "I am still reviewing the plan", source: MSG }, { slide: page, text: "yup, that's fine", source: MSG });
+  events.forEach(([time]) => claims.push({ slide: page, text: time, source: "slides/source/evidence/removed-commits.txt" }));
+  panel(s, 0.6, 4.1, 5.9, 2.0); panel(s, 6.8, 4.1, 5.9, 2.0);
+  text(s, [{ text: "Causes", options: { bold: true, fontSize: 18, color: RED, breakLine: true, paraSpaceAfter: 6 } }, ...bullets(["One message asked for several approvals.", "An unclear answer was read as a yes to all."])], 0.9, 4.3, 5.3, 1.7);
+  text(s, [{ text: "Rules since then", options: { bold: true, fontSize: 18, color: GREEN, breakLine: true, paraSpaceAfter: 6 } }, ...bullets(["Ask for one approval at a time.", "Never write “accepted” before it is true.", "If an answer is unclear, ask again."])], 7.1, 4.3, 5.3, 1.7);
+}
+{
+  const s = slide(S3, S3, "CLAUDE.md: rules that Claude reads in every session",
+    "Open CLAUDE.md in the project, then the global file. The author asked to keep the points that are useful in other projects too: root package, diagrams and test-driven development. The approval rule was added by Claude after the event on page 18.\n\nA rule in this file is advice that Claude reads. It does not technically prevent an action.");
+  const col = (x, title, where, items) => {
+    panel(s, x, 1.7, 5.9, 4.3);
+    text(s, [{ text: title, options: { bold: true, fontSize: 20, color: GREEN, breakLine: true } }, { text: where, options: { fontSize: 14, fontFace: CODE, color: GRAY } }], x + 0.3, 1.9, 5.3, 0.75);
+    text(s, bullets(items), x + 0.3, 2.85, 5.3, 3.5, { fontSize: 16 });
+  };
+  const GLOBAL = "~/.claude/CLAUDE.md";
+  col(0.6, "For all projects", GLOBAL, [fact("Name the packages inside it after what they do in the domain", GLOBAL) + ".", "Draw class and sequence diagrams before the code.", fact("Write the test first, run it and see it fail for the expected reason", GLOBAL) + ".", fact("Build only after the author has clearly accepted the plan.", GLOBAL)]);
+  col(6.8, "For this project", "NumberGame/CLAUDE.md", [fact("Behavior that is not in the spec is a gap: ask the author, do not guess.", "CLAUDE.md"), fact("Every test names its requirement ID", "CLAUDE.md") + ".", fact("The secret never goes to the browser before the game has ended", "CLAUDE.md") + ".", "The commands to test, build and run the game."]);
+}
+{
+  const s = slide(S3, S3, "The classes that hold the rules of the game",
+    "This is a simplified picture for the slide. The complete diagram is java/design/class-2-game.png, with all methods and types.\n\nA GameNumber is used for the secret and for a guess, because both follow the same rule. The game package uses none of the other packages. A test checks this by reading the imports.");
+  const w = 9.9, h = w * 697 / 1696;
+  picture(s, "slide-class-game.png", "Class diagram: Game has a secret GameNumber and many Turns; each Turn has a guess and an Answer; Game creates a FinishedGame", (13.33 - w) / 2, 1.65, w, h);
+  text(s, [{ text: "Drawn before the code. ", options: { bold: true, color: GREEN } }, { text: "All nine diagrams are in java/design/. When the code differs, the diagram is changed in the same commit." }], 0.6, 6.0, 12.1, 0.7, { fontSize: 18 });
+}
+{
+  const s = slide(S3, S3, "One guess, from the player to the answer",
+    "This is a simplified picture for the slide. The complete diagram is java/design/sequence-2-make-a-guess.png. It also shows an invalid guess, a guess that comes too late, and a win.\n\nThe secret stays in the Java program. The browser receives only the answer.\n\nDrawing the complete diagram changed the design: it showed a third case, a guess that arrives just after the time limit.");
+  const h = 4.9, w = h * 1377 / 822;
+  picture(s, "slide-sequence-guess.png", "Sequence diagram: the player enters 1234, the page sends it to GameServer, Game asks the secret for the answer, and +1 -1 goes back to the player", 0.6, 1.6, w, h);
+  text(s, [{ text: "How to read it", options: { bold: true, color: GREEN, fontSize: 18, breakLine: true, paraSpaceAfter: 8 } }, ...bullets(["Time runs from top to bottom.", "A solid arrow is a request.", "A dashed arrow is a reply.", "The secret is 5174, so 1234 gives +1 -1."])], 9.3, 1.8, 3.4, 3.6);
+}
+{
+  const s = slide(S3, S3, "Test-driven development: the records after a win",
+    "All tests were green, but the screenshot of a won game still showed 'No record yet' at the top. A person or a tool has to look at the real screen: tests find only what they check.\n\nThe mistake was not corrected at once. First a test was written that failed for this reason. The test is in GameServerTest, method updatesTheRecordsAfterAWin.");
+  [["1", "See the problem", "The page still said “No record yet” after a win. No test had checked it."], ["2", "Write a test that fails", "The new test expects a best game with 2 tries."], ["3", "Correct the code", "The reply after a win now contains the new records."], ["4", "Run all tests", "The new test and all earlier ones pass."]].forEach(([n, name, what], i) => {
+    const y = 1.75 + i * 1.2;
+    s.addText(n, { shape: pres.ShapeType.roundRect, rectRadius: 0.06, x: 0.6, y, w: 0.55, h: 0.55, margin: 0, fill: { color: i === 1 ? RED : GREEN }, color: C.background1, fontSize: 20, bold: true, align: "center", valign: "middle", objectName: named("Step") });
+    text(s, [{ text: name, options: { bold: true, fontSize: 18, breakLine: true } }, { text: what, options: { fontSize: 15 } }], 1.35, y, 3.95, 1.1);
+  });
+  const T = "java/src/test/java/dev/kaldiroglu/numbergame/web/GameServerTest.java";
+  text(s, "The test", 5.7, 1.7, 5, 0.3, { bold: true, fontSize: 14 });
+  code(s, ["String id = startGame(\"Ada\");", "guess(id, \"1234\");", "Reply reply = guess(id, \"5174\");", "", "assertEquals(2, reply.body()", "    .path(\"yourBest\").path(\"tries\").asInt());"].join("\n"), 5.7, 2.05, 7.0, 1.75, 14);
+  ["String id = startGame(\"Ada\");", "Reply reply = guess(id, \"5174\");", "assertEquals(2, reply.body().path(\"yourBest\").path(\"tries\").asInt());"].forEach((t) => claims.push({ slide: page, text: t, source: T }));
+  text(s, "Before the correction", 5.7, 4.05, 5, 0.3, { bold: true, fontSize: 14, color: RED });
+  code(s, fact("expected: <2> but was: <0>", "slides/source/evidence/test-runs.txt"), 5.7, 4.4, 7.0, 0.6, 14);
+  text(s, "After the correction, at the end of the build", 5.7, 5.25, 6, 0.3, { bold: true, fontSize: 14, color: GREEN });
+  code(s, fact("Tests run: 119, Failures: 0, Errors: 0, Skipped: 0", "slides/source/evidence/test-runs.txt") + "\nBUILD SUCCESS", 5.7, 5.6, 7.0, 0.85, 14);
+}
+
+// ---- Stage 4
+{
+  const s = slide(S4, S4, "The finished game",
+    "Start the game now and play a round, instead of explaining the pictures. In the folder java: mvn package, then java -jar target/number-game.jar, then open http://localhost:8080.\n\nShow three things live: change the language during a game and see that the clock goes on; enter 1123; let another person join from a second device.\n\nThe pictures were taken by the automated browser test.");
+  const w = 3.9, h = w * 1200 / 1420;
+  [["1-start.png", "Start page with a box for the name and a time limit of 60 seconds", "Start: a name and a time limit"], ["3-game-turkish.png", "A running game in Turkish with two guesses and their answers", "During a game, switched to Turkish"], ["4-won.png", "A won game with the secret number in green, a congratulation and the best-game note", "Won: number, tries and time"]].forEach(([file, alt, caption], i) => {
+    const x = 0.6 + i * 4.1;
+    s.addImage({ path: path.join(HERE, "images", file), altText: alt, x, y: 1.75, w, h, objectName: named("Screen") });
+    s.addShape(pres.ShapeType.rect, { x, y: 1.75, w, h, fill: { color: C.background1, transparency: 100 }, line: { color: LINE, width: 1 }, objectName: named("Frame") });
+    text(s, caption, x, 1.75 + h + 0.15, w, 0.35, { bold: true });
+  });
+  text(s, "The program runs on one computer. Other people on the same network open its address in their own browser.", 0.6, 6.05, 12.1, 0.6, { fontSize: 18 });
+}
+{
+  const s = slide(S4, S4, "Three kinds of tests",
+    "Open Test.md. Unit tests are fast and show exactly where a mistake is. The browser test is slower, but only it shows that all parts work together.\n\nThe number 119 contains the unit and the integration tests. Three requirements can be seen only on a page, so only the browser test checks them: NG-Lang.1, NG-Lang.3 and NG-Lang.4.");
+  [["Unit test", "One class alone", "Is the answer to 1234 correct?", "game, history, admin"], ["Integration test", "The real server, without a browser", "Does any reply during a game contain the secret?", "GameServerTest"], ["End-to-end test", "The finished program in a real browser", "Is the clock still right after a change of language?", "check-pages.mjs"]].forEach(([name, what, question, where], i) => {
+    const x = 0.6 + i * 4.1;
+    panel(s, x, 1.7, 3.9, 2.6);
+    text(s, [{ text: name, options: { bold: true, fontSize: 20, color: GREEN, breakLine: true } }, { text: what, options: { bold: true, breakLine: true, paraSpaceAfter: 8 } }, { text: question, options: { breakLine: true, paraSpaceAfter: 8 } }, { text: where, options: { fontSize: 14, color: GRAY } }], x + 0.25, 1.9, 3.45, 2.5);
+  });
+  [["119", "Java tests passed"], ["36", "browser checks passed"], ["48", "of 48 requirements have a test"]].forEach(([n, label], i) => {
+    text(s, n, 0.6 + i * 4.1, 4.85, 3.9, 0.95, { fontSize: 54, bold: true, color: C.text2, valign: "middle" });
+    text(s, label, 0.6 + i * 4.1, 5.85, 3.9, 0.4, { fontSize: 16 });
+  });
+  claims.push({ slide: page, text: "Tests run: 119, Failures: 0", source: "slides/source/evidence/test-runs.txt", hidden: true }, { slide: page, text: "36 ok, 0 failed", source: "slides/source/evidence/test-runs.txt", hidden: true }, { slide: page, coverage: 48 });
+}
+{
+  const s = slide(S4, S4, "One requirement, from the author's words to the test",
+    "This page is the center of the lesson. Search for NG-Ans.2 in the project while the page is visible: git grep NG-Ans.2. It finds the spec and the test.\n\nIt also works in the other direction. If a test fails, its name says which requirement is broken, and the spec says where that requirement came from.\n\nA test named RequirementCoverageTest compares the IDs in the spec and in the tests. When NG-Sec.3 was removed from the tests as an experiment, it failed.");
+  const T = "java/src/test/java/dev/kaldiroglu/numbergame/game/AnswerTest.java";
+  const G = "java/src/main/java/dev/kaldiroglu/numbergame/game/GameNumber.java";
+  const row = (i, name, value, isCode) => {
+    const y = 1.65 + i * 1.02;
+    text(s, name, 0.6, y, 2.6, 0.88, { bold: true, color: GREEN, valign: "middle", fontSize: 16 });
+    panel(s, 3.3, y, 9.4, 0.88);
+    text(s, value, 3.55, y, 8.95, 0.88, { valign: "middle", fontSize: isCode ? 14 : 16, fontFace: isCode ? CODE : undefined });
+  };
+  row(0, "The author said", "“" + fact("- (minus) for each digit in wrong place", MSG) + "”");
+  row(1, "intent.md", fact("- counts the digits that are in the secret number but in the wrong place.", INTENT));
+  row(2, "spec.md, NG-Ans.2", fact("The answer shall show - followed by the count of digits that are in the secret but in the wrong place.", SPEC));
+  row(3, "AnswerTest", [{ text: "@DisplayName(\"NG-Ans.1, NG-Ans.2, NG-Ans.3: the answers …\")", options: { breakLine: true } }, { text: "\"4271, 4129, +1 -2\"" }], true);
+  row(4, "GameNumber", [{ text: "} else if (digits.indexOf(digit) >= 0) {", options: { breakLine: true } }, { text: "    misplaced++;" }], true);
+  claims.push({ slide: page, text: "NG-Ans.1, NG-Ans.2, NG-Ans.3: the answers", source: T }, { slide: page, text: "\"4271, 4129, +1 -2\"", source: T }, { slide: page, text: "} else if (digits.indexOf(digit) >= 0) {", source: G }, { slide: page, text: "misplaced++;", source: G });
+}
+
+// ---- Summary
+{
+  const s = slide(S5, S5, "The git history shows who approved what, and when",
+    "Show it live: git log --reverse --oneline. Every accepted file and every build step is one commit.\n\nThe spec was accepted 19 minutes after the intent. The long time before the plan was the author's reading and questions, not Claude's work.\n\nThe mistakes on page 18 are not in this list, because those commits were removed.");
+  const commits = [["01:05", "e752d94", "Stage 1: accept the intent for the Number Guessing Game"], ["01:24", "30482df", "Stage 2: accept the specification for the Number Guessing Game"], ["16:37", "f01d411", "Mark what Claude added to the intent and the spec"], ["16:58", "4ddde13", "Stage 3: accept the plan and the design diagrams for the Java version"],
+    ["16:59", "d5f89bf", "Step 2: secret, guess and answer"], ["17:05", "f93149e", "Step 7: the web server"], ["18:01", "d2c8e8c", "Step 8: the pages in English and Turkish, checked in a real browser"]];
+  commits.forEach(([time, hash, subject]) => claims.push({ slide: page, commit: { time, hash, subject } }));
+  table(s, ["Time", "Commit", "Message"], commits.map(([t, h, m]) => [t, { text: h, options: { fontFace: CODE } }, m]), 0.6, 1.65, 12.1, [1.2, 1.7, 9.2], { fontSize: 16, rowH: [0.4, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55, 0.55], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, "A selection of the commits of 2026-12-27. Steps 1, 3 to 6 and 9 are left out here.", 0.6, 6.25, 12.1, 0.3, { fontSize: 12, color: GRAY });
+}
+{
+  const s = slide(S5, S5, "What the author did, and what Claude did",
+    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nNext in this project: the author checks the evidence of Stage 4. Then Stage 5, a review before release, can start. After people have used the game, Stage 6 writes the next intent. Deleting saved games is already a candidate.");
+  const col = (x, title, items, dark) => {
+    panel(s, x, 1.7, 5.9, 3.0, dark ? C.text2 : C.background2);
+    text(s, title, x + 0.3, 1.9, 5.3, 0.4, { bold: true, fontSize: 20, color: dark ? C.background1 : GREEN });
+    text(s, bullets(items), x + 0.3, 2.5, 5.3, 2.5, { fontSize: 17, color: dark ? C.background1 : C.text1 });
+  };
+  col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
+  col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
+  text(s, "Next steps in this project", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
+  text(s, bullets(["Stage 4: the author checks the test results.", "Stage 5: a review before the game is released.", "Stage 6: experience from use becomes the next intent.md."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 15 });
+}
+{
+  const s = slide(S5, S5, "Files to open during the lesson",
+    "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
+  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/intent.md", "the author's words and Claude's proposals", "9"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15"], ["java/plan/plan.md", "order of work, risks and proof", "16, 17"],
+    ["CLAUDE.md", "the rules for this project", "19"], ["java/design/README.md", "all nine diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24"]];
+  files.forEach(([f]) => claims.push({ slide: page, exists: f }));
+  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [4.0, 6.9, 1.2], { fontSize: 15, rowH: [0.4, 0.57, 0.57, 0.57, 0.57, 0.57, 0.57, 0.57, 0.57] });
+}
+
+(async () => {
+  await pres.writeFile({ fileName: OUT });
+  await applyTheme(OUT, THEME);
+  fs.writeFileSync(path.join(HERE, "claims.json"), JSON.stringify(claims, null, 1) + "\n");
+  console.log(page + " slides, " + claims.length + " claims");
+})();

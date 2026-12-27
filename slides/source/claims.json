@@ -1,0 +1,609 @@
+[
+ {
+  "slide": 3,
+  "text": "Every stage commits an artifact the next stage can read.",
+  "source": "playbook"
+ },
+ {
+  "slide": 6,
+  "text": "can see all users",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 6,
+  "text": "the clock starts ticking",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 7,
+  "text": "4,536 possible numbers",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 7,
+  "answer": {
+   "secret": "5174",
+   "guess": "1234",
+   "marks": "-00+",
+   "expected": "+1 -1"
+  }
+ },
+ {
+  "slide": 7,
+  "answer": {
+   "secret": "5174",
+   "guess": "6890",
+   "marks": "0000",
+   "expected": "0"
+  }
+ },
+ {
+  "slide": 7,
+  "answer": {
+   "secret": "5174",
+   "guess": "1745",
+   "marks": "----",
+   "expected": "-4"
+  }
+ },
+ {
+  "slide": 7,
+  "answer": {
+   "secret": "5174",
+   "guess": "5174",
+   "marks": "++++",
+   "expected": "+4"
+  }
+ },
+ {
+  "slide": 8,
+  "text": "1. Plan",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "What do we want, and why?",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "accepted 2026-12-27",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "2. Design",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "What exactly must the game do?",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "3. Build",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "How will we build it, and in what order?",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "plan accepted and code built 2026-12-27",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "4. Test",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "How do we know it works?",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "all tests pass; waiting for the author's check",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "5. Deploy",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "Is it good enough to release?",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "6. Maintain",
+  "source": "README.md"
+ },
+ {
+  "slide": 8,
+  "text": "What did we learn from using it?",
+  "source": "README.md"
+ },
+ {
+  "slide": 9,
+  "text": "The request",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 9,
+  "text": "Problem",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 9,
+  "text": "Proposed outcome",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 9,
+  "text": "Constraints",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 9,
+  "text": "Out of scope",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 9,
+  "text": "Open questions",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 9,
+  "text": "The game holds a 4-digit number in its memory and the player tries to find it by giving several guesses.",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 9,
+  "text": "Players have no password. Anyone who enters a player's name can see that player's games. This is a known limitation, accepted by the author.",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 9,
+  "text": "Are “Ada” and “ada” the same player?",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 9,
+  "text": "I accept intent.md, commit it and start Stage 2",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 10,
+  "text": "NG-Ans.2",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 10,
+  "text": "The answer shall show - followed by the count of digits that are in the secret but in the wrong place.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 10,
+  "text": "NG-Gue.3",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 10,
+  "text": "The game shall count a repeated valid guess as a new try.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 10,
+  "text": "NG-Sec.3",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 10,
+  "text": "The game shall not send the secret to the player's browser before the game has ended.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 10,
+  "text": "NG-End.5",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 10,
+  "text": "The game shall refuse guesses after it has ended.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 11,
+  "answer": {
+   "secret": "4271",
+   "guess": "4129",
+   "marks": "+--0",
+   "expected": "+1 -2"
+  }
+ },
+ {
+  "slide": 11,
+  "text": "the player submits 1123 after 40 seconds and 1234 after another 30 seconds",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 11,
+  "text": "the game continues, because each wait was under 60 seconds, and the time taken for 1234 is 70 seconds",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 12,
+  "text": "Anyone can play as anyone.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 12,
+  "text": "accepted for a classroom game",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 12,
+  "text": "Names are visible to others.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 12,
+  "text": "The connection is not encrypted.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 12,
+  "text": "Saved games cannot be deleted from the screens.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 12,
+  "text": "left out of this version",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 13,
+  "text": "I did not see any marks",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 13,
+  "text": "Claude finds gaps, but the author decides.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 14,
+  "counts": {
+   "none": 13,
+   "(*)": 9,
+   "*": 26
+  }
+ },
+ {
+  "slide": 15,
+  "text": "Wrong input",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "Unclear cases",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "Is a repeated guess a new try?",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "One word, two meanings",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "Is “time” the limit for an absent player, or the time a player needed?",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "Cheating",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "Could a player read the secret, or change a time, in their own browser?",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "Privacy and security",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "Who sets the first admin password?",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "Requirements that depend on each other",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "How can an admin see all users if everyone has a separate copy of the game?",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "Language",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 15,
+  "text": "Are “Işıl” and “IŞIL” the same player?",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 16,
+  "text": "Files",
+  "source": "java/plan/plan.md"
+ },
+ {
+  "slide": 16,
+  "text": "Order of work",
+  "source": "java/plan/plan.md"
+ },
+ {
+  "slide": 16,
+  "text": "Risks",
+  "source": "java/plan/plan.md"
+ },
+ {
+  "slide": 16,
+  "text": "Proof",
+  "source": "java/plan/plan.md"
+ },
+ {
+  "slide": 16,
+  "text": "Not chosen",
+  "source": "java/plan/plan.md"
+ },
+ {
+  "slide": 18,
+  "text": "I am still reviewing the plan",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 18,
+  "text": "yup, that's fine",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 18,
+  "text": "16:37:13",
+  "source": "slides/source/evidence/removed-commits.txt"
+ },
+ {
+  "slide": 18,
+  "text": "16:37:28",
+  "source": "slides/source/evidence/removed-commits.txt"
+ },
+ {
+  "slide": 18,
+  "text": "16:38:50",
+  "source": "slides/source/evidence/removed-commits.txt"
+ },
+ {
+  "slide": 18,
+  "text": "16:38:54",
+  "source": "slides/source/evidence/removed-commits.txt"
+ },
+ {
+  "slide": 18,
+  "text": "16:41:52",
+  "source": "slides/source/evidence/removed-commits.txt"
+ },
+ {
+  "slide": 19,
+  "text": "Name the packages inside it after what they do in the domain",
+  "source": "~/.claude/CLAUDE.md"
+ },
+ {
+  "slide": 19,
+  "text": "Write the test first, run it and see it fail for the expected reason",
+  "source": "~/.claude/CLAUDE.md"
+ },
+ {
+  "slide": 19,
+  "text": "Build only after the author has clearly accepted the plan.",
+  "source": "~/.claude/CLAUDE.md"
+ },
+ {
+  "slide": 19,
+  "text": "Behavior that is not in the spec is a gap: ask the author, do not guess.",
+  "source": "CLAUDE.md"
+ },
+ {
+  "slide": 19,
+  "text": "Every test names its requirement ID",
+  "source": "CLAUDE.md"
+ },
+ {
+  "slide": 19,
+  "text": "The secret never goes to the browser before the game has ended",
+  "source": "CLAUDE.md"
+ },
+ {
+  "slide": 22,
+  "text": "String id = startGame(\"Ada\");",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/web/GameServerTest.java"
+ },
+ {
+  "slide": 22,
+  "text": "Reply reply = guess(id, \"5174\");",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/web/GameServerTest.java"
+ },
+ {
+  "slide": 22,
+  "text": "assertEquals(2, reply.body().path(\"yourBest\").path(\"tries\").asInt());",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/web/GameServerTest.java"
+ },
+ {
+  "slide": 22,
+  "text": "expected: <2> but was: <0>",
+  "source": "slides/source/evidence/test-runs.txt"
+ },
+ {
+  "slide": 22,
+  "text": "Tests run: 119, Failures: 0, Errors: 0, Skipped: 0",
+  "source": "slides/source/evidence/test-runs.txt"
+ },
+ {
+  "slide": 24,
+  "text": "Tests run: 119, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 24,
+  "text": "36 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 24,
+  "coverage": 48
+ },
+ {
+  "slide": 25,
+  "text": "- (minus) for each digit in wrong place",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 25,
+  "text": "- counts the digits that are in the secret number but in the wrong place.",
+  "source": "intent/intent.md"
+ },
+ {
+  "slide": 25,
+  "text": "The answer shall show - followed by the count of digits that are in the secret but in the wrong place.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 25,
+  "text": "NG-Ans.1, NG-Ans.2, NG-Ans.3: the answers",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/AnswerTest.java"
+ },
+ {
+  "slide": 25,
+  "text": "\"4271, 4129, +1 -2\"",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/AnswerTest.java"
+ },
+ {
+  "slide": 25,
+  "text": "} else if (digits.indexOf(digit) >= 0) {",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/game/GameNumber.java"
+ },
+ {
+  "slide": 25,
+  "text": "misplaced++;",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/game/GameNumber.java"
+ },
+ {
+  "slide": 26,
+  "commit": {
+   "time": "01:05",
+   "hash": "e752d94",
+   "subject": "Stage 1: accept the intent for the Number Guessing Game"
+  }
+ },
+ {
+  "slide": 26,
+  "commit": {
+   "time": "01:24",
+   "hash": "30482df",
+   "subject": "Stage 2: accept the specification for the Number Guessing Game"
+  }
+ },
+ {
+  "slide": 26,
+  "commit": {
+   "time": "16:37",
+   "hash": "f01d411",
+   "subject": "Mark what Claude added to the intent and the spec"
+  }
+ },
+ {
+  "slide": 26,
+  "commit": {
+   "time": "16:58",
+   "hash": "4ddde13",
+   "subject": "Stage 3: accept the plan and the design diagrams for the Java version"
+  }
+ },
+ {
+  "slide": 26,
+  "commit": {
+   "time": "16:59",
+   "hash": "d5f89bf",
+   "subject": "Step 2: secret, guess and answer"
+  }
+ },
+ {
+  "slide": 26,
+  "commit": {
+   "time": "17:05",
+   "hash": "f93149e",
+   "subject": "Step 7: the web server"
+  }
+ },
+ {
+  "slide": 26,
+  "commit": {
+   "time": "18:01",
+   "hash": "d2c8e8c",
+   "subject": "Step 8: the pages in English and Turkish, checked in a real browser"
+  }
+ },
+ {
+  "slide": 28,
+  "exists": "README.md"
+ },
+ {
+  "slide": 28,
+  "exists": "intent/intent.md"
+ },
+ {
+  "slide": 28,
+  "exists": "spec/spec.md"
+ },
+ {
+  "slide": 28,
+  "exists": "java/plan/plan.md"
+ },
+ {
+  "slide": 28,
+  "exists": "CLAUDE.md"
+ },
+ {
+  "slide": 28,
+  "exists": "java/design/README.md"
+ },
+ {
+  "slide": 28,
+  "exists": "java/src/main/java/"
+ },
+ {
+  "slide": 28,
+  "exists": "Test.md"
+ }
+]

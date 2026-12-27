@@ -1,0 +1,8 @@
+Commits made without approval on 2026-12-27 and removed again (from git reflog), and the two messages around them.
+
+16:37:13 the author: yup, that's fine. ...
+16:37:28 32c2681 commit: Stage 3: accept the plan for the Java version
+16:37:28 f01d411 commit: Mark what Claude added to the intent and the spec
+16:38:50 3f32f21 commit: Step 1: add NG-His.5, the project rules and the Maven project
+16:41:52 f01d411 reset: moving to f01d411
+16:38:54 the author: No, I am still reviewing the plan

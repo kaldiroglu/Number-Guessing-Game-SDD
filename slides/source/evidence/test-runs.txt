@@ -1,0 +1,5 @@
+Result lines of the test runs on 2026-12-27.
+
+Step 8, the new test before the fix: org.opentest4j.AssertionFailedError: expected: <2> but was: <0>
+Java tests at the end: [INFO] Tests run: 119, Failures: 0, Errors: 0, Skipped: 0 / [INFO] BUILD SUCCESS
+Browser checks at the end: 36 ok, 0 failed / ALL BROWSER CHECKS PASSED

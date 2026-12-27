@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #17352F
+skinparam nodesep 45
+skinparam ranksep 90
+skinparam class {
+  BackgroundColor #EEF5F2
+  BorderColor #17352F
+}
+hide empty members
+hide circle
+class Game {
+  + submit(input)
+  + giveUp()
+  + endIfTimeLimitPassed()
+}
+class GameNumber {
+  + digits
+  + answerTo(guess)
+}
+class Turn {
+  + timeTaken
+}
+class Answer {
+  + inPlace
+  + misplaced
+}
+class FinishedGame {
+  + date
+  + result
+  + totalTime
+}
+Game --> GameNumber : secret
+Game *--> "0..*" Turn
+Game ..> FinishedGame : \n\ncreates at the end
+Turn --> GameNumber : guess
+Turn --> Answer
+@enduml

@@ -1,0 +1,27 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 17
+skinparam ArrowColor #17352F
+skinparam sequence {
+  LifeLineBorderColor #6B7C78
+  ParticipantBackgroundColor #EEF5F2
+  ParticipantBorderColor #17352F
+}
+hide footbox
+actor Player
+participant "Browser page" as Page
+participant GameServer
+participant "game : Game" as Game
+participant "secret : GameNumber" as GameNumber
+Player -> Page : enters 1234
+Page -> GameServer : sends the guess
+GameServer -> Game : submit("1234")
+Game -> GameNumber : answerTo(guess)
+GameNumber --> Game : Answer (+1 -1)
+Game -> Game : adds a Turn
+Game --> GameServer : Answered(turn)
+GameServer --> Page : the answer
+Page --> Player : shows +1 -1
+@enduml
