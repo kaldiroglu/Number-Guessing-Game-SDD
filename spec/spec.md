@@ -24,7 +24,7 @@ every marked item.
 |---|---|---|
 | no mark | The author asked for it. | 13 |
 | `(*)` | The author asked for it, and Claude completed a missing detail. | 9 |
-| `*` | Claude noticed that something was missing and proposed it. | 24 |
+| `*` | Claude noticed that something was missing and proposed it. | 26 |
 
 The marks were added after this file was accepted. They did not change any requirement. Section 9
 explains the gaps behind them.
@@ -49,7 +49,7 @@ explains the gaps behind them.
 ## 2. Requirements
 
 The *Origin* column says where each requirement comes from: *intent* means `intent/intent.md`, and
-D1 to D15 are the decisions in section 5.
+D1 to D17 are the decisions in section 5.
 
 ### Before the game
 
@@ -119,6 +119,7 @@ D1 to D15 are the decisions in section 5.
 | NG-His.2 | Saved games shall still be there after the game program is stopped and started again. | intent |
 | NG-His.3 `(*)` | The game shall show a player the list of that player's own games, newest first, with date, secret, result, tries and total time. | intent; D9 |
 | NG-His.4 | When the player opens a game in the list, the game shall show each guess with its answer and time taken. | intent |
+| NG-His.5 `*` | The host shall be able to choose the folder for saved games when starting the game program. Without a choice, the program shall use a folder in the host's home folder. It shall show the full path at every start. | D16 |
 
 ### Admin
 
@@ -130,6 +131,12 @@ D1 to D15 are the decisions in section 5.
 | NG-Adm.4 `*` | Without the correct password, the game shall show nothing from the admin's pages. | intent |
 | NG-Adm.5 `(*)` | The admin shall be able to change the password at any time from the admin's pages, by entering the current password and the new one. The new password shall work at once, and the old one shall stop working. | D10 |
 | NG-Adm.6 `*` | If the admin forgets the password, the host shall be able to set a new one on the computer that runs the game program. Saved games shall not be affected. | D12 |
+
+### Starting the program
+
+| ID | Requirement | Origin |
+|---|---|---|
+| NG-Host.1 `*` | The host shall be able to choose the port when starting the game program; without a choice it is 8080. If the port is in use, the program shall say so, suggest another one, and not start. At every start it shall show the address for this computer and the address for other devices. | D17 |
 
 ### Several players
 
@@ -341,6 +348,8 @@ accepted them together with this file.
 | D13 | The pages can be switched between English and Turkish. | The author's request, made while reviewing this file. |
 | D14 | The first visit is in English, and the browser remembers a later choice. Text shown to the host outside the browser is in English only. | One clear starting point; nobody has to choose again at every visit. |
 | D15 | When names are compared, the letters I, İ, ı and i count as the same letter. | In English the small form of I is i, but in Turkish it is ı. Without this rule, "Işıl" and "IŞIL" could become two players. The cost: names that differ only in these letters belong to one player. |
+| D16 | The host, not the admin, chooses where games are saved, and the folder is outside the program's own folder. | Replacing the program must not delete games, and a web page should not choose folders on the host's computer. Added in Stage 3, when the author asked where the file would be. |
+| D17 | The host chooses the port. If it is in use, the program stops with a suggestion instead of choosing another one. | Players need an address that does not change without anyone noticing. Added in Stage 3, when the author asked whether the port could be set. |
 
 Times are shown in minutes and seconds, without fractions. Dates use the clock of the host's computer.
 
@@ -374,9 +383,9 @@ This table checks that nothing in the intent was lost, and shows what was added 
 | Use case 1: Play the game | NG-Start.1 to NG-Start.6, NG-Sec.1 to NG-Sec.3, NG-Gue.1 to NG-Gue.5, NG-Ans.1 to NG-Ans.3, NG-End.1 to NG-End.5, NG-Rec.1 to NG-Rec.3 |
 | Use case 2: See my history | NG-His.3, NG-His.4 |
 | Use case 3: See all history | NG-Adm.1 to NG-Adm.6 |
-| What is saved for each game | NG-His.1, NG-His.2 |
+| What is saved for each game | NG-His.1, NG-His.2, NG-His.5 |
 | Two different times | NG-Time.1 to NG-Time.5 |
-| Shared game in the browser | NG-Mul.1 |
+| Shared game in the browser | NG-Mul.1, NG-Host.1 |
 | Not in the intent: added by the author during this stage | NG-Lang.1 to NG-Lang.5 |
 | Open questions 1 to 4 | D2, D5, NG-Rec.3, D11 |
 
@@ -408,6 +417,8 @@ think of saying. These are the main kinds found in this project.
 | Cheating | Could a player read the secret, or change a time, in their own browser? | NG-Sec.2, NG-Sec.3, NG-Time.5 |
 | Privacy and security | Who sets the first admin password? Where is it kept? What if it is forgotten? | NG-Start.6, NG-Adm.1, NG-Adm.2, NG-Adm.4, NG-Adm.6 |
 | Requirements that depend on each other | How can an admin see all users if everyone has a separate copy of the game? | NG-Mul.1 |
+| Place of the saved games | Where is the file, and could replacing the program delete it? | NG-His.5 |
+| Starting the program | What if the port is already in use? Which address do the players need? | NG-Host.1 |
 | Language | Are "Işıl" and "IŞIL" the same player? What happens to a game when the language changes? | NG-Start.3, NG-Lang.2 to NG-Lang.5 |
 
 **The author also corrected Claude.** Claude first proposed a fixed time limit of 5 minutes, and a new
