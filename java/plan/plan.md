@@ -33,10 +33,10 @@ Input: `intent/intent.md` and `spec/spec.md`, both accepted.
 - `java/pom.xml`: Java 25, with JUnit for tests and Jackson for reading and writing JSON. No framework.
 - `java/src/main/java/dev/kaldiroglu/numbergame/`
   - `game/`: `Game`, `GameNumber`, `NumberProblem`, `Answer`, `Turn`, `GuessOutcome`, `Result`, `FinishedGame`, `PlayerName`, `BestGame`. Pure rules: it uses none of the other packages, and a test checks this.
-  - `history/`: `GameHistory` saves and reads `games.jsonl`.
+  - `history/`: `GameHistory` saves and reads `games.jsonl`. `SavedGame` is one line of that file.
   - `admin/`: `AdminPassword` and `PasswordChange` set, check, change and reset the password.
-  - `web/`: `GameServer` (addresses), `GamesInProgress` (running games and expired time limits), `AdminSessions` (admin sign-in).
-  - `Main.java` and `Options.java`: read `--port`, `--data` and `--reset-admin-password`, then start the program.
+  - `web/`: `GameServer` (addresses), `GamesInProgress` (running games and expired time limits), `AdminSessions` (admin sign-in), and the helpers `Request`, `Replies`, `RequestProblem` and `PageFiles`.
+  - `Main.java`, `Options.java`, `PasswordPrompt.java` and `StartMessage.java`: read `--port`, `--data` and `--reset-admin-password`, ask for the admin password when needed, start the program and show its addresses.
 - `java/src/main/resources/web/`: HTML, CSS and JavaScript, plus `en.json` and `tr.json` for the two languages.
   - The chosen language is stored in the player's own browser (`localStorage`), not on the host's computer (NG-Lang.4).
 - `java/src/test/java/dev/kaldiroglu/numbergame/`: tests in the same packages.

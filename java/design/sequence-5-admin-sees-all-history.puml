@@ -20,18 +20,18 @@ alt the password is wrong (NG-Adm.4)
 else the password is correct
   GameServer -> AdminSessions : open()
   AdminSessions --> GameServer : token
-  GameServer --> Page : 204 with the token in a cookie
-  note right of Page : The browser sends the cookie\nwith every later request.
+  GameServer --> Page : 200 with the token in a cookie
+  note right of Page : The browser sends the cookie\nwith every later admin request.
 
   Page -> GameServer : GET /api/admin/players
   GameServer -> AdminSessions : isOpen(token)
   AdminSessions --> GameServer : true
   GameServer -> GameHistory : players()
   GameHistory --> GameServer : all players
-  GameServer --> Page : 200 [names]
+  GameServer --> Page : 200 {players: [names]}
   Page --> Admin : shows the players (NG-Adm.3)
 
   Admin -> Page : chooses a player
-  ref over Page, GameHistory : The list and the details work as in\n"Use case 2: See my history",\nafter the same isOpen(token) check
+  ref over Page, GameHistory : The list and the details work as in\n"Use case 2: See my history"
 end
 @enduml

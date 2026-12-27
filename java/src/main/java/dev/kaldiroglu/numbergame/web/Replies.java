@@ -1,0 +1,85 @@
+package dev.kaldiroglu.numbergame.web;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import dev.kaldiroglu.numbergame.game.FinishedGame;
+import dev.kaldiroglu.numbergame.game.Game;
+import dev.kaldiroglu.numbergame.game.PlayerName;
+import dev.kaldiroglu.numbergame.game.Turn;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * The data sent to the browser. Results and errors are sent as codes such as WON, and the page shows
+ * them in the player's language. A part that is null is left out.
+ */
+final class Replies {
+
+    private Replies() {
+    }
+
+    record Error(String error) {
+    }
+
+    record TurnView(String guess, String answer, long millis) {
+
+        static List<TurnView> of(List<Turn> turns) {
+            return turns.stream()
+                    .map(turn -> new TurnView(turn.guess().digits(), turn.answer().toString(),
+                            turn.timeTaken().toMillis()))
+                    .toList();
+        }
+    }
+
+    record BestView(String player, int tries, long totalMillis) {
+
+        static BestView of(Optional<FinishedGame> best) {
+            return best.map(game -> new BestView(game.player().text(), game.tries(),
+                    game.totalTime().toMillis())).orElse(null);
+        }
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record StartedView(String id, String player, BestView yourBest, BestView bestOfAll) {
+    }
+
+    /** A game on the player's screen. The secret is included only when the game has ended. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record GameView(String player, List<TurnView> turns, int tries, long elapsedMillis,
+            String result, String secret, Boolean bestSoFar) {
+
+        static GameView playing(Game game) {
+            List<TurnView> turns = TurnView.of(game.turns());
+            return new GameView(game.player().text(), turns, turns.size(),
+                    game.elapsedTime().toMillis(), null, null, null);
+        }
+
+        static GameView ended(FinishedGame game, boolean bestSoFar) {
+            return new GameView(game.player().text(), TurnView.of(game.turns()), game.tries(),
+                    game.totalTime().toMillis(), game.result().name(), game.secret().digits(), bestSoFar);
+        }
+    }
+
+    record HistoryView(String player, List<HistoryEntry> games) {
+
+        static HistoryView of(PlayerName player, List<FinishedGame> games) {
+            return new HistoryView(player.text(), games.stream().map(HistoryEntry::of).toList());
+        }
+    }
+
+    record HistoryEntry(String id, String date, String secret, String result, int tries, long totalMillis) {
+
+        static HistoryEntry of(FinishedGame game) {
+            return new HistoryEntry(game.id(), game.date().toString(), game.secret().digits(),
+                    game.result().name(), game.tries(), game.totalTime().toMillis());
+        }
+    }
+
+    record DetailsView(HistoryEntry game, List<TurnView> turns) {
+    }
+
+    record PlayersView(List<String> players) {
+    }
+
+    record Done(boolean done) {
+    }
+}

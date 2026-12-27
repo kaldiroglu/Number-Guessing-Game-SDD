@@ -1,0 +1,433 @@
+package dev.kaldiroglu.numbergame.web;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.kaldiroglu.numbergame.TestClock;
+import dev.kaldiroglu.numbergame.admin.AdminPassword;
+import dev.kaldiroglu.numbergame.game.GameNumber;
+import dev.kaldiroglu.numbergame.game.PlayerName;
+import dev.kaldiroglu.numbergame.game.Result;
+import dev.kaldiroglu.numbergame.history.GameHistory;
+import java.net.BindException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.StreamSupport;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Starts the real server and talks to it over HTTP, as a browser does. */
+class GameServerTest {
+
+    private static final String PASSWORD = "first-secret";
+
+    private record Reply(int status, JsonNode body, String text, String cookie) {
+        String error() {
+            return body.get("error").asString();
+        }
+    }
+
+    @TempDir
+    private Path folder;
+    private final TestClock clock = new TestClock();
+    private final HttpClient browser = HttpClient.newHttpClient();
+    private GameHistory history;
+    private AdminPassword password;
+    private GameServer server;
+
+    @BeforeEach
+    void start() throws Exception {
+        history = new GameHistory(folder.resolve("games.jsonl"), warning -> { });
+        password = new AdminPassword(folder.resolve("admin.json"));
+        server = new GameServer(0, history, password, clock, () -> new GameNumber("5174"));
+        server.start();
+    }
+
+    @AfterEach
+    void stop() {
+        server.stop();
+        browser.close();
+    }
+
+    // ---- Starting a game
+
+    @Test
+    @DisplayName("NG-Start.1: a game starts with a name and a time limit, and no password")
+    void startsAGame() {
+        Reply reply = post("/api/games", """
+                {"name": " Ada ", "timeLimitSeconds": 60}""");
+
+        assertEquals(201, reply.status());
+        assertEquals("Ada", reply.body().get("player").asString());
+        assertFalse(reply.body().get("id").asString().isEmpty());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"10", "600"})
+    @DisplayName("NG-Start.4: the time limit can be 10 to 600 seconds")
+    void acceptsTheAllowedTimeLimits(String seconds) {
+        assertEquals(201, post("/api/games", "{\"name\":\"Ada\",\"timeLimitSeconds\":" + seconds + "}").status());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"9", "601", "60.5", "\"60\"", "null"})
+    @DisplayName("NG-Start.5: any other time limit is refused")
+    void refusesOtherTimeLimits(String seconds) {
+        Reply reply = post("/api/games", "{\"name\":\"Ada\",\"timeLimitSeconds\":" + seconds + "}");
+
+        assertEquals(400, reply.status());
+        assertEquals("TIME_LIMIT", reply.error());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   ", "1234567890123456789012345678901"})
+    @DisplayName("NG-Start.2: an empty or too long name is refused")
+    void refusesWrongNames(String name) {
+        Reply reply = post("/api/games", "{\"name\":\"" + name + "\",\"timeLimitSeconds\":60}");
+
+        assertEquals(400, reply.status());
+        assertEquals("NAME_LENGTH", reply.error());
+    }
+
+    @Test
+    @DisplayName("NG-Start.3: a player keeps the spelling used first")
+    void keepsTheFirstSpelling() {
+        win(startGame("Ada"));
+
+        Reply reply = post("/api/games", """
+                {"name": "ADA", "timeLimitSeconds": 60}""");
+
+        assertEquals("Ada", reply.body().get("player").asString());
+    }
+
+    @Test
+    @DisplayName("NG-Rec.1, NG-Rec.3: a new game comes with both records, or without them if there are none")
+    void showsTheRecords() {
+        Reply before = post("/api/games", """
+                {"name": "Ada", "timeLimitSeconds": 60}""");
+        assertFalse(before.body().has("yourBest"));
+        assertFalse(before.body().has("bestOfAll"));
+
+        String grace = startGame("Grace");
+        clock.advanceSeconds(12);
+        win(grace);
+        Reply after = post("/api/games", """
+                {"name": "Ada", "timeLimitSeconds": 60}""");
+        assertFalse(after.body().has("yourBest"));
+        assertEquals("Grace", after.body().get("bestOfAll").get("player").asString());
+        assertEquals(1, after.body().get("bestOfAll").get("tries").asInt());
+        assertEquals(12_000, after.body().get("bestOfAll").get("totalMillis").asLong());
+    }
+
+    // ---- Playing
+
+    @Test
+    @DisplayName("NG-Gue.5, NG-Ans.1: a guess is answered, and earlier guesses stay in the reply")
+    void answersGuesses() {
+        String id = startGame("Ada");
+        guess(id, "1234");
+        Reply reply = guess(id, "6890");
+
+        assertEquals(200, reply.status());
+        assertEquals(List.of("1234 +1 -1", "6890 0"), turnsOf(reply));
+        assertFalse(reply.body().has("result"));
+    }
+
+    @ParameterizedTest(name = "{0} gives {1}")
+    @CsvSource({"123, NOT_FOUR_DIGITS", "0123, STARTS_WITH_ZERO", "1123, REPEATED_DIGIT"})
+    @DisplayName("NG-Gue.2: an invalid guess is explained and does not count")
+    void explainsInvalidGuesses(String input, String expected) {
+        String id = startGame("Ada");
+        Reply reply = guess(id, input);
+
+        assertEquals(400, reply.status());
+        assertEquals(expected, reply.error());
+        assertEquals(List.of(), turnsOf(get("/api/games/" + id)));
+    }
+
+    @Test
+    @DisplayName("NG-End.1, NG-End.2: a win shows the number, the tries, the time and the best game")
+    void showsAWin() {
+        String id = startGame("Ada");
+        clock.advanceSeconds(18);
+        guess(id, "1234");
+        clock.advanceSeconds(56);
+        Reply reply = guess(id, "5174");
+
+        assertEquals("WON", reply.body().get("result").asString());
+        assertEquals("5174", reply.body().get("secret").asString());
+        assertEquals(2, reply.body().get("tries").asInt());
+        assertEquals(74_000, reply.body().get("elapsedMillis").asLong());
+        assertTrue(reply.body().get("bestSoFar").asBoolean());
+    }
+
+    @Test
+    @DisplayName("NG-End.2: a win that is not the player's best is not called the best")
+    void doesNotPraiseAWorseGame() {
+        win(startGame("Ada"));
+        String second = startGame("Ada");
+        guess(second, "1234");
+
+        assertFalse(guess(second, "5174").body().get("bestSoFar").asBoolean());
+    }
+
+    @Test
+    @DisplayName("NG-End.3: giving up shows the number and the tries")
+    void canGiveUp() {
+        String id = startGame("Ada");
+        guess(id, "1234");
+        Reply reply = post("/api/games/" + id + "/give-up", "{}");
+
+        assertEquals("GIVEN_UP", reply.body().get("result").asString());
+        assertEquals("5174", reply.body().get("secret").asString());
+        assertEquals(1, reply.body().get("tries").asInt());
+    }
+
+    @Test
+    @DisplayName("NG-End.4, NG-End.5: after the time limit the game is over, with its result and number")
+    void refusesALateGuess() {
+        String id = startGame("Ada");
+        clock.advanceSeconds(60);
+        Reply reply = guess(id, "1234");
+
+        assertEquals(409, reply.status());
+        assertEquals("ABANDONED", reply.body().get("result").asString());
+        assertEquals("5174", reply.body().get("secret").asString());
+    }
+
+    @Test
+    @DisplayName("NG-End.4: a game is abandoned and saved even if the browser never asks again")
+    void savesAnAbandonedGameWithoutTheBrowser() throws InterruptedException {
+        String id = startGame("Ada");
+        clock.advanceSeconds(60);
+
+        PlayerName ada = new PlayerName("Ada");
+        for (int i = 0; i < 100 && history.gamesOf(ada).isEmpty(); i++) {
+            Thread.sleep(50);
+        }
+        assertEquals(Result.ABANDONED, history.gamesOf(ada).getFirst().result());
+        assertEquals("ABANDONED", get("/api/games/" + id).body().get("result").asString());
+    }
+
+    @Test
+    @DisplayName("NG-Sec.3: no reply contains the secret or its name before the game has ended")
+    void doesNotRevealTheSecret() {
+        Reply started = post("/api/games", """
+                {"name": "Ada", "timeLimitSeconds": 60}""");
+        String id = started.body().get("id").asString();
+
+        List<Reply> replies = List.of(started, guess(id, "1234"), guess(id, "1123"), guess(id, "4175"),
+                get("/api/games/" + id), get("/api/history?name=Ada"), get("/api/history/" + id));
+
+        for (Reply reply : replies) {
+            assertFalse(reply.text().contains("\"5174\""), reply.text());
+            assertFalse(reply.text().contains("\"secret\""), reply.text());
+        }
+    }
+
+    @Test
+    @DisplayName("NG-Time.5: times sent by the browser are ignored")
+    void measuresTimeItself() {
+        String id = startGame("Ada");
+        clock.advanceSeconds(30);
+        Reply reply = post("/api/games/" + id + "/guesses", """
+                {"guess": "5174", "elapsedMillis": 1, "timeTaken": 1}""");
+
+        assertEquals(30_000, reply.body().get("elapsedMillis").asLong());
+    }
+
+    @Test
+    @DisplayName("NG-Mul.1: two games at the same time do not affect each other")
+    void keepsGamesApart() {
+        String ada = startGame("Ada");
+        String grace = startGame("Grace");
+        guess(ada, "1234");
+        win(grace);
+
+        assertFalse(get("/api/games/" + ada).body().has("result"));
+        assertEquals(List.of("1234 +1 -1"), turnsOf(get("/api/games/" + ada)));
+    }
+
+    // ---- History
+
+    @Test
+    @DisplayName("NG-His.3, NG-His.4: a player's list, and the details of one game")
+    void showsTheHistory() {
+        String id = startGame("Işıl");
+        clock.advanceSeconds(18);
+        guess(id, "1234");
+        clock.advanceSeconds(20);
+        win(id);
+        win(startGame("Grace"));
+
+        JsonNode list = get("/api/history?name=" + encode("IŞIL")).body();
+        assertEquals("Işıl", list.get("player").asString());
+        assertEquals(1, list.get("games").size());
+        JsonNode game = list.get("games").get(0);
+        assertEquals("2026-12-27", game.get("date").asString());
+        assertEquals("5174", game.get("secret").asString());
+        assertEquals("WON", game.get("result").asString());
+        assertEquals(2, game.get("tries").asInt());
+        assertEquals(38_000, game.get("totalMillis").asLong());
+
+        JsonNode turn = get("/api/history/" + game.get("id").asString()).body().get("turns").get(0);
+        assertEquals("1234", turn.get("guess").asString());
+        assertEquals("+1 -1", turn.get("answer").asString());
+        assertEquals(18_000, turn.get("millis").asLong());
+    }
+
+    // ---- Admin
+
+    @Test
+    @DisplayName("NG-Adm.3: the admin sees all players")
+    void showsAllPlayersToTheAdmin() {
+        password.set(PASSWORD);
+        win(startGame("Ada"));
+        win(startGame("Grace"));
+
+        Reply reply = send("GET", "/api/admin/players", null, signIn(PASSWORD).cookie());
+
+        assertEquals(List.of("Ada", "Grace"),
+                StreamSupport.stream(reply.body().get("players").spliterator(), false)
+                        .map(JsonNode::asString).toList());
+    }
+
+    @Test
+    @DisplayName("NG-Adm.4: without the correct password the admin pages show nothing")
+    void hidesTheAdminPages() {
+        password.set(PASSWORD);
+        win(startGame("Ada"));
+
+        assertEquals(401, signIn("wrong-secret").status());
+        for (String cookie : new String[] {null, "admin=invented"}) {
+            Reply players = send("GET", "/api/admin/players", null, cookie);
+            assertEquals(401, players.status());
+            assertFalse(players.text().contains("Ada"));
+            assertEquals(401, changePassword(PASSWORD, "second-secret", cookie).status());
+        }
+        assertTrue(password.matches(PASSWORD));
+    }
+
+    @Test
+    @DisplayName("NG-Adm.5: a changed password works at once, and old sign-ins end")
+    void changesThePassword() {
+        password.set(PASSWORD);
+        String elsewhere = signIn(PASSWORD).cookie();
+        String here = signIn(PASSWORD).cookie();
+
+        Reply changed = changePassword(PASSWORD, "second-secret", here);
+
+        assertEquals(200, changed.status());
+        assertEquals(200, send("GET", "/api/admin/players", null, changed.cookie()).status());
+        assertEquals(401, send("GET", "/api/admin/players", null, elsewhere).status());
+        assertEquals(401, signIn(PASSWORD).status());
+        assertEquals(200, signIn("second-secret").status());
+    }
+
+    @Test
+    @DisplayName("NG-Adm.5: a failed change is explained")
+    void explainsAFailedChange() {
+        password.set(PASSWORD);
+        String cookie = signIn(PASSWORD).cookie();
+
+        assertEquals("WRONG_PASSWORD", changePassword("wrong-secret", "second-secret", cookie).error());
+        assertEquals("TOO_SHORT", changePassword(PASSWORD, "short", cookie).error());
+    }
+
+    // ---- The server itself
+
+    @Test
+    @DisplayName("NG-Host.1: a port that is in use is reported")
+    void reportsAPortInUse() {
+        assertThrows(BindException.class,
+                () -> new GameServer(server.port(), history, password, clock, () -> new GameNumber("5174")));
+    }
+
+    @Test
+    @DisplayName("Robustness: unknown addresses and broken input get an error, not a stopped server")
+    void survivesBrokenInput() {
+        assertEquals(404, get("/api/games/unknown").status());
+        assertEquals(404, get("/../../pom.xml").status());
+        assertEquals(400, post("/api/games", "not json").status());
+        assertEquals(400, post("/api/games", "[]").status());
+        assertEquals(400, post("/api/games", "{\"name\":\"" + "a".repeat(20_000) + "\"}").status());
+        assertEquals(400, get("/api/history").status());
+        assertEquals(201, post("/api/games", """
+                {"name": "Ada", "timeLimitSeconds": 60}""").status());
+    }
+
+    // ---- Helpers
+
+    private String startGame(String name) {
+        return post("/api/games", "{\"name\":\"" + name + "\",\"timeLimitSeconds\":60}")
+                .body().get("id").asString();
+    }
+
+    private Reply guess(String id, String digits) {
+        return post("/api/games/" + id + "/guesses", "{\"guess\":\"" + digits + "\"}");
+    }
+
+    private void win(String id) {
+        assertEquals("WON", guess(id, "5174").body().get("result").asString());
+    }
+
+    private Reply signIn(String typed) {
+        return post("/api/admin/sign-in", "{\"password\":\"" + typed + "\"}");
+    }
+
+    private Reply changePassword(String current, String replacement, String cookie) {
+        return send("POST", "/api/admin/password",
+                "{\"current\":\"" + current + "\",\"replacement\":\"" + replacement + "\"}", cookie);
+    }
+
+    private static List<String> turnsOf(Reply reply) {
+        return StreamSupport.stream(reply.body().get("turns").spliterator(), false)
+                .map(turn -> turn.get("guess").asString() + " " + turn.get("answer").asString()).toList();
+    }
+
+    private static String encode(String text) {
+        return URLEncoder.encode(text, StandardCharsets.UTF_8);
+    }
+
+    private Reply get(String address) {
+        return send("GET", address, null, null);
+    }
+
+    private Reply post(String address, String body) {
+        return send("POST", address, body, null);
+    }
+
+    private Reply send(String method, String address, String body, String cookie) {
+        HttpRequest.Builder request = HttpRequest.newBuilder(
+                URI.create("http://localhost:" + server.port() + address));
+        request.method(method, body == null
+                ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
+        if (cookie != null) {
+            request.header("Cookie", cookie);
+        }
+        try {
+            HttpResponse<String> response = browser.send(request.build(), HttpResponse.BodyHandlers.ofString());
+            String setCookie = response.headers().firstValue("Set-Cookie").orElse("").split(";")[0];
+            return new Reply(response.statusCode(), JsonMapper.shared().readTree(response.body()),
+                    response.body(), setCookie);
+        } catch (Exception e) {
+            throw new AssertionError(method + " " + address + " failed", e);
+        }
+    }
+}

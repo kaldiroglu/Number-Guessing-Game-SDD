@@ -14,12 +14,16 @@ package "numbergame" {
     + resetAdminPassword : boolean
     + {static} parse(args : String[]) : Options
   }
+  class PasswordPrompt {
+    + ensurePasswordIsSet(password : AdminPassword, reset : boolean) : void
+  }
 }
 
 package "web" {
   class GameServer {
     + start() : void
     + stop() : void
+    + port() : int
   }
   class GamesInProgress {
     + start(player : PlayerName, timeLimit : Duration) : Game
@@ -40,6 +44,7 @@ package "history" {
     + gamesOf(player : PlayerName) : List<FinishedGame>
     + find(id : String) : Optional<FinishedGame>
     + players() : List<PlayerName>
+    + knownAs(player : PlayerName) : PlayerName
     + bestOf(player : PlayerName) : Optional<FinishedGame>
     + bestOfAll() : Optional<FinishedGame>
   }
@@ -48,6 +53,7 @@ package "history" {
 package "admin" {
   class AdminPassword {
     - file : Path
+    + {static} isLongEnough(password : String) : boolean
     + isSet() : boolean
     + set(password : String) : void
     + matches(password : String) : boolean
@@ -67,6 +73,7 @@ package "game" {
 }
 
 Main ..> Options : reads
+Main ..> PasswordPrompt : uses
 Main ..> GameServer : starts
 Main ..> GameHistory : creates
 Main ..> AdminPassword : creates
@@ -79,4 +86,10 @@ GamesInProgress --> GameHistory : saves ended games
 GameHistory ..> FinishedGame : saves and reads
 GameHistory ..> BestGame : finds records with
 AdminPassword ..> PasswordChange : returns
+note as helpers
+  Small helpers are not shown:
+  StartMessage (messages to the host),
+  Request, Replies, RequestProblem and PageFiles
+  in web, and SavedGame in history.
+end note
 @enduml

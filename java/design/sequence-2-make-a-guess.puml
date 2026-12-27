@@ -40,7 +40,7 @@ else the guess is valid
     GameServer -> GameHistory : bestOf(player)
     GameHistory --> GameServer : is it this game?
   end
-  GameServer --> Page : 200 {answer, result, ...}
+  GameServer --> Page : 200 {turns, result, secret, ...}
   Page --> Player : shows the answer, or the congratulation
 end
 deactivate Game

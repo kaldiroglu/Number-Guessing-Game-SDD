@@ -53,6 +53,14 @@ public final class Game {
         this.lastGuessAt = startedAt;
     }
 
+    public String id() {
+        return id;
+    }
+
+    public PlayerName player() {
+        return player;
+    }
+
     public synchronized GuessOutcome submit(String input) {
         endIfTimeLimitPassed();
         if (finished != null) {

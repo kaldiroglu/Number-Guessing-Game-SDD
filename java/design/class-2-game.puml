@@ -9,6 +9,8 @@ class Game {
   - timeLimit : Duration
   - clock : Clock
   - whenEnded : Consumer<FinishedGame>
+  + id() : String
+  + player() : PlayerName
   + submit(input : String) : GuessOutcome
   + giveUp() : void
   + endIfTimeLimitPassed() : void
@@ -45,6 +47,7 @@ class Turn <<record>> {
 
 class PlayerName <<record>> {
   + text : String
+  + {static} isAllowed(input : String) : boolean
   + isSamePlayerAs(other : PlayerName) : boolean
 }
 

@@ -16,18 +16,20 @@ alt the name or the time limit is not allowed (NG-Start.2, NG-Start.5)
   GameServer --> Page : 400 {error}
   Page --> Player : explains the problem
 else both are allowed
+  GameServer -> GameHistory : bestOf(player)
+  GameHistory --> GameServer : the player's best game
+  GameServer -> GameHistory : bestOfAll()
+  GameHistory --> GameServer : the best game of all players
   GameServer -> GamesInProgress : start(player, timeLimit)
+  GamesInProgress -> GameHistory : knownAs(player)
+  GameHistory --> GamesInProgress : the spelling used first (NG-Start.3)
   GamesInProgress -> GameNumber : random(random)
   GameNumber --> GamesInProgress : secret
   create Game
   GamesInProgress -> Game : new Game(player, secret, timeLimit, clock, ...)
   note right of Game : The clock starts here\n(NG-Time.1).
   GamesInProgress --> GameServer : game
-  GameServer -> GameHistory : bestOf(player)
-  GameHistory --> GameServer : the player's best game
-  GameServer -> GameHistory : bestOfAll()
-  GameHistory --> GameServer : the best game of all players
-  GameServer --> Page : 201 {id, yourBest, bestOfAll}
+  GameServer --> Page : 201 {id, player, yourBest, bestOfAll}
   note right of Page : The reply does not contain\nthe secret (NG-Sec.3).
   Page --> Player : shows the records, the clock\nand the guess box
 end
