@@ -17,6 +17,18 @@ Policy skills applied: none, because this project has none.
 and the middle part names the topic. The plan, the tests and the review use these IDs, so any
 behavior can be traced back to its requirement. *Shall* marks something the game must do.
 
+**What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
+every marked item.
+
+| Mark | Meaning | Count |
+|---|---|---|
+| no mark | The author asked for it. | 13 |
+| `(*)` | The author asked for it, and Claude completed a missing detail. | 9 |
+| `*` | Claude noticed that something was missing and proposed it. | 24 |
+
+The marks were added after this file was accepted. They did not change any requirement. Section 9
+explains the gaps behind them.
+
 ## 1. Words with one meaning
 
 | Word | Meaning in this file |
@@ -44,96 +56,96 @@ D1 to D15 are the decisions in section 5.
 | ID | Requirement | Origin |
 |---|---|---|
 | NG-Start.1 | The game shall ask for the player's name before anything else, and shall not ask for a password. | intent |
-| NG-Start.2 | The game shall accept a name of 1 to 30 characters, after removing spaces at both ends. | D1 |
-| NG-Start.3 | The game shall treat names that differ only in upper and lower case as the same player. | D2 |
-| NG-Start.4 | The game shall offer a time limit of 60 seconds, which the player can change to any whole number from 10 to 600 before starting. | intent |
-| NG-Start.5 | The game shall refuse any other time limit and explain the allowed range. | intent |
-| NG-Start.6 | The game shall show the note "You can use a nickname" next to the name box. | concern 2 |
+| NG-Start.2 `*` | The game shall accept a name of 1 to 30 characters, after removing spaces at both ends. | D1 |
+| NG-Start.3 `*` | The game shall treat names that differ only in upper and lower case as the same player. | D2 |
+| NG-Start.4 `(*)` | The game shall offer a time limit of 60 seconds, which the player can change to any whole number from 10 to 600 before starting. | intent |
+| NG-Start.5 `*` | The game shall refuse any other time limit and explain the allowed range. | intent |
+| NG-Start.6 `*` | The game shall show the note "You can use a nickname" next to the name box. | concern 2 |
 
 ### The secret
 
 | ID | Requirement | Origin |
 |---|---|---|
 | NG-Sec.1 | The game shall choose a secret of 4 different digits that does not start with 0. | intent |
-| NG-Sec.2 | The game shall choose at random, with each of the 4,536 possible secrets equally likely. | D3 |
-| NG-Sec.3 | The game shall not send the secret to the player's browser before the game has ended. | D4 |
+| NG-Sec.2 `*` | The game shall choose at random, with each of the 4,536 possible secrets equally likely. | D3 |
+| NG-Sec.3 `*` | The game shall not send the secret to the player's browser before the game has ended. | D4 |
 
 ### Guesses and answers
 
 | ID | Requirement | Origin |
 |---|---|---|
 | NG-Gue.1 | The game shall accept only valid guesses. | intent |
-| NG-Gue.2 | For an invalid guess, the game shall explain what is wrong and let the player try again. The guess shall not count as a try and shall not be saved. | intent |
-| NG-Gue.3 | The game shall count a repeated valid guess as a new try. | D5 |
+| NG-Gue.2 `*` | For an invalid guess, the game shall explain what is wrong and let the player try again. The guess shall not count as a try and shall not be saved. | intent |
+| NG-Gue.3 `*` | The game shall count a repeated valid guess as a new try. | D5 |
 | NG-Gue.4 | The game shall not limit the number of tries. | intent |
 | NG-Gue.5 | The game shall keep all valid guesses of the current game, with their answers, visible to the player. | intent |
 | NG-Ans.1 | The answer shall show `+` followed by the count of digits that are in the correct place. | intent |
 | NG-Ans.2 | The answer shall show `-` followed by the count of digits that are in the secret but in the wrong place. | intent |
-| NG-Ans.3 | The answer shall leave out a part whose count is zero, and shall be `0` when both counts are zero. | intent (the `0` example); D6 |
+| NG-Ans.3 `(*)` | The answer shall leave out a part whose count is zero, and shall be `0` when both counts are zero. | intent (the `0` example); D6 |
 
 ### Time
 
 | ID | Requirement | Origin |
 |---|---|---|
-| NG-Time.1 | The game shall show a clock that starts with the game, advances every second, and stops when the game ends. | intent |
-| NG-Time.2 | The game shall record the time taken for each valid guess. It is measured from the previous answer or, for the first guess, from the start of the game. | intent |
-| NG-Time.3 | An invalid guess shall not restart the time taken. | intent |
-| NG-Time.4 | The game shall restart the time limit whenever the player submits a guess, valid or invalid. | intent |
-| NG-Time.5 | The game program, not the player's browser, shall measure the times that are saved. | D4 |
+| NG-Time.1 `(*)` | The game shall show a clock that starts with the game, advances every second, and stops when the game ends. | intent |
+| NG-Time.2 `(*)` | The game shall record the time taken for each valid guess. It is measured from the previous answer or, for the first guess, from the start of the game. | intent |
+| NG-Time.3 `*` | An invalid guess shall not restart the time taken. | intent |
+| NG-Time.4 `*` | The game shall restart the time limit whenever the player submits a guess, valid or invalid. | intent |
+| NG-Time.5 `*` | The game program, not the player's browser, shall measure the times that are saved. | D4 |
 
 ### The end of a game
 
 | ID | Requirement | Origin |
 |---|---|---|
 | NG-End.1 | When the answer is `+4`, the game shall end with the result Won and show a congratulation, the player's name, the secret, the tries and the total time. | intent |
-| NG-End.2 | The game shall add "This is your best game so far!" to the congratulation only when that is true, which includes the player's first win. | intent; D7 |
-| NG-End.3 | The game shall let the player give up at any time. It shall then end with the result Given up and show the secret and the tries. | intent |
-| NG-End.4 | When the time limit passes without a submitted guess, the game shall end with the result Abandoned, show the reason, and show the secret. | intent |
-| NG-End.5 | The game shall refuse guesses after it has ended. | D8 |
+| NG-End.2 `*` | The game shall add "This is your best game so far!" to the congratulation only when that is true, which includes the player's first win. | intent; D7 |
+| NG-End.3 `(*)` | The game shall let the player give up at any time. It shall then end with the result Given up and show the secret and the tries. | intent |
+| NG-End.4 `(*)` | When the time limit passes without a submitted guess, the game shall end with the result Abandoned, show the reason, and show the secret. | intent |
+| NG-End.5 `*` | The game shall refuse guesses after it has ended. | D8 |
 
 ### Records
 
 | ID | Requirement | Origin |
 |---|---|---|
 | NG-Rec.1 | The game shall show the player's own best game (tries and total time) and the best game of all players (name, tries and total time) at the top of the game screen. | intent |
-| NG-Rec.2 | Only won games shall count for a record. Fewer tries is better; if the tries are equal, a shorter total time is better; if both are equal, the earlier game keeps the record. | intent; D7 |
-| NG-Rec.3 | When there is no won game to show, the game shall show "No record yet". | intent, open question 3 |
+| NG-Rec.2 `*` | Only won games shall count for a record. Fewer tries is better; if the tries are equal, a shorter total time is better; if both are equal, the earlier game keeps the record. | intent; D7 |
+| NG-Rec.3 `*` | When there is no won game to show, the game shall show "No record yet". | intent, open question 3 |
 
 ### History
 
 | ID | Requirement | Origin |
 |---|---|---|
-| NG-His.1 | The game shall save every ended game: player's name, date, secret, result, tries, total time, and each valid guess with its answer and time taken. | intent |
+| NG-His.1 `(*)` | The game shall save every ended game: player's name, date, secret, result, tries, total time, and each valid guess with its answer and time taken. | intent |
 | NG-His.2 | Saved games shall still be there after the game program is stopped and started again. | intent |
-| NG-His.3 | The game shall show a player the list of that player's own games, newest first, with date, secret, result, tries and total time. | intent; D9 |
+| NG-His.3 `(*)` | The game shall show a player the list of that player's own games, newest first, with date, secret, result, tries and total time. | intent; D9 |
 | NG-His.4 | When the player opens a game in the list, the game shall show each guess with its answer and time taken. | intent |
 
 ### Admin
 
 | ID | Requirement | Origin |
 |---|---|---|
-| NG-Adm.1 | The first time the game program starts, it shall ask the host to set the admin password before anyone can play. On later starts it shall keep using the saved password without asking. | intent; D10 |
-| NG-Adm.2 | The password shall have at least 8 characters. It shall never be written in the code, in the saved games or in any log, and shall be saved only in a protected form from which it cannot be read back. | intent; D10 |
+| NG-Adm.1 `*` | The first time the game program starts, it shall ask the host to set the admin password before anyone can play. On later starts it shall keep using the saved password without asking. | intent; D10 |
+| NG-Adm.2 `*` | The password shall have at least 8 characters. It shall never be written in the code, in the saved games or in any log, and shall be saved only in a protected form from which it cannot be read back. | intent; D10 |
 | NG-Adm.3 | After the correct password, the game shall show the admin a list of all players. Choosing a player shows the same list and details as NG-His.3 and NG-His.4. | intent |
-| NG-Adm.4 | Without the correct password, the game shall show nothing from the admin's pages. | intent |
-| NG-Adm.5 | The admin shall be able to change the password at any time from the admin's pages, by entering the current password and the new one. The new password shall work at once, and the old one shall stop working. | D10 |
-| NG-Adm.6 | If the admin forgets the password, the host shall be able to set a new one on the computer that runs the game program. Saved games shall not be affected. | D12 |
+| NG-Adm.4 `*` | Without the correct password, the game shall show nothing from the admin's pages. | intent |
+| NG-Adm.5 `(*)` | The admin shall be able to change the password at any time from the admin's pages, by entering the current password and the new one. The new password shall work at once, and the old one shall stop working. | D10 |
+| NG-Adm.6 `*` | If the admin forgets the password, the host shall be able to set a new one on the computer that runs the game program. Saved games shall not be affected. | D12 |
 
 ### Several players
 
 | ID | Requirement | Origin |
 |---|---|---|
-| NG-Mul.1 | Several people shall be able to play at the same time, each from their own browser, without affecting each other's games. | intent |
+| NG-Mul.1 `*` | Several people shall be able to play at the same time, each from their own browser, without affecting each other's games. | intent |
 
 ### Language
 
 | ID | Requirement | Origin |
 |---|---|---|
 | NG-Lang.1 | Every page shall let the user switch between English and Turkish at any time. | D13 |
-| NG-Lang.2 | The switch shall change all text on the pages, including messages, results and the congratulation. It shall not change what people typed or the answers to guesses. | D13 |
-| NG-Lang.3 | Switching the language during a game shall not affect the game, its clock or its time limit. | D13 |
-| NG-Lang.4 | The first visit shall be in English. After that, the browser shall remember the user's choice. | D14 |
-| NG-Lang.5 | A saved game shall not depend on a language: a game played in Turkish shall be readable in English, and the reverse. | D13 |
+| NG-Lang.2 `*` | The switch shall change all text on the pages, including messages, results and the congratulation. It shall not change what people typed or the answers to guesses. | D13 |
+| NG-Lang.3 `*` | Switching the language during a game shall not affect the game, its clock or its time limit. | D13 |
+| NG-Lang.4 `*` | The first visit shall be in English. After that, the browser shall remember the user's choice. | D14 |
+| NG-Lang.5 `*` | A saved game shall not depend on a language: a game played in Turkish shall be readable in English, and the reverse. | D13 |
 
 ## 3. Examples that must hold
 
@@ -367,3 +379,37 @@ This table checks that nothing in the intent was lost, and shows what was added 
 | Shared game in the browser | NG-Mul.1 |
 | Not in the intent: added by the author during this stage | NG-Lang.1 to NG-Lang.5 |
 | Open questions 1 to 4 | D2, D5, NG-Rec.3, D11 |
+
+## 9. The gaps Claude noticed
+
+A request describes what its author has in mind. The gaps are usually in what the author did not
+think of saying. These are the main kinds found in this project.
+
+**Details completed in the author's requirements, `(*)`**
+
+| Requirement | Detail completed by Claude |
+|---|---|
+| NG-Start.4 | the allowed range, from 10 to 600 seconds |
+| NG-Ans.3 | a part whose count is zero is left out |
+| NG-Time.1 | the clock also stops when a game ends without a win |
+| NG-Time.2 | the time taken for the first guess, which has no earlier answer to start from |
+| NG-End.3, NG-End.4 | the secret is shown when the player does not find it |
+| NG-His.1 | abandoned games are saved too |
+| NG-His.3 | the result column, and the newest game first |
+| NG-Adm.5 | the current password is needed to set a new one |
+
+**Requirements proposed by Claude, `*`**
+
+| Kind of gap | Question nobody had asked | Requirements |
+|---|---|---|
+| Wrong input | What if the player types `1123`, an empty name, or a limit of 5 seconds? | NG-Start.2, NG-Start.5, NG-Gue.2 |
+| Unclear cases | Is a repeated guess a new try? What if two games are equally good? What if there is no record yet? | NG-Gue.3, NG-End.2, NG-End.5, NG-Rec.2, NG-Rec.3 |
+| One word, two meanings | Is "time" the limit for an absent player, or the time a player needed? | NG-Time.3, NG-Time.4 |
+| Cheating | Could a player read the secret, or change a time, in their own browser? | NG-Sec.2, NG-Sec.3, NG-Time.5 |
+| Privacy and security | Who sets the first admin password? Where is it kept? What if it is forgotten? | NG-Start.6, NG-Adm.1, NG-Adm.2, NG-Adm.4, NG-Adm.6 |
+| Requirements that depend on each other | How can an admin see all users if everyone has a separate copy of the game? | NG-Mul.1 |
+| Language | Are "Işıl" and "IŞIL" the same player? What happens to a game when the language changes? | NG-Start.3, NG-Lang.2 to NG-Lang.5 |
+
+**The author also corrected Claude.** Claude first proposed a fixed time limit of 5 minutes, and a new
+admin password at every start. The author replaced both: the limit is 60 seconds and can be changed,
+and the password stays until the admin changes it. Claude finds gaps, but the author decides.
