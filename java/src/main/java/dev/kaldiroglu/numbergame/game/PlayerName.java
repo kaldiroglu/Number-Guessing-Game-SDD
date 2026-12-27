@@ -1,7 +1,6 @@
 package dev.kaldiroglu.numbergame.game;
 
 import java.text.Normalizer;
-import java.util.Locale;
 
 /** The name by which a player is known. Spaces at both ends are removed. */
 public record PlayerName(String text) {
@@ -20,17 +19,17 @@ public record PlayerName(String text) {
         return !name.isEmpty() && name.codePointCount(0, name.length()) <= MAX_LENGTH;
     }
 
+    /**
+     * Compares two names without regard to upper and lower case. In English the small form of I is i,
+     * but in Turkish it is ı. equalsIgnoreCase treats I, İ, ı and i as one letter, which is what D15
+     * in the spec asks for. Comparing lower-case copies of the names would not.
+     */
     public boolean isSamePlayerAs(PlayerName other) {
-        return comparisonForm().equals(other.comparisonForm());
+        return normalized().equalsIgnoreCase(other.normalized());
     }
 
-    /**
-     * The name without the differences that do not matter. In English the small form of I is i, but
-     * in Turkish it is ı, so the four letters I, İ, ı and i are treated as one (D15 in the spec).
-     */
-    private String comparisonForm() {
-        return Normalizer.normalize(text, Normalizer.Form.NFC)
-                .replaceAll("[Iİı]", "i")
-                .toLowerCase(Locale.ROOT);
+    /** Some keyboards produce İ as two characters. This form makes them one. */
+    private String normalized() {
+        return Normalizer.normalize(text, Normalizer.Form.NFC);
     }
 }
