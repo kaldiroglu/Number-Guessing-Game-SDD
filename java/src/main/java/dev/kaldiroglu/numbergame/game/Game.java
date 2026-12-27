@@ -1,0 +1,113 @@
+package dev.kaldiroglu.numbergame.game;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+
+/**
+ * One game being played.
+ *
+ * <p>A guess, a "give up" and the check of the time limit can arrive at the same moment from
+ * different threads. Every method is synchronized, so the game handles them one after another and
+ * ends only once.
+ */
+public final class Game {
+
+    private final String id;
+    private final PlayerName player;
+    private final GameNumber secret;
+    private final Duration timeLimit;
+    private final Clock clock;
+    private final Consumer<FinishedGame> whenEnded;
+
+    private final Instant startedAt;
+    private final List<Turn> turns = new ArrayList<>();
+
+    /** Start of the time taken: the last answer or, before the first one, the start of the game. */
+    private Instant lastAnswerAt;
+    /** Start of the time limit: the last submitted guess, valid or not. */
+    private Instant lastGuessAt;
+    /** Null while the game is being played. */
+    private FinishedGame finished;
+
+    /**
+     * Starts a game. Its clock runs from this moment.
+     *
+     * @param whenEnded is called once, when the game ends. The game does not know what it does.
+     */
+    public Game(String id, PlayerName player, GameNumber secret, Duration timeLimit, Clock clock,
+            Consumer<FinishedGame> whenEnded) {
+        this.id = id;
+        this.player = player;
+        this.secret = secret;
+        this.timeLimit = timeLimit;
+        this.clock = clock;
+        this.whenEnded = whenEnded;
+        this.startedAt = clock.instant();
+        this.lastAnswerAt = startedAt;
+        this.lastGuessAt = startedAt;
+    }
+
+    public synchronized GuessOutcome submit(String input) {
+        endIfTimeLimitPassed();
+        if (finished != null) {
+            return new GuessOutcome.GameOver();
+        }
+
+        Instant now = clock.instant();
+        lastGuessAt = now;
+        Optional<NumberProblem> problem = GameNumber.problemIn(input);
+        if (problem.isPresent()) {
+            return new GuessOutcome.Refused(problem.get());
+        }
+
+        GameNumber guess = new GameNumber(input);
+        Turn turn = new Turn(guess, secret.answerTo(guess), Duration.between(lastAnswerAt, now));
+        turns.add(turn);
+        lastAnswerAt = now;
+        if (turn.answer().isWin()) {
+            end(Result.WON, now);
+        }
+        return new GuessOutcome.Answered(turn);
+    }
+
+    public synchronized void giveUp() {
+        endIfTimeLimitPassed();
+        if (finished == null) {
+            end(Result.GIVEN_UP, clock.instant());
+        }
+    }
+
+    public synchronized void endIfTimeLimitPassed() {
+        Instant deadline = lastGuessAt.plus(timeLimit);
+        if (finished == null && !clock.instant().isBefore(deadline)) {
+            end(Result.ABANDONED, deadline);
+        }
+    }
+
+    public synchronized List<Turn> turns() {
+        return List.copyOf(turns);
+    }
+
+    /** The time since the start or, for an ended game, its total time. */
+    public synchronized Duration elapsedTime() {
+        return finished != null ? finished.totalTime() : Duration.between(startedAt, clock.instant());
+    }
+
+    /** Returns the finished game, or nothing while the game is being played. */
+    public synchronized Optional<FinishedGame> finished() {
+        return Optional.ofNullable(finished);
+    }
+
+    private void end(Result result, Instant endedAt) {
+        LocalDate date = LocalDate.ofInstant(startedAt, clock.getZone());
+        finished = new FinishedGame(id, player, date, secret, result,
+                Duration.between(startedAt, endedAt), turns);
+        whenEnded.accept(finished);
+    }
+}

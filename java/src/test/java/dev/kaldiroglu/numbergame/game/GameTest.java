@@ -1,0 +1,183 @@
+package dev.kaldiroglu.numbergame.game;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.kaldiroglu.numbergame.TestClock;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class GameTest {
+
+    private final TestClock clock = new TestClock();
+    private final List<FinishedGame> saved = new ArrayList<>();
+    private final Game game = new Game("game-1", new PlayerName("Ada"), new GameNumber("5174"),
+            Duration.ofSeconds(60), clock, saved::add);
+
+    @Test
+    @DisplayName("NG-Gue.5: valid guesses and their answers are kept in order")
+    void keepsTheTurns() {
+        game.submit("1234");
+        game.submit("6890");
+
+        assertEquals(List.of("1234 +1 -1", "6890 0"),
+                game.turns().stream().map(turn -> turn.guess().digits() + " " + turn.answer()).toList());
+    }
+
+    @Test
+    @DisplayName("NG-Gue.2: an invalid guess is refused and does not count as a try")
+    void refusesInvalidGuesses() {
+        GuessOutcome outcome = game.submit("1123");
+
+        assertEquals(new GuessOutcome.Refused(NumberProblem.REPEATED_DIGIT), outcome);
+        assertEquals(List.of(), game.turns());
+    }
+
+    @Test
+    @DisplayName("NG-Gue.3: a repeated valid guess is a new try")
+    void countsRepeatedGuesses() {
+        game.submit("1234");
+        game.submit("1234");
+
+        assertEquals(2, game.turns().size());
+    }
+
+    @Test
+    @DisplayName("NG-Gue.4: the number of tries has no limit")
+    void hasNoLimitOnTries() {
+        for (int i = 0; i < 1000; i++) {
+            assertInstanceOf(GuessOutcome.Answered.class, game.submit("1234"));
+        }
+        assertEquals(1000, game.turns().size());
+    }
+
+    @Test
+    @DisplayName("NG-Time.2: the first time taken starts with the game, the others with the previous answer")
+    void measuresTheTimeTaken() {
+        clock.advanceSeconds(18);
+        game.submit("1234");
+        clock.advanceSeconds(25);
+        game.submit("6890");
+
+        assertEquals(List.of(Duration.ofSeconds(18), Duration.ofSeconds(25)),
+                game.turns().stream().map(Turn::timeTaken).toList());
+    }
+
+    @Test
+    @DisplayName("NG-Time.3, NG-Time.4: an invalid guess restarts the time limit but not the time taken")
+    void invalidGuessRestartsOnlyTheTimeLimit() {
+        clock.advanceSeconds(40);
+        game.submit("1123");
+        clock.advanceSeconds(30);
+        GuessOutcome outcome = game.submit("1234");
+
+        assertInstanceOf(GuessOutcome.Answered.class, outcome);
+        assertEquals(Duration.ofSeconds(70), game.turns().getFirst().timeTaken());
+    }
+
+    @Test
+    @DisplayName("NG-Time.4: a guess after 59 of 60 seconds is accepted and restarts the time limit")
+    void acceptsAGuessJustInTime() {
+        clock.advanceSeconds(59);
+        assertInstanceOf(GuessOutcome.Answered.class, game.submit("1234"));
+        clock.advanceSeconds(59);
+        assertInstanceOf(GuessOutcome.Answered.class, game.submit("6890"));
+    }
+
+    @Test
+    @DisplayName("NG-Time.1: the elapsed time grows during the game and stops when it ends")
+    void elapsedTimeStopsAtTheEnd() {
+        clock.advanceSeconds(10);
+        assertEquals(Duration.ofSeconds(10), game.elapsedTime());
+
+        game.giveUp();
+        clock.advanceSeconds(100);
+        assertEquals(Duration.ofSeconds(10), game.elapsedTime());
+    }
+
+    @Test
+    @DisplayName("NG-End.1, NG-His.1: +4 wins, and the finished game holds everything to be saved")
+    void winsWithFourInPlace() {
+        clock.advanceSeconds(18);
+        game.submit("1234");
+        clock.advanceSeconds(25);
+        game.submit("6890");
+        clock.advanceSeconds(31);
+        game.submit("5174");
+
+        FinishedGame finished = saved.getFirst();
+        assertEquals(1, saved.size());
+        assertEquals("game-1", finished.id());
+        assertEquals(new PlayerName("Ada"), finished.player());
+        assertEquals(LocalDate.of(2026, 12, 27), finished.date());
+        assertEquals(new GameNumber("5174"), finished.secret());
+        assertEquals(Result.WON, finished.result());
+        assertEquals(3, finished.tries());
+        assertEquals(Duration.ofSeconds(74), finished.totalTime());
+        assertEquals(finished.totalTime(),
+                finished.turns().stream().map(Turn::timeTaken).reduce(Duration.ZERO, Duration::plus));
+    }
+
+    @Test
+    @DisplayName("NG-End.3: giving up ends the game")
+    void canGiveUp() {
+        game.submit("1234");
+        game.giveUp();
+
+        assertEquals(Result.GIVEN_UP, saved.getFirst().result());
+        assertEquals(1, saved.getFirst().tries());
+    }
+
+    @Test
+    @DisplayName("NG-End.4: the game is abandoned when the time limit is reached, not before")
+    void isAbandonedAtTheTimeLimit() {
+        clock.advanceSeconds(59);
+        game.endIfTimeLimitPassed();
+        assertEquals(Optional.empty(), game.finished());
+
+        clock.advanceSeconds(1);
+        game.endIfTimeLimitPassed();
+        assertEquals(Result.ABANDONED, game.finished().orElseThrow().result());
+    }
+
+    @Test
+    @DisplayName("NG-End.4: a guess that arrives too late ends the game as abandoned")
+    void lateGuessIsNotAccepted() {
+        clock.advanceSeconds(90);
+
+        assertInstanceOf(GuessOutcome.GameOver.class, game.submit("5174"));
+        assertEquals(Result.ABANDONED, saved.getFirst().result());
+        // The total time stops at the limit, not when somebody noticed it.
+        assertEquals(Duration.ofSeconds(60), saved.getFirst().totalTime());
+    }
+
+    @Test
+    @DisplayName("NG-End.4: giving up after the time limit does not change the result")
+    void lateGiveUpIsAbandoned() {
+        clock.advanceSeconds(60);
+        game.giveUp();
+
+        assertEquals(Result.ABANDONED, saved.getFirst().result());
+    }
+
+    @Test
+    @DisplayName("NG-End.5: an ended game accepts no guesses and is saved only once")
+    void refusesGuessesAfterTheEnd() {
+        game.submit("5174");
+
+        assertInstanceOf(GuessOutcome.GameOver.class, game.submit("1234"));
+        game.giveUp();
+        clock.advanceSeconds(600);
+        game.endIfTimeLimitPassed();
+
+        assertEquals(1, saved.size());
+        assertEquals(Result.WON, saved.getFirst().result());
+        assertTrue(game.turns().size() == 1);
+    }
+}
