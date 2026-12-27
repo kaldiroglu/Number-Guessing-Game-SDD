@@ -4,3 +4,5 @@ target/
 *.iml
 .claude/settings.local.json
 node_modules/
+java/src/test/browser/screenshots/
+java/src/test/browser/package-lock.json

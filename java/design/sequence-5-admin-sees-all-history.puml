@@ -16,7 +16,7 @@ AdminPassword --> GameServer : true or false
 
 alt the password is wrong (NG-Adm.4)
   GameServer --> Page : 401
-  Page --> Admin : "Wrong password"
+  Page --> Admin : "The password is wrong."
 else the password is correct
   GameServer -> AdminSessions : open()
   AdminSessions --> GameServer : token

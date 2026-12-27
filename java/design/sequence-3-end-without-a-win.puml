@@ -15,7 +15,9 @@ Page -> GameServer : POST /api/games/{id}/give-up
 GameServer -> Game : giveUp()
 Game -> Game : stop the clock, result = GIVEN_UP
 Game -> GameHistory : whenEnded: save(finishedGame)
-GameServer --> Page : 200 {result, secret, tries}
+GameServer -> GameHistory : bestOf(player), bestOfAll()
+GameHistory --> GameServer : the records for the top of the page
+GameServer --> Page : 200 {result, secret, tries, ...}
 Page --> Player : shows the number and the tries
 
 == The player has left (NG-End.4) ==
@@ -33,7 +35,7 @@ note over GamesInProgress, Game
 end note
 opt the page is still open
   Page -> GameServer : GET /api/games/{id}
-  GameServer --> Page : 200 {result, secret}
+  GameServer --> Page : 200 {result, secret, ...}
   Page --> Player : shows the reason and the number
 end
 @enduml

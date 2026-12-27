@@ -28,8 +28,8 @@ the git history shows what was decided and when.
 |---|---|---|---|
 | 1. Plan | What do we want, and why? | `intent/intent.md` | accepted 2026-12-27 |
 | 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 |
-| 3. Build | How will we build it, and in what order? | `java/plan/plan.md`, `java/design/`, `CLAUDE.md`, then the code | plan accepted 2026-12-27 |
-| 4. Test | How do we know it works? | the tests and `Test.md` | not started |
+| 3. Build | How will we build it, and in what order? | `java/plan/plan.md`, `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 |
+| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; waiting for the author's check |
 | 5. Deploy | Is it good enough to release? | `REVIEW.md` | not started |
 | 6. Maintain | What did we learn from using it? | the next `intent.md` | not started |
 
@@ -41,13 +41,56 @@ The locations of the files not yet started may change when their stage begins.
 2. **See my history:** a player's own games, with the details of each.
 3. **See all history:** the admin sees the games of every player.
 
-The full description is in `intent/intent.md`.
+The pages are in English and Turkish. Several people on the same network can play at the same time.
+
+The full description is in `intent/intent.md`, and the exact rules are in `spec/spec.md`.
 
 ## Architecture
 
-Plain Java 25 with the web server included in the JDK, and no framework. `java/plan/plan.md` records
-the decisions, and `java/design/` shows them as diagrams.
+One Java 25 program holds the rules, the saved games and a small web server. Players use it with a
+browser. There is no framework and no database.
+
+| Package in `dev.kaldiroglu.numbergame` | Responsibility |
+|---|---|
+| `game` | the rules; uses none of the other packages |
+| `history` | saves and reads finished games |
+| `admin` | the admin password |
+| `web` | the server that connects the browser with the other packages |
+
+- The server is `HttpServer`, which is included in the JDK. It sends the page files as they are and
+  exchanges only data (JSON) with them.
+- The only library is Jackson, which reads and writes JSON. The tests use JUnit.
+- `java/plan/plan.md` records the decisions, and `java/design/` shows them as diagrams.
+
+## Good to know for the host
+
+- **Admin password:** the program asks for it at the first start. Choose one that you do not use
+  anywhere else, because the connection between the browsers and the program is not encrypted. The
+  admin can change it on the admin page. If it is forgotten, start the program with
+  `--reset-admin-password`.
+- **Saved games** are in the folder `NumberGuessingGame` in your home folder, or in the folder you
+  choose with `--data`. The file `games.jsonl` has one game per line and can be opened with any text
+  editor.
+- **Other devices** need to be on the same network. If they cannot open the address, the firewall of
+  the host's computer may be blocking the program.
+- **Stopping the program** with Ctrl+C loses the games that are being played at that moment.
 
 ## Run it with
 
-There is nothing to run yet. The commands for the tests and the game are added in Stages 3 and 4.
+You need Java 25 and Maven.
+
+```bash
+cd java
+mvn test                              # run the Java tests
+mvn package                           # build the program
+java -jar target/number-game.jar      # start the game
+```
+
+Then open http://localhost:8080 in a browser. Options for starting:
+
+```bash
+java -jar target/number-game.jar --port 9000 --data /path/to/a/folder
+java -jar target/number-game.jar --reset-admin-password
+```
+
+`Test.md` explains all tests, including the one that plays in a real browser.
