@@ -3,7 +3,8 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-28
 
-Status: **accepted by the author, 2026-12-28** ("I accept REVIEW.md, start the review").
+Status: **accepted by the author, 2026-12-28** ("I accept REVIEW.md, start the review"). Three points were
+added for version 3, and the author agreed to them on 2026-12-28. They are marked "version 3".
 
 > **About this file.** This is the first artifact of Stage 5, Deploy. It holds the rules for a review
 > before the game is released. Tests check what somebody thought of. A review looks for what nobody
@@ -32,12 +33,15 @@ Each finding is marked with the pass that found it.
 - games that end while the admin is deleting
 - the file of saved games: a full disk, a damaged line, a program that stops halfway
 - the page: a slow connection, two clicks in a row, two open windows
+- the four places for a guess (version 3): the keys of a phone, pasting, and pressing **Guess** twice quickly
 
 **2. Security:** what a curious student on the same network could do. Look closely at:
 - learning the secret before the game has ended (NG-Sec.3)
 - seeing the admin's pages or deleting without the password (NG-Adm.4, NG-Del.6)
 - a name or a request that is made to cause harm
 - the password in the code, in the saved games or in the program's messages (NG-Adm.2)
+- the flag `--show-secret` (version 3): without it, no secret is ever printed (NG-Show.5); with it, no game
+  is saved (NG-Show.4)
 
 **3. Compliance:** does the program do what the files say?
 - every requirement in the spec, also the parts of its sentence that no test checks
@@ -72,6 +76,7 @@ described here.
 - A deletion cannot be undone (D20).
 - Games in progress are lost when the host stops the program (D11).
 - During a game, a player sees the records as they were when the game started.
+- With `--show-secret`, the secrets are printed in the host's window (version 3; NG-Show.1, D29).
 
 Also not reported: files made by tools, such as `java/target/` and the pictures in `java/design/`, and
 the slide deck in `slides/`, which has its own check.
@@ -85,7 +90,8 @@ the slide deck in `slides/`, which has its own check.
 
 ## After the review
 
-1. The findings are saved in `review/review-1.md`, with the commit that was reviewed.
+1. The findings are saved in `review/`, one file for each review, for example `review-2.md`, with the
+   commit that was reviewed.
 2. The author decides about each finding, and the decision is written next to it.
 3. A mistake is corrected with a test that fails first. If the correction changes what the game does,
    `spec/spec.md` is updated first.
