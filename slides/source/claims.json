@@ -965,14 +965,6 @@
  {
   "slide": 39,
   "commit": {
-   "time": "12-27 18:01",
-   "hash": "d2c8e8c",
-   "subject": "Step 8: the pages in English and Turkish, checked in a real browser"
-  }
- },
- {
-  "slide": 39,
-  "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
    "subject": "Intent 2: accept that the admin can delete saved games"
@@ -1016,6 +1008,21 @@
    "time": "12-28 14:12",
    "hash": "64410fd",
    "subject": "Stage 5: the findings of review 1 and the author's decisions"
+  }
+ },
+ {
+  "slide": 39,
+  "commit": {
+   "time": "12-28 14:48",
+   "hash": "b5f74f8",
+   "subject": "Stage 5: the author accepts the game for release"
+  }
+ },
+ {
+  "slide": 39,
+  "tag": {
+   "name": "v2.0",
+   "hash": "b5f74f8"
   }
  },
  {

@@ -636,14 +636,15 @@ page++;
 // ---- Summary
 {
   const s = slide(S5, S5, "The git history shows who approved what, and when",
-    "Show it live: git log --reverse --oneline. Every accepted file and every build step is one commit.\n\nVersion 1 and version 2 have the same pattern: intent, spec, plan, steps. The long time before the first plan was the author's reading and questions, not Claude's work.\n\nThe mistakes on page 18 are not in this list, because those commits were removed.");
+    "Show it live: git log --reverse --oneline. Every accepted file and every build step is one commit.\n\nVersion 1 and version 2 have the same pattern: intent, spec, plan, steps. The long time before the first plan was the author's reading and questions, not Claude's work.\n\nThe mistakes on page 18 are not in this list, because those commits were removed.\n\nA tag is a name for one commit. Nobody remembers b5f74f8, but everybody can say v2.0. The tag marks not only the code, but also the intents, the spec, the plans, the tests and the review of that moment. Show it live: git show v2.0 --stat. This page was added to the deck after the tag, so the deck inside v2.0 does not have it in this form.");
   const commits = [["12-27 01:05", "e752d94", "Stage 1: accept the intent for the Number Guessing Game"], ["12-27 01:24", "30482df", "Stage 2: accept the specification for the Number Guessing Game"], ["12-27 16:58", "4ddde13", "Stage 3: accept the plan and the design diagrams for the Java version"],
-    ["12-27 18:01", "d2c8e8c", "Step 8: the pages in English and Turkish, checked in a real browser"],
+   
     ["12-28 11:20", "3129b9d", "Intent 2: accept that the admin can delete saved games"], ["12-28 12:04", "1d45964", "Stage 2, version 2: accept the requirements for deleting saved games"], ["12-28 12:09", "2a4f55b", "Stage 3, version 2: accept the plan and the diagrams for deleting saved games"], ["12-28 12:15", "f00c403", "Version 2, step 3: delete and sign out on the admin's pages, in both languages"],
-    ["12-28 12:49", "419c60d", "Stage 5: accept the rules for the review"], ["12-28 14:12", "64410fd", "Stage 5: the findings of review 1 and the author's decisions"]];
+    ["12-28 12:49", "419c60d", "Stage 5: accept the rules for the review"], ["12-28 14:12", "64410fd", "Stage 5: the findings of review 1 and the author's decisions"], ["12-28 14:48", "b5f74f8", "Stage 5: the author accepts the game for release"]];
   commits.forEach(([time, hash, subject]) => claims.push({ slide: page, commit: { time, hash, subject } }));
   table(s, ["Time", "Commit", "Message"], commits.map(([t, h, m]) => [t, { text: h, options: { fontFace: CODE } }, m]), 0.6, 1.65, 12.1, [1.7, 1.6, 8.8], { fontSize: 15, rowH: [0.4, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44], columns: { 0: { bold: true, color: GREEN } } });
-  text(s, "A selection of the commits. The other steps are left out here.", 0.6, 6.5, 12.1, 0.3, { fontSize: 12, color: GRAY });
+  text(s, [{ text: "Tag v2.0", options: { bold: true, color: GREEN } }, { text: " is a name for the last commit in this list: the version accepted for release. Other commits are left out." }], 0.6, 6.5, 12.1, 0.32, { fontSize: 14 });
+  claims.push({ slide: page, tag: { name: "v2.0", hash: "b5f74f8" } });
 }
 {
   const s = slide(S5, S5, "What the author did, and what Claude did",
@@ -656,7 +657,7 @@ page++;
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Stage 5: the author accepted the game for release on 2026-12-28.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
+  text(s, bullets(["Stage 5: the author accepted the game for release on 2026-12-28, tag v2.0.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true });
 }
 {

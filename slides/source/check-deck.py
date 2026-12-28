@@ -109,6 +109,10 @@ for claim in json.loads((ROOT / "slides/source/claims.json").read_text()):
         before, after = read("slides/source/evidence/deliberate-mistakes.txt").split("AFTER")
         noticed = [sum(1 for line in part.splitlines() if " => maven" in line and "FAIL" in line) for part in (before, after.split("The line")[0])]
         check(noticed == claim["mistakes"], f"{where}noticed: {noticed}")
+    elif "tag" in claim:
+        t = claim["tag"]
+        found = subprocess.run(["git", "rev-parse", "--short", t["name"] + "^{commit}"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        check(found == t["hash"] and t["name"] in on_slide and t["hash"] in on_slide, f"{where}the tag {t['name']} is at: {found}")
     elif "exists" in claim:
         check((ROOT / claim["exists"]).exists(), f"{where}missing file: {claim['exists']}")
 
