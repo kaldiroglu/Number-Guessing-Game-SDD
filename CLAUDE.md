@@ -39,6 +39,9 @@ first day, and nothing more.
 - `game/` holds pure rules: it must not use `history/`, `admin/` or `web/`.
 - Time always comes from a `java.time.Clock` that is passed in, never from the system directly.
 - The secret never goes to the browser before the game has ended (NG-Sec.3).
+- A reply from the program may arrive late. Before it changes the page, the code checks that the person is
+  still on the same page and that the game has not ended. (Added after the same kind of mistake was found in
+  review 1 and in review 2.)
 - English names and comments, American spelling. Turkish text belongs only in `tr.json` and in
   test data.
 - Every new `.md` file starts with the model name and the creation date.
