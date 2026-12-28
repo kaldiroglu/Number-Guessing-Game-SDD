@@ -1,6 +1,6 @@
 Messages the author typed on 2026-12-27 and 2026-12-28, with their times.
 Typing mistakes were corrected later, at the author's request. The wording was not changed.
-The messages exactly as they were typed: git show v2.0:slides/source/evidence/author-messages.txt
+The messages up to 14:48:20 on 2026-12-28, exactly as they were typed: git show v2.0:slides/source/evidence/author-messages.txt
 
 [00:08:05]
 I want to develop a game, Number Game with you by applying the methodology described in https://claude.com/resources/articles/the-ai-native-sdlc-playbook. It is offered by Claude so you will direct me with your questions and as a domain expert I'll answer them. Then you will create necessary folders and artifacts according to that methodology. Please explain things in the artifacts you create plainly and clearly because I am going to use them as course material.
@@ -190,3 +190,9 @@ yup, I agree with all your suggestions
 
 [14:48:20]
 yup, I tried it, I accept it including D22 and D23
+
+[14:54:16]
+What if I wanted to review tests after you have written the unit test before writing the production code since we are going by TDD. What would change with the process of SDD in this project?
+
+[15:23:35]
+yup, add it and add this to the slide deck too

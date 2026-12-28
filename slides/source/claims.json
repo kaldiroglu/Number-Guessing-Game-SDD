@@ -1039,42 +1039,77 @@
  },
  {
   "slide": 41,
+  "text": "What if I wanted to review tests after you have written the unit test before writing the production code",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 41,
+  "text": "\"5174, 1234, +1 -1\"",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/AnswerTest.java",
+  "hidden": true
+ },
+ {
+  "slide": 41,
+  "text": "\"4271, 4129, +1 -2\"",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/AnswerTest.java",
+  "hidden": true
+ },
+ {
+  "slide": 41,
+  "text": "In a risky step, the author reviews the tests before the code is written.",
+  "source": "CLAUDE.md",
+  "hidden": true
+ },
+ {
+  "slide": 41,
+  "text": "Commit only the failing tests, show the failures and wait.",
+  "source": "CLAUDE.md",
+  "hidden": true
+ },
+ {
+  "slide": 41,
+  "text": "An accepted test changes only when the author agrees.",
+  "source": "CLAUDE.md",
+  "hidden": true
+ },
+ {
+  "slide": 42,
   "exists": "README.md"
  },
  {
-  "slide": 41,
+  "slide": 42,
   "exists": "intent/"
  },
  {
-  "slide": 41,
+  "slide": 42,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 41,
+  "slide": 42,
   "exists": "java/plan/"
  },
  {
-  "slide": 41,
+  "slide": 42,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 41,
+  "slide": 42,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 41,
+  "slide": 42,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 41,
+  "slide": 42,
   "exists": "Test.md"
  },
  {
-  "slide": 41,
+  "slide": 42,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 41,
+  "slide": 42,
   "exists": "review/review-1.md"
  }
 ]

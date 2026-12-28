@@ -661,10 +661,30 @@ page++;
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true });
 }
 {
+  const s = slide(S5, S5, "A new rule: the author reviews the tests before the code",
+    "The rule is in CLAUDE.md. It was added after version 2, so no step in this project has used it yet. The next request will be the first one, and then the class can compare both ways of working.\n\nUntil now, Claude wrote the tests first, but the author saw the tests and the code together, in one commit for each step. When Claude writes both, the same misunderstanding can be in both, and all tests pass.\n\nPage 37 shows why it helps: a person reading the test could have asked what happens when the line is cut inside the letter. Page 38 shows its limit: a missing test is harder to see than a wrong one.\n\nIt takes the author's time, so it applies only to risky steps. Nobody has to read all the Java code for it: the example at the bottom of the page can be checked by anybody who knows the rules of the game.\n\nAsk the class which steps of their own project they would review in this way.");
+  panel(s, 0.6, 1.65, 12.1, 0.95);
+  text(s, [{ text: "The author asked: ", options: { bold: true, color: GREEN } }, { text: "“" + fact("What if I wanted to review tests after you have written the unit test before writing the production code", MSG) + " …?”" }], 0.9, 1.65, 11.5, 0.95, { fontSize: 17, valign: "middle" });
+  const steps = [["Claude", "writes the tests and sees them fail"], ["Claude", "commits only the tests and shows the failures"], ["The author", "accepts or corrects the tests, or adds cases"], ["Claude", "writes the code; accepted tests stay as they are"]];
+  steps.forEach(([who, what], i) => {
+    const x = 0.6 + i * 3.1, dark = who !== "Claude";
+    panel(s, x, 2.95, 2.8, 1.55, dark ? C.text2 : C.background2);
+    text(s, [{ text: `${i + 1}. ${who}`, options: { bold: true, fontSize: 18, color: dark ? C.background1 : GREEN, breakLine: true } }, { text: what, options: { fontSize: 16, color: dark ? C.background1 : C.text1 } }], x + 0.2, 2.95, 2.45, 1.55, { valign: "middle" });
+    if (i < 3) s.addShape(pres.ShapeType.rightArrow, { x: x + 2.83, y: 3.6, w: 0.24, h: 0.25, fill: { color: GREEN }, line: { color: GREEN, width: 0 }, objectName: named("Arrow") });
+  });
+  text(s, "Only for risky steps", 0.6, 4.85, 5.7, 0.4, { bold: true, fontSize: 18 });
+  text(s, bullets(["the rules of the game", "saving and deleting games", "the admin's access"]), 0.6, 5.3, 5.7, 1.2, { fontSize: 16 });
+  text(s, "What the author can check, from AnswerTest", 6.8, 4.85, 5.9, 0.4, { bold: true, fontSize: 18 });
+  table(s, ["Secret", "Guess", "Expected answer"], [["5174", "1234", "+1 -1"], ["4271", "4129", "+1 -2"]], 6.8, 5.3, 5.9, [1.6, 1.6, 2.7], { fontSize: 16, rowH: [0.38, 0.4, 0.4] });
+  const TEST = "java/src/test/java/dev/kaldiroglu/numbergame/game/AnswerTest.java";
+  ["\"5174, 1234, +1 -1\"", "\"4271, 4129, +1 -2\""].forEach((row) => claims.push({ slide: page, text: row, source: TEST, hidden: true }));
+  ["In a risky step, the author reviews the tests before the code is written.", "Commit only the failing tests, show the failures and wait.", "An accepted test changes only when the author agrees."].forEach((rule) => claims.push({ slide: page, text: rule, source: "CLAUDE.md", hidden: true }));
+}
+{
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
   const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "two requests: the game, and deleting saved games", "9, 26"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30"], ["java/plan/", "two plans: order of work, risks and proof", "16, 17, 31"],
-    ["CLAUDE.md", "the rules for this project", "19, 27"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"]];
+    ["CLAUDE.md", "the rules for this project", "19, 27, 41"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
   table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.8, 6.4, 1.9], { fontSize: 15, rowH: [0.4, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47] });
 }

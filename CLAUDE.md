@@ -24,6 +24,14 @@ first day, and nothing more.
 - When the code departs from the plan or a diagram, update that file in the same commit.
 - Write the test first and see it fail. Every test names its requirement ID in
   `@DisplayName` or, if there is none, the decision or the risk that it checks.
+- In a risky step, the author reviews the tests before the code is written. Risky steps are the rules
+  of the game, saving and deleting games, and the admin's access.
+  - The plan marks these steps and lists their test cases.
+  - Commit only the failing tests, show the failures and wait. Empty classes and methods are allowed,
+    so that a test fails because of a wrong result and not because it does not compile.
+  - Write the code only after the author accepts the tests, and commit it separately.
+  - An accepted test changes only when the author agrees. If a case is missing in the spec too, correct
+    the spec first.
 
 ## Conventions
 
