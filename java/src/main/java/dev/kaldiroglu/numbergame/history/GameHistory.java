@@ -6,6 +6,7 @@ import dev.kaldiroglu.numbergame.game.PlayerName;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -28,8 +29,6 @@ public final class GameHistory {
     private final Path file;
     private final JsonMapper json = JsonMapper.shared();
     private final List<FinishedGame> games = new ArrayList<>();
-    /** True if the file may end with an incomplete line, so that the next game needs a new line. */
-    private boolean endsInsideALine;
 
     /**
      * Opens the history and reads the games saved earlier.
@@ -49,10 +48,8 @@ public final class GameHistory {
     }
 
     private void read(Consumer<String> warnings) throws IOException {
-        String text = fileContent();
-        endsInsideALine = !text.isEmpty() && !text.endsWith("\n");
         int lineNumber = 0;
-        for (String line : text.lines().toList()) {
+        for (String line : fileContent().lines().toList()) {
             lineNumber++;
             if (line.isBlank()) {
                 continue;
@@ -88,14 +85,27 @@ public final class GameHistory {
     public synchronized void save(FinishedGame game) {
         String line = json.writeValueAsString(SavedGame.from(game)) + "\n";
         try {
-            Files.writeString(file, endsInsideALine ? "\n" + line : line,
+            Files.writeString(file, endsInsideALine() ? "\n" + line : line,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
-            endsInsideALine = true; // A full disk, for example, can leave half a line behind.
             throw new UncheckedIOException("Cannot save the game in " + file, e);
         }
-        endsInsideALine = false;
         games.add(game);
+    }
+
+    /**
+     * True if the last line of the file is not complete, so that the next game needs a new line. A full
+     * disk can leave half a line behind, and so can a host who edits the file.
+     */
+    private boolean endsInsideALine() throws IOException {
+        if (Files.notExists(file) || Files.size(file) == 0) {
+            return false;
+        }
+        try (SeekableByteChannel content = Files.newByteChannel(file)) {
+            ByteBuffer last = ByteBuffer.allocate(1);
+            content.position(content.size() - 1).read(last);
+            return last.get(0) != '\n';
+        }
     }
 
     /** Deletes one game for good. Does nothing if there is no such game. */
@@ -130,7 +140,6 @@ public final class GameHistory {
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot delete games in " + file, e);
         }
-        endsInsideALine = false;
         games.removeIf(chosen);
     }
 

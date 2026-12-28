@@ -9,6 +9,7 @@ import dev.kaldiroglu.numbergame.admin.AdminPassword;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
 import java.net.ServerSocket;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -159,9 +160,16 @@ class MainTest {
     }
 
     @Test
-    @DisplayName("NG-Host.1: the start message has a line for other devices")
-    void showsALineForOtherDevices() throws Exception {
-        assertTrue(startAndWait().text().contains("From other devices:"));
+    @DisplayName("NG-Host.1: the start message shows every address for other devices, or says that there is none")
+    void showsTheAddressesForOtherDevices() throws Exception {
+        List<String> addresses = NetworkInterface.networkInterfaces().flatMap(NetworkInterface::inetAddresses)
+                .filter(Main::isForOtherDevices).map(InetAddress::getHostAddress).toList();
+        Program program = startAndWait();
+
+        assertEquals(addresses.isEmpty(), program.text().contains("no network address was found"), program.text());
+        for (String address : addresses) {
+            assertTrue(program.text().contains("http://" + address + ":" + program.port()), program.text());
+        }
     }
 
     @Test
@@ -190,7 +198,8 @@ class MainTest {
     void noticesAPortUsedOnThisComputer() throws Exception {
         for (String address : List.of("127.0.0.1", "::1")) {
             try (ServerSocket other = new ServerSocket()) {
-                other.bind(new InetSocketAddress(address, 0));
+                // Port 0 is not used here: for one address, the system may choose a port that is in use.
+                other.bind(new InetSocketAddress(address, freePort()));
                 String message = start(other.getLocalPort(), TYPED_TWICE).textAfterStop();
                 assertTrue(message.contains("is already in use"), message);
             }

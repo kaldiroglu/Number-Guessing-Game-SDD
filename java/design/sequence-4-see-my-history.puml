@@ -9,6 +9,8 @@ participant GameHistory
 
 Player -> Page : enters a name, presses "My history"
 Page -> GameServer : GET /api/history?name=Ada
+GameServer -> GameHistory : knownAs(player)
+GameHistory --> GameServer : the name as the player wrote it first
 GameServer -> GameHistory : gamesOf(player)
 GameHistory --> GameServer : the player's games, newest first
 GameServer --> Page : 200 {player, games: [{id, date, ...}, ...]}

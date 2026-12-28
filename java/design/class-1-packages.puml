@@ -21,6 +21,7 @@ package "dev.kaldiroglu.numbergame.game" as game {
 root ..> web
 root ..> history
 root ..> admin
+root ..> game
 web ..> history
 web ..> admin
 web ..> game

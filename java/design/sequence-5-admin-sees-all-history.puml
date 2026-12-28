@@ -32,6 +32,9 @@ else the password is correct
   Page --> Admin : shows the players (NG-Adm.3)
 
   Admin -> Page : chooses a player
+  Page -> GameServer : GET /api/admin/players
+  note right of Page : Has the admin signed out in another window?\nThen the reply is 401, and the page asks\nfor the password (NG-Adm.7).
+  GameServer --> Page : 200
   ref over Page, GameHistory : The list and the details work as in\n"Use case 2: See my history"
 
   opt the admin signs out (NG-Adm.7)

@@ -12,9 +12,9 @@ This file is part of Stage 4, Test. It answers one question: how do we know that
 |---|---|---|
 | Unit test | tests one class alone, without a server or a browser | `game/`, `history/`, `admin/` and the start options |
 | Integration test | starts the real server and sends requests to it, as a browser would | `web/GameServerTest` |
-| End-to-end test | starts the finished program and plays in a real browser, as a person would | `java/src/test/browser/check-pages.mjs` |
+| End-to-end test | starts the whole program, as the host does, and plays in a real browser, as a person would | `MainTest`, `java/src/test/browser/check-pages.mjs` |
 
-The first two kinds are in `java/src/test/java/` and run with Maven. Unit tests are the fastest and
+All Java tests are in `java/src/test/java/` and run with Maven. Unit tests are the fastest and
 show most exactly where a mistake is. End-to-end tests are slower, but only they show that all the
 parts work together.
 
@@ -33,12 +33,14 @@ parts work together.
 | `AdminPasswordTest` | unit | setting, checking and changing the password, and how it is saved |
 | `OptionsTest`, `PasswordPromptTest`, `StartMessageTest` | unit | starting the program |
 | `PagesTest` | unit | both languages are complete and match the tables of the spec |
+| `GamesInProgressTest` | unit | a game that cannot be saved at once |
 | `GameServerTest` | integration | all four use cases through the server, requests to delete without a sign-in, and broken input |
+| `MainTest` | end-to-end | starting the program: the password, the port, the folder, and different secrets |
 | `RequirementCoverageTest` | unit | every requirement of the spec has a test |
 
 ## From a requirement to its test
 
-Every test names the requirement it checks, for example:
+Every test names the requirement it checks or, if there is none, a decision or a risk, for example:
 
 ```java
 @DisplayName("NG-End.3: giving up ends the game")
@@ -71,6 +73,10 @@ When version 2 of the spec was accepted, two tests failed at once, although nobo
 code. One found requirements without a test, and the other found texts that were not on the pages. They
 passed again when version 2 was built.
 
+The review before the release showed something else: a green test proves only what it checks. The
+reviewer made 14 mistakes in the program on purpose, and the tests noticed only 3 of them. The missing
+checks were added. `review/review-1.md` has the details.
+
 No test uses the real saved games. Every test works in its own temporary folder.
 
 No test waits for a time limit of 60 seconds. The game receives its clock from outside, and the tests
@@ -82,6 +88,7 @@ use `TestClock`, which moves only when a test tells it to.
 |---|---|---|---|
 | 1 | 2026-12-27 | 119, all passed | 36, all passed |
 | 2 | 2026-12-28 | 133, all passed | 50, all passed |
+| 2, after review 1 | 2026-12-28 | 154, all passed | 61, all passed |
 
 ## Try the game yourself
 
@@ -126,7 +133,7 @@ Java tests. The last lines must contain `BUILD SUCCESS`:
 cd java && mvn test
 ```
 
-Browser test. It needs Node.js and Google Chrome, and takes about 20 seconds. It uses its own port and
+Browser test. It needs Node.js and Google Chrome, and takes about 30 seconds. It uses its own port and
 a temporary folder, so it does not touch real saved games:
 
 ```bash

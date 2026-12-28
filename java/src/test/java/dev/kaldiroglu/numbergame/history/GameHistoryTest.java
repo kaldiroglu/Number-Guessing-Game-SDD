@@ -170,6 +170,18 @@ class GameHistoryTest {
     }
 
     @Test
+    @DisplayName("NG-His.1: if the host has edited the file and its last line is not complete, the next game is saved")
+    void savesAfterTheHostEditedTheFile() throws IOException {
+        GameHistory history = open();
+        history.save(game("1", "Ada", Result.WON, 80));
+        Files.writeString(file, "a note", StandardOpenOption.APPEND);
+
+        history.save(game("2", "Ada", Result.WON, 80));
+
+        assertEquals(List.of("2", "1"), idsOf(open(), ADA));
+    }
+
+    @Test
     @DisplayName("NG-Lang.5: the file holds the kind of result, not a word in one language")
     void savesNoTranslatedText() throws IOException {
         open().save(game("1", "Ada", Result.GIVEN_UP, 80));

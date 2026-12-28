@@ -22,8 +22,9 @@ behavior can be traced back to its requirement. *Shall* marks something the game
 decisions D18 to D21, concerns 5 and 6, and the examples and screens under the title *Deleting*. No
 requirement of version 1 changed in version 2.
 
-**What the review changed.** Before the release, `review/review-1.md` led to one exception in NG-Lang.1
-and to one sentence about the times on the page in section 3. The author accepted both on 2026-12-28.
+**What the review changed.** Before the release, `review/review-1.md` led to one exception in NG-Lang.1,
+to one sentence about the times on the page in section 3, and to the decisions D22 and D23. They follow
+from the author's decisions on 2026-12-28 about findings 1, 9 and 11b and nit 4.
 
 **What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
 every marked item.
@@ -406,8 +407,8 @@ The remaining short texts are translated in the same style when the pages are bu
 The intent left these points open. Claude proposed the answers. On 2026-12-27 the author accepted D1
 to D9 and D11, and replaced D10 with the decision shown here. The author then accepted D12 and asked
 for D13. D14 and D15 follow from D13, and the author
-accepted them together with this file. D18 to D21 belong to version 2.
-The author accepted them on 2026-12-28.
+accepted them together with this file. D18 to D21 belong to version 2, and
+D22 and D23 to review 1. The author accepted them on 2026-12-28.
 
 | ID | Decision | Reason |
 |---|---|---|
@@ -432,6 +433,8 @@ The author accepted them on 2026-12-28.
 | D19 | The records are always worked out from the saved games, and so is the spelling of a name (D2). | If records were saved separately, they could still show a game that no longer exists. |
 | D20 | Deleting is final. There is no undo, and no copy is kept. | "Deleted" should mean deleted. The question before it protects against a mistake. |
 | D21 | *Delete player* deletes all games saved at the moment the admin confirms, also one that ended while the question was on the screen. | Otherwise the player would stay in the list although the admin deleted the player. |
+| D22 | A game that cannot be saved when it ends is kept, and the program tries again every second. The player sees the ending as usual. | The player cannot solve a problem with the host's disk. (Review 1, finding 1) |
+| D23 | Only one program at a time can use a folder of saved games. A second one says so and does not start. | Each program would show only the games that it knows. (Review 1, finding 9) |
 
 Times are shown in minutes and seconds, without fractions. Dates use the clock of the host's computer.
 

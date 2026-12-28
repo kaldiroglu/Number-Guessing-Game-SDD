@@ -14,6 +14,9 @@ package "numbergame" {
     + resetAdminPassword : boolean
     + {static} parse(args : String[]) : Options
   }
+  class FolderLock {
+    + isHeld() : boolean
+  }
   class PasswordPrompt {
     + ensurePasswordIsSet(password : AdminPassword, reset : boolean) : void
   }
@@ -26,9 +29,11 @@ package "web" {
     + port() : int
   }
   class GamesInProgress {
+    - unsaved : Map<String, FinishedGame>
     + start(player : PlayerName, timeLimit : Duration) : Game
     + find(id : String) : Optional<Game>
     + endExpiredGames() : void
+    - save(game : FinishedGame) : void
   }
   class AdminSessions {
     + open() : String
@@ -58,6 +63,7 @@ package "admin" {
     - file : Path
     + {static} isLongEnough(password : String) : boolean
     + isSet() : boolean
+    + isDamaged() : boolean
     + set(password : String) : void
     + matches(password : String) : boolean
     + change(current : String, replacement : String) : PasswordChange
@@ -77,6 +83,7 @@ package "game" {
 
 Main ..> Options : reads
 Main ..> PasswordPrompt : uses
+Main --> FolderLock : keeps
 Main ..> GameServer : starts
 Main ..> GameHistory : creates
 Main ..> AdminPassword : creates
@@ -85,7 +92,7 @@ GameServer *--> AdminSessions
 GameServer --> GameHistory
 GameServer --> AdminPassword
 GamesInProgress o--> Game : holds many
-GamesInProgress --> GameHistory : saves ended games
+GamesInProgress --> GameHistory : saves ended games,\nagain and again if necessary
 GameHistory ..> FinishedGame : saves and reads
 GameHistory ..> BestGame : finds records with
 AdminPassword ..> PasswordChange : returns

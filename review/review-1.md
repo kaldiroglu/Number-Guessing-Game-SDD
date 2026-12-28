@@ -3,8 +3,8 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-28
 
-Status: **decided by the author, 2026-12-28** ("yup, I agree with all your suggestions"). The corrections
-have started.
+Status: **decided by the author, 2026-12-28** ("yup, I agree with all your suggestions"). **All
+findings have been corrected.** The author has not yet decided about the release.
 
 > **About this file.** This is the second artifact of Stage 5, Deploy. It holds what the reviewer found
 > and what the author decided about each finding. The rules are in `REVIEW.md`.
@@ -132,6 +132,40 @@ games"
    from the plan. Proposed: correct the sentence.
 
 The reviewer had two more nits and gave only their number, as `REVIEW.md` asks.
+
+## How the findings were corrected
+
+For every finding in the program, a test was written first and seen to fail. Then the program was changed.
+
+| # | Correction | Commit | Tests |
+|---|---|---|---|
+| 1 | An ended game is kept until it is saved. The program tries again every second. | `a03a485` | `GamesInProgressTest`, `PlayerNameTest` |
+| 2 | Each line of the file is read separately, so a damaged letter costs only its line. | `a03a485` | `GameHistoryTest` |
+| 3 | The command in the README puts the date and time into the name of the copy. | see below | run twice by hand |
+| 4 | Every change of the page empties the password fields. Signing out also removes the lists. | `189b499` | browser |
+| 5 | The page ignores a reply if the person has left the page that asked for it. | `189b499` | browser |
+| 6 | Before each save, the program checks that the last line of the file is complete. | `a03a485`, see below | `GameHistoryTest` |
+| 7 | Before it starts, the program checks whether something answers at the port on this computer. | `bea91c4` | `MainTest` |
+| 8 | Every page of the admin first asks the program whether the admin is still signed in. | `189b499` | browser |
+| 9 | A running program reserves its folder. A second one says so and does not start. | `bea91c4` | `MainTest` |
+| 10 | A damaged password file is explained, and `--reset-admin-password` replaces it. | `bea91c4` | `AdminPasswordTest`, `MainTest` |
+| 11a | All network addresses are shown, or the message that there is none. | `bea91c4` | `MainTest`, `StartMessageTest` |
+| 11b | NG-Lang.1 has the exception. | `64410fd` | none needed |
+| nits | The tests, two diagrams, the spec and two sentences were completed. | see below | see below |
+
+"See below" means the commit that contains this section.
+
+**The reviewer's experiments were repeated** with the corrected program. The problems no longer happen.
+In one experiment, half a line had been put into the file from outside, and the next game was still lost.
+The first correction of finding 6 did not cover this case. The second one does.
+
+**The 14 deliberate mistakes were repeated too.** The tests now notice all of them; before, they noticed 3.
+One new test was itself too weak at first. This was found only because the mistake was tried again.
+
+**One open observation.** While many test runs were going on at the same time, two tests of
+`GameServerTest` failed once, without a connection to the mistake that was being tried. They did not fail
+again in more than ten complete runs. A new test had asked the system for a port in a way that can return one
+that is already in use. This was changed, but it is not proven that it was the reason.
 
 ## What was in order
 

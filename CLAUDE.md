@@ -8,6 +8,7 @@ first day, and nothing more.
 
 ## Where things are
 
+- `REVIEW.md`: the rules of the review. `review/`: its findings and the author's decisions.
 - `intent/`: what is wanted and why, one file for each request. `spec/spec.md`: exactly what the game
   must do now.
 - `java/plan/`: how the Java version is built, one file for each request. `java/design/`: its class
@@ -21,7 +22,8 @@ first day, and nothing more.
 - A new request gets a new intent file and a new plan file, for example `intent-2-delete-games.md`.
   The spec and the diagrams describe the present, so they are updated and never copied.
 - When the code departs from the plan or a diagram, update that file in the same commit.
-- Write the test first and see it fail. Every test names its requirement ID in `@DisplayName`.
+- Write the test first and see it fail. Every test names its requirement ID in
+  `@DisplayName` or, if there is none, the decision or the risk that it checks.
 
 ## Conventions
 

@@ -35,8 +35,8 @@ Input: `intent/intent.md` and `spec/spec.md`, both accepted.
   - `game/`: `Game`, `GameNumber`, `NumberProblem`, `Answer`, `Turn`, `GuessOutcome`, `Result`, `FinishedGame`, `PlayerName`, `BestGame`. Pure rules: it uses none of the other packages, and a test checks this.
   - `history/`: `GameHistory` saves and reads `games.jsonl`. `SavedGame` is one line of that file.
   - `admin/`: `AdminPassword` and `PasswordChange` set, check, change and reset the password.
-  - `web/`: `GameServer` (addresses), `GamesInProgress` (running games and expired time limits), `AdminSessions` (admin sign-in), and the helpers `Request`, `Replies`, `RequestProblem` and `PageFiles`.
-  - `Main.java`, `Options.java`, `PasswordPrompt.java` and `StartMessage.java`: read `--port`, `--data` and `--reset-admin-password`, ask for the admin password when needed, start the program and show its addresses.
+  - `web/`: `GameServer` (addresses), `GamesInProgress` (running games, expired time limits, and ended games that could not be saved yet), `AdminSessions` (admin sign-in), and the helpers `Request`, `Replies`, `RequestProblem` and `PageFiles`.
+  - `Main.java`, `Options.java`, `PasswordPrompt.java` and `StartMessage.java`: read `--port`, `--data` and `--reset-admin-password`, ask for the admin password when needed, start the program and show its addresses. `FolderLock.java`, added after review 1, reserves the folder for one program.
 - `java/src/main/resources/web/`: HTML, CSS and JavaScript, plus `en.json` and `tr.json` for the two languages.
   - The chosen language is stored in the player's own browser (`localStorage`), not on the host's computer (NG-Lang.4).
 - `java/src/test/java/dev/kaldiroglu/numbergame/`: tests in the same packages.
@@ -62,7 +62,7 @@ Each step writes its tests first, ends with all tests passing, and is one commit
 - Other devices may not reach the game because of the host's firewall. `README.md` explains this.
 
 ## Proof
-- Every example in section 3 of the spec becomes a test, and every test names its requirement ID.
+- Every example in section 3 of the spec becomes a test, and every test names its requirement ID or, if there is none, the decision or risk.
 - One test reads `spec.md` and fails if any requirement ID has no test. Requirements visible only on a page (such as the ticking clock) are checked in the browser and listed by ID in `Test.md` with the evidence.
 - `cd java && mvn test` must end with `BUILD SUCCESS`.
 

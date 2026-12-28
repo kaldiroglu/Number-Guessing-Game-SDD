@@ -14,7 +14,8 @@ Player -> Page : presses "Give up"
 Page -> GameServer : POST /api/games/{id}/give-up
 GameServer -> Game : giveUp()
 Game -> Game : stop the clock, result = GIVEN_UP
-Game -> GameHistory : whenEnded: save(finishedGame)
+Game -> GamesInProgress : whenEnded: save(finishedGame)
+GamesInProgress -> GameHistory : save(finishedGame)
 GameServer -> GameHistory : bestOf(player), bestOfAll()
 GameHistory --> GameServer : the records for the top of the page
 GameServer --> Page : 200 {result, secret, tries, ...}
@@ -26,7 +27,11 @@ loop every second
   GamesInProgress -> Game : endIfTimeLimitPassed()
   opt the time limit has passed
     Game -> Game : stop the clock, result = ABANDONED
-    Game -> GameHistory : whenEnded: save(finishedGame)
+    Game -> GamesInProgress : whenEnded: save(finishedGame)
+    GamesInProgress -> GameHistory : save(finishedGame)
+  end
+  opt a game could not be saved before (NG-His.1)
+    GamesInProgress -> GameHistory : save(finishedGame)
   end
 end
 note over GamesInProgress, Game
