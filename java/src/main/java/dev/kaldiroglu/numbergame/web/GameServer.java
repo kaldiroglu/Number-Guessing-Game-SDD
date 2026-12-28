@@ -136,6 +136,14 @@ public final class GameServer {
         } else if (request.is("POST", "/api/admin/password")) {
             requireAdmin(request);
             return changePassword(request.body());
+        } else if (request.is("POST", "/api/admin/sign-out")) {
+            return signOut(request.adminToken());
+        } else if (request.is("DELETE", "/api/admin/games/{id}")) {
+            requireAdmin(request);
+            return deleteGame(request.pathPart(3));
+        } else if (request.is("DELETE", "/api/admin/players")) {
+            requireAdmin(request);
+            return deletePlayer(playerName(request.parameter("name")));
         }
         throw new RequestProblem(404, "NOT_FOUND");
     }
@@ -236,10 +244,31 @@ public final class GameServer {
         return signedIn();
     }
 
-    /** The page's own JavaScript cannot read an HttpOnly cookie, and other sites cannot use it. */
     private Reply signedIn() {
-        return new Reply(200, new Replies.Done(true),
-                Request.ADMIN_COOKIE + "=" + sessions.open() + "; Path=/api/admin; HttpOnly; SameSite=Strict");
+        return new Reply(200, new Replies.Done(true), adminCookie(sessions.open()));
+    }
+
+    private Reply signOut(String token) {
+        sessions.close(token);
+        return new Reply(200, new Replies.Done(true), adminCookie("") + "; Max-Age=0");
+    }
+
+    /** The page's own JavaScript cannot read an HttpOnly cookie, and other sites cannot use it. */
+    private static String adminCookie(String token) {
+        return Request.ADMIN_COOKIE + "=" + token + "; Path=/api/admin; HttpOnly; SameSite=Strict";
+    }
+
+    // ---- Use case 4: delete saved games
+
+    /** If the game is already gone, the admin has what they wanted, so this is not an error. */
+    private Reply deleteGame(String id) {
+        history.deleteGame(id);
+        return new Reply(200, new Replies.Done(true));
+    }
+
+    private Reply deletePlayer(PlayerName player) {
+        history.deleteGamesOf(player);
+        return new Reply(200, new Replies.Done(true));
     }
 
     private void requireAdmin(Request request) {

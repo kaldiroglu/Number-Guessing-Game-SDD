@@ -361,6 +361,94 @@ class GameServerTest {
         assertEquals("TOO_SHORT", changePassword(PASSWORD, "short", cookie).error());
     }
 
+    // ---- Deleting
+
+    @Test
+    @DisplayName("NG-Del.1: the admin deletes one game, and the player's other game stays")
+    void deletesOneGame() {
+        String admin = adminWithGamesOf("Ada", "Ada", "Grace");
+        String newest = idsOf("Ada").getFirst();
+        String oldest = idsOf("Ada").getLast();
+
+        assertEquals(200, send("DELETE", "/api/admin/games/" + newest, null, admin).status());
+
+        assertEquals(List.of(oldest), idsOf("Ada"));
+        assertEquals(1, idsOf("Grace").size());
+    }
+
+    @Test
+    @DisplayName("NG-Del.2: the admin deletes a player with all games, also if the name has special characters")
+    void deletesAPlayer() {
+        String admin = adminWithGamesOf("Işıl / & ?", "Işıl / & ?", "Grace");
+
+        assertEquals(200, deletePlayer("Işıl / & ?", admin).status());
+
+        assertEquals(List.of(), idsOf("Işıl / & ?"));
+        assertEquals(List.of("Grace"), players(admin));
+    }
+
+    @Test
+    @DisplayName("NG-Del.6: without the admin's sign-in, a request to delete is refused and deletes nothing")
+    void refusesToDeleteForOthers() {
+        adminWithGamesOf("Ada");
+        String id = idsOf("Ada").getFirst();
+
+        for (String cookie : new String[] {null, "admin=invented"}) {
+            assertEquals(401, send("DELETE", "/api/admin/games/" + id, null, cookie).status());
+            assertEquals(401, deletePlayer("Ada", cookie).status());
+        }
+        // The addresses that players use cannot delete either.
+        assertEquals(404, send("DELETE", "/api/history/" + id, null, null).status());
+        assertEquals(404, send("DELETE", "/api/games/" + id, null, null).status());
+        assertEquals(List.of(id), idsOf("Ada"));
+    }
+
+    @Test
+    @DisplayName("NG-Del.8: deleting what is already gone is not an error and deletes nothing more")
+    void deletesTwice() {
+        String admin = adminWithGamesOf("Ada", "Ada", "Grace");
+        String id = idsOf("Ada").getFirst();
+
+        assertEquals(200, send("DELETE", "/api/admin/games/" + id, null, admin).status());
+        assertEquals(200, send("DELETE", "/api/admin/games/" + id, null, admin).status());
+        assertEquals(1, idsOf("Ada").size());
+
+        assertEquals(200, deletePlayer("Ada", admin).status());
+        assertEquals(200, deletePlayer("Ada", admin).status());
+        assertEquals(List.of("Grace"), players(admin));
+    }
+
+    @Test
+    @DisplayName("NG-Del.9: a player who is deleted during a game can finish it, and it is saved")
+    void doesNotEndARunningGame() {
+        String admin = adminWithGamesOf("Ada", "Ada");
+        String running = startGame("Ada");
+        guess(running, "1234");
+
+        assertEquals(200, deletePlayer("Ada", admin).status());
+        assertEquals(List.of(), players(admin));
+        Reply won = guess(running, "5174");
+
+        assertEquals(2, won.body().get("tries").asInt());
+        assertEquals(List.of(running), idsOf("Ada"));
+        assertEquals(List.of("Ada"), players(admin));
+    }
+
+    @Test
+    @DisplayName("NG-Adm.7: signing out ends this sign-in, and other browsers stay signed in")
+    void signsOut() {
+        password.set(PASSWORD);
+        String elsewhere = signIn(PASSWORD).cookie();
+        String here = signIn(PASSWORD).cookie();
+
+        assertEquals(200, send("POST", "/api/admin/sign-out", "{}", here).status());
+
+        assertEquals(401, send("GET", "/api/admin/players", null, here).status());
+        assertEquals(200, send("GET", "/api/admin/players", null, elsewhere).status());
+        // Signing out twice, or after the program was started again, is not an error.
+        assertEquals(200, send("POST", "/api/admin/sign-out", "{}", here).status());
+    }
+
     // ---- The server itself
 
     @Test
@@ -396,6 +484,30 @@ class GameServerTest {
 
     private void win(String id) {
         assertEquals("WON", guess(id, "5174").body().get("result").asString());
+    }
+
+    /** Saves one won game for each name and signs in. Returns the admin's cookie. */
+    private String adminWithGamesOf(String... names) {
+        password.set(PASSWORD);
+        for (String name : names) {
+            win(startGame(name));
+        }
+        return signIn(PASSWORD).cookie();
+    }
+
+    private Reply deletePlayer(String name, String cookie) {
+        return send("DELETE", "/api/admin/players?name=" + encode(name), null, cookie);
+    }
+
+    /** The games of a player, newest first. */
+    private List<String> idsOf(String player) {
+        return StreamSupport.stream(get("/api/history?name=" + encode(player)).body().get("games").spliterator(), false)
+                .map(game -> game.get("id").asString()).toList();
+    }
+
+    private List<String> players(String cookie) {
+        return StreamSupport.stream(send("GET", "/api/admin/players", null, cookie).body().get("players").spliterator(), false)
+                .map(JsonNode::asString).toList();
     }
 
     private Reply signIn(String typed) {

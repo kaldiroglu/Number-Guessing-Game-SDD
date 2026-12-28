@@ -28,6 +28,11 @@ final class AdminSessions {
         return tokens.contains(token);
     }
 
+    /** Ends one sign-in. The admin stays signed in on other browsers. */
+    void close(String token) {
+        tokens.remove(token);
+    }
+
     void closeAll() {
         tokens.clear();
     }
