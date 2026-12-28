@@ -56,6 +56,7 @@ public final class GameServer {
     /**
      * @param port the port, or 0 for any free one
      * @param secrets gives the secret number of each new game
+     * @param showSecret whether this is a lesson: secrets are shown to the host, and games are not saved
      * @throws BindException if the port is in use
      */
     public GameServer(int port, GameHistory history, AdminPassword password, Clock clock,

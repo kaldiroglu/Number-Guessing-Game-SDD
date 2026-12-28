@@ -22,18 +22,25 @@ final class GamesInProgress {
     private final GameHistory history;
     private final Clock clock;
     private final Supplier<GameNumber> secrets;
+    /** In a lesson, the host sees every secret, and no game is saved. */
+    private final boolean showSecret;
 
     GamesInProgress(GameHistory history, Clock clock, Supplier<GameNumber> secrets, boolean showSecret) {
         this.history = history;
         this.clock = clock;
         this.secrets = secrets;
+        this.showSecret = showSecret;
     }
 
     Game start(PlayerName player, Duration timeLimit) {
         // A random id cannot be guessed, so nobody can play in another player's game.
         String id = UUID.randomUUID().toString();
-        Game game = new Game(id, history.knownAs(player), secrets.get(), timeLimit, clock, this::save);
+        GameNumber secret = secrets.get();
+        Game game = new Game(id, history.knownAs(player), secret, timeLimit, clock, this::save);
         games.put(id, game);
+        if (showSecret) {
+            System.out.println(game.player().text() + " started a game. The secret is " + secret.digits() + ".");
+        }
         return game;
     }
 
@@ -57,6 +64,9 @@ final class GamesInProgress {
 
     /** A problem with the file must not disturb the player or the other games, so it is only reported. */
     private void save(FinishedGame game) {
+        if (showSecret) {
+            return;
+        }
         try {
             history.save(game);
             unsaved.remove(game.id());

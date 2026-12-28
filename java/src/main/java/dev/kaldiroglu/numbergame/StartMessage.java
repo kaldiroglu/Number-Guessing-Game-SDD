@@ -19,6 +19,9 @@ final class StartMessage {
             message.append("  From other devices:   http://").append(address).append(':').append(port).append('\n');
         }
         message.append("  Saved games:          ").append(dataFolder.toAbsolutePath()).append('\n');
+        if (showSecret) {
+            message.append("Every secret is shown in this window, and games are not saved.\n");
+        }
         message.append("Press Ctrl+C to stop. Games in progress are not saved.");
         return message.toString();
     }

@@ -12,12 +12,15 @@ record Options(int port, Path dataFolder, boolean resetAdminPassword, boolean sh
               --port <number>          the port of the game's address (without it: 8080)
               --data <folder>          the folder for saved games (without it: NumberGuessingGame
                                        in your home folder)
-              --reset-admin-password   choose a new admin password""";
+              --reset-admin-password   choose a new admin password
+              --show-secret            for lessons: show every secret in this window, and save no
+                                       games""";
 
     static Options parse(String... args) {
         int port = 8080;
         Path dataFolder = Path.of(System.getProperty("user.home"), "NumberGuessingGame");
         boolean reset = false;
+        boolean showSecret = false;
 
         Iterator<String> remaining = List.of(args).iterator();
         while (remaining.hasNext()) {
@@ -26,11 +29,11 @@ record Options(int port, Path dataFolder, boolean resetAdminPassword, boolean sh
                 case "--port" -> port = parsePort(valueOf(option, remaining));
                 case "--data" -> dataFolder = Path.of(valueOf(option, remaining));
                 case "--reset-admin-password" -> reset = true;
-                case "--show-secret" -> { }
+                case "--show-secret" -> showSecret = true;
                 default -> throw new IllegalArgumentException("Unknown option: " + option);
             }
         }
-        return new Options(port, dataFolder, reset, false);
+        return new Options(port, dataFolder, reset, showSecret);
     }
 
     private static String valueOf(String option, Iterator<String> remaining) {
