@@ -3,7 +3,8 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-28
 
-Status: **decided by the author, 2026-12-28** ("yup", to all proposals). The corrections are in progress.
+Status: **decided by the author, 2026-12-28** ("yup", to all proposals). **All findings have been corrected,
+except nit 3, which the author accepted as it is.** The author has not yet accepted version 3 for release.
 
 > **About this file.** It holds what the reviewer of version 3 found and what the author decides about
 > each finding. The rules are in `REVIEW.md`. The review of versions 1 and 2 is in `review-1.md`.
@@ -89,7 +90,7 @@ to this rule on 2026-12-28.
 ## Nits
 
 1. **Six deliberate mistakes in version 3 are not noticed by any test.** The game itself is correct in all
-   six. This was reported by the reviewer and has not been repeated yet.
+   six. This was reported by the reviewer. The mistakes were repeated after the tests had been completed.
    - Without the flag, the secret is printed with other words. The test looks only for "The secret is".
      This is the most important one, because it is about the secret.
    - With the flag, the message at the start is missing.
@@ -112,6 +113,37 @@ to this rule on 2026-12-28.
 
 The reviewer had two more nits and gave only their number, as `REVIEW.md` asks.
 
+## How the findings were corrected
+
+| # | Correction | Commit | Tests |
+|---|---|---|---|
+| 1 | An ended lesson game stays in memory for 10 minutes. It is still not saved. | `232b276` | `GamesInProgressTest`, `GameServerTest` |
+| 2 | When a guess is refused as the same as the last one, the page also asks for the current state of the game. If the answer had been lost, the page shows it, and the places are empty. | `c6b0ccb` | browser |
+| 3 | The page ignores both late replies. | `c6b0ccb` | browser |
+| 4 | A name with a control character is refused. The message now says "1 to 30 visible characters". | `232b276` | `PlayerNameTest`, `GameServerTest` |
+| nit 1 | The missing checks were added. | `c6b0ccb`, `e54b462` | `MainTest`, browser |
+| nit 2 | Pasted digits fill the places from the chosen one to the right. | `c6b0ccb` | browser |
+| nit 3 | Accepted, no change. | | |
+| nit 4 | The mark stays, and a typed digit goes into the marked place. | `c6b0ccb` | browser |
+| nit 5 | The Delete key and Cut empty the place. | `c6b0ccb` | browser |
+
+**Tests first.** For the page, 13 of the new browser checks failed before the correction. For findings 1
+and 4, the author reviewed the failing tests before the code was written (commit `1ddd06f`). The accepted
+tests were not changed afterwards.
+
+**Two more late replies.** Because of the new rule in `CLAUDE.md`, the whole page was searched for replies
+that arrive late. Two more were found and corrected: after signing out, a late reply could close a game that
+was started meanwhile, and after deleting a player's last game, a late reply could close another page.
+
+**The reviewer's experiments were repeated** with the corrected program. The four problems no longer happen.
+In a lesson, 12 of 12 games that reached the time limit showed their ending.
+
+**The six deliberate mistakes were repeated too.** The tests now notice all of them.
+
+**A test that failed by chance.** During this work, a test in `MainTest` failed once because its port was
+already in use: another program on the same computer used it for this computer only, and the test did not
+see that. The test now looks for this too.
+
 ## What was in order
 
 - All 168 Java tests and 86 browser checks passed for the reviewer too.
@@ -132,3 +164,6 @@ The reviewer had two more nits and gave only their number, as `REVIEW.md` asks.
 - other terminal programs for finding 4
 - a disk that is really full, and a power failure
 - typing the password in a real terminal
+- names with invisible characters that change the direction of text, such as those used with Arabic or
+  Hebrew. They are not control characters, so they are still allowed. Whether they can disturb a line in the
+  host's window was not tried.
