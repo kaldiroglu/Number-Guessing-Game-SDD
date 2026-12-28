@@ -4,7 +4,8 @@
 **Created:** 2026-12-28
 
 Author: Akin Kaldiroglu (originator, domain expert and product owner), written up by Claude.
-Status: **accepted by the author, 2026-12-28**, with the underscores and with the answer to the open question.
+Status: **accepted by the author, 2026-12-28**, with the underscores and with the answer to the
+open question.
 
 > **About this file.** This is the third trip through the stages. `intent.md` describes the game, and
 > `intent-2-delete-games.md` describes how the admin deletes saved games. This file describes only what
