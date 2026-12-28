@@ -32,7 +32,7 @@ Version 1 is the game. Version 2 lets the admin delete saved games.
 | 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 |
 | 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 |
 | 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 |
-| 5. Deploy | Is it good enough to release? | `REVIEW.md`, then the findings in `review/` | reviewed together with version 2 | reviewed 2026-12-28, all findings corrected; waiting for the author's decision |
+| 5. Deploy | Is it good enough to release? | `REVIEW.md`, then the findings in `review/` | reviewed together with version 2 | reviewed 2026-12-28, all findings corrected; accepted for release by the author 2026-12-28 |
 | 6. Maintain | What did we learn from using it? | the next intent | playing it led to version 2 | not started |
 
 ### New files and updated files

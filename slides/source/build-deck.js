@@ -647,7 +647,7 @@ page++;
 }
 {
   const s = slide(S5, S5, "What the author did, and what Claude did",
-    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. The review is finished, and all its findings have been corrected. Next, the author decides whether the game is released. After that, using the game can lead to the next intent, as it did with version 2.");
+    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. After the review and its corrections, the author tried the game again and accepted it for release: 'yup, I tried it, I accept it including D22 and D23'. After that, using the game can lead to the next intent, as it did with version 2.");
   const col = (x, title, items, dark) => {
     panel(s, x, 1.7, 5.9, 3.0, dark ? C.text2 : C.background2);
     text(s, title, x + 0.3, 1.9, 5.3, 0.4, { bold: true, fontSize: 20, color: dark ? C.background1 : GREEN });
@@ -655,9 +655,9 @@ page++;
   };
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
-  text(s, "Next steps in this project", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Stage 5: the author decides whether the game is released.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
-  claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true });
+  text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
+  text(s, bullets(["Stage 5: the author accepted the game for release on 2026-12-28.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
+  claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",

@@ -1025,6 +1025,12 @@
   "hidden": true
  },
  {
+  "slide": 40,
+  "text": "yup, I tried it, I accept it including D22 and D23",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
   "slide": 41,
   "exists": "README.md"
  },

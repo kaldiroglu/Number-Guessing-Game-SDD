@@ -125,6 +125,9 @@ using that folder, start it with `--data` and the path of another one.
 for a test, in the real saved games. The four games of the other player are still there, and the file
 no longer contains xxx. The author then accepted version 2.
 
+**The author's check after review 1, 2026-12-28.** The author tried the corrected game and accepted it
+for release.
+
 ## Run the tests
 
 Java tests. The last lines must contain `BUILD SUCCESS`:

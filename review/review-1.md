@@ -4,7 +4,8 @@
 **Created:** 2026-12-28
 
 Status: **decided by the author, 2026-12-28** ("yup, I agree with all your suggestions"). **All
-findings have been corrected.** The author has not yet decided about the release.
+findings have been corrected.** The author tried the corrected game and accepted it
+for release on 2026-12-28 ("yup, I tried it, I accept it including D22 and D23").
 
 > **About this file.** This is the second artifact of Stage 5, Deploy. It holds what the reviewer found
 > and what the author decided about each finding. The rules are in `REVIEW.md`.
