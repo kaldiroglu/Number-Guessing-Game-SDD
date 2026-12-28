@@ -12,7 +12,8 @@ from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parents[2]
 playbook = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-PAGE_REFERENCES = {5: "Five questions", 8: "README.md", 9: "intent.md", 10: "spec.md", 14: "48 requirements",
+PAGE_REFERENCES = {26: "second request", 27: "New files", 28: "only one spec.md", 30: "NG-Del.6", 31: "without losing", 33: "The tests failed first",
+                   5: "Five questions", 12: "Four concerns", 8: "README.md", 9: "intent.md", 10: "spec.md", 14: "48 requirements",
                    16: "plan.md", 17: "Questions", 18: "without approval", 19: "CLAUDE.md", 20: "classes",
                    21: "One guess", 22: "Test-driven", 24: "Three kinds", 25: "One requirement"}
 
@@ -38,14 +39,27 @@ def answer(secret, guess):
     return marks, " ".join(parts) or "0"
 
 
-def ids_in(pattern, *files):
-    names = [name for file in files for name in re.findall(pattern, file.read_text())]
+def git(*arguments):
+    return subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+
+
+def read(name, at=None):
+    """The text of a project file: as it is now, or as it was in the commit "at"."""
+    return git("show", f"{at}:{name}") if at else (ROOT / name).read_text()
+
+
+def requirements(at=None):
+    """The ID and the mark of every requirement in the spec."""
+    section = read("spec/spec.md", at).split("## 2.")[1].split("## 3.")[0]
+    return re.findall(r"(?m)^\| (NG-\w+\.\d+)(?: `(\(?\*\)?)`)? \|(.*)$", section)
+
+
+def ids_in(pattern, *texts_of_files):
+    names = [name for text in texts_of_files for name in re.findall(pattern, text)]
     return {found for name in names for found in re.findall(r"NG-\w+\.\d+", name)}
 
 
 slides = [plain("\n".join(texts(slide.shapes))) for slide in Presentation(ROOT / "slides/Number-Guessing-Game-SDD.pptx").slides]
-spec = (ROOT / "spec/spec.md").read_text()
-rows = re.findall(r"(?m)^\| (NG-\w+\.\d+)(?: `(\(?\*\)?)`)? \|", spec.split("## 2.")[1].split("## 3.")[0])
 failures, checked = [], 0
 
 
@@ -62,11 +76,11 @@ for claim in json.loads((ROOT / "slides/source/claims.json").read_text()):
     where = f"page {number}: "
     if "text" in claim:
         source = claim["source"]
-        path = playbook if source == "playbook" else Path(source).expanduser() if source.startswith("~") else ROOT / source
-        if path is None:
+        if source == "playbook" and playbook is None:
             print(f"NOT CHECKED, no playbook given: {where}{claim['text']}")
         else:
-            check(plain(claim["text"]) in plain(path.read_text()), f"{where}not in {source}: {claim['text']}")
+            content = playbook.read_text() if source == "playbook" else Path(source).expanduser().read_text() if source.startswith("~") else read(source, claim.get("at"))
+            check(plain(claim["text"]) in plain(content), f"{where}not in {source}: {claim['text']}")
         if not claim.get("hidden"):
             check(plain(claim["text"]) in on_slide, f"{where}not on the slide: {claim['text']}")
     elif "answer" in claim:
@@ -74,15 +88,22 @@ for claim in json.loads((ROOT / "slides/source/claims.json").read_text()):
         check(answer(a["secret"], a["guess"]) == (a["marks"], a["expected"]), f"{where}wrong answer: {a}")
         check(plain(a["expected"]) in on_slide, f"{where}answer not on the slide: {a}")
     elif "counts" in claim:
-        counts = {mark: sum(1 for _, m in rows if (m or "none") == mark) for mark in claim["counts"]}
+        counts = {mark: sum(1 for _, m, _ in requirements(claim.get("at")) if (m or "none") == mark) for mark in claim["counts"]}
         check(counts == claim["counts"], f"{where}the spec has {counts}")
     elif "coverage" in claim:
-        tests = list((ROOT / "java/src/test/java").rglob("*Test.java"))
-        tested = ids_in(r'@DisplayName\("([^"]*)"', *tests) | ids_in(r'check\("([^"]*)"', ROOT / "java/src/test/browser/check-pages.mjs")
-        check(tested == {i for i, _ in rows} and len(rows) == claim["coverage"], f"{where}{len(rows)} requirements, {len(tested)} tested")
+        at = claim.get("at")
+        files = git("ls-tree", "-r", "--name-only", at or "HEAD", "java/src/test/java").split()
+        tests = [read(name, at) for name in files if name.endswith("Test.java")]
+        tested = ids_in(r'@DisplayName\("([^"]*)"', *tests) | ids_in(r'check\("([^"]*)"', read("java/src/test/browser/check-pages.mjs", at))
+        rows = requirements(at)
+        check(tested == {i for i, _, _ in rows} and len(rows) == claim["coverage"], f"{where}{len(rows)} requirements, {len(tested)} tested")
+    elif "unchanged" in claim:
+        old, new = requirements(claim["from"]), requirements()
+        same = sum(1 for row in old if row in new)
+        check((same, len(old), len(new) - same) == (claim["unchanged"], claim["unchanged"], claim["added"]), f"{where}{same} of {len(old)} unchanged, {len(new) - same} added")
     elif "commit" in claim:
         c = claim["commit"]
-        found = subprocess.run(["git", "log", "-1", "--date=format:%H:%M", "--format=%ad|%s", c["hash"]], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        found = subprocess.run(["git", "log", "-1", "--date=format:%m-%d %H:%M", "--format=%ad|%s", c["hash"]], cwd=ROOT, capture_output=True, text=True).stdout.strip()
         check(found == f"{c['time']}|{c['subject']}", f"{where}git says: {found}")
     elif "exists" in claim:
         check((ROOT / claim["exists"]).exists(), f"{where}missing file: {claim['exists']}")
@@ -92,7 +113,7 @@ for number, words in PAGE_REFERENCES.items():
 if playbook:
     check(not re.search(r"spec-driven|\bSDD\b", playbook.read_text(), re.I), "the playbook uses the term spec-driven development")
 diagrams = list((ROOT / "java/design").glob("*.puml"))
-check(sorted(sum(1 for d in diagrams if d.name.startswith(k)) for k in ("class", "sequence")) == [3, 6], "not 3 class and 6 sequence diagrams")
+check(sorted(sum(1 for d in diagrams if d.name.startswith(k)) for k in ("class", "sequence")) == [3, 7], "not 3 class and 7 sequence diagrams")
 
 print("\n".join(failures) or "No claim failed.")
 print(f"{checked} checks, {len(failures)} failed")

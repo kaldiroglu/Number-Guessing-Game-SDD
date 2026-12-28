@@ -24,20 +24,23 @@ maintenance. In the playbook, each stage ends by saving a file, and the next sta
 it. A person approves each file before the next stage starts. Each approval is one git commit, so
 the git history shows what was decided and when.
 
-| Stage | Question it answers | File | Status |
-|---|---|---|---|
-| 1. Plan | What do we want, and why? | `intent/intent.md` | accepted 2026-12-27 |
-| 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 |
-| 3. Build | How will we build it, and in what order? | `java/plan/plan.md`, `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 |
-| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; waiting for the author's check |
-| 5. Deploy | Is it good enough to release? | `REVIEW.md` | not started |
-| 6. Maintain | What did we learn from using it? | the next `intent.md` | not started |
+Version 1 is the game. Version 2 lets the admin delete saved games.
 
-The locations of the files not yet started may change when their stage begins.
+| Stage | Question it answers | File | Version 1 | Version 2 |
+|---|---|---|---|---|
+| 1. Plan | What do we want, and why? | in `intent/` | accepted 2026-12-27 | accepted 2026-12-28 |
+| 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 |
+| 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 |
+| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; waiting for the author's check |
+| 5. Deploy | Is it good enough to release? | `REVIEW.md` | not started | not started |
+| 6. Maintain | What did we learn from using it? | the next intent | playing it led to version 2 | not started |
+
+The location of `REVIEW.md` may change when stage 5 begins.
 
 ### New files and updated files
 
-A new request goes through the stages again. The second one was `intent/intent-2-delete-games.md`.
+A new request goes through the stages again. The first request is `intent/intent.md`, and the second
+one is `intent/intent-2-delete-games.md`.
 
 | File | What it describes | When a new request comes |
 |---|---|---|
@@ -53,10 +56,12 @@ There is only one spec, because two could contradict each other. Git keeps every
 1. **Play the game:** enter a name, start the clock, and guess until the number is found.
 2. **See my history:** a player's own games, with the details of each.
 3. **See all history:** the admin sees the games of every player.
+4. **Delete saved games:** the admin deletes one game, or a player with all games. Players cannot
+   delete anything.
 
 The pages are in English and Turkish. Several people on the same network can play at the same time.
 
-The full description is in `intent/intent.md`, and the exact rules are in `spec/spec.md`.
+The full description is in `intent/`, and the exact rules are in `spec/spec.md`.
 
 ## Architecture
 
@@ -84,6 +89,11 @@ browser. There is no framework and no database.
 - **Saved games** are in the folder `NumberGuessingGame` in your home folder, or in the folder you
   choose with `--data`. The file `games.jsonl` has one game per line and can be opened with any text
   editor.
+- **A copy of the saved games:** games that the admin deletes cannot be brought back, so make a copy
+  from time to time. Stop the program and copy the folder, for example with
+  `cp -R ~/NumberGuessingGame ~/NumberGuessingGame-copy`. To go back, stop the program and copy
+  `games.jsonl` from there into the original folder.
+- **Signing out:** the admin should press *Sign out* before leaving a computer that others use.
 - **Other devices** need to be on the same network. If they cannot open the address, the firewall of
   the host's computer may be blocking the program.
 - **Stopping the program** with Ctrl+C loses the games that are being played at that moment.

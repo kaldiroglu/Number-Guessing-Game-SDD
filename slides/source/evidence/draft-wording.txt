@@ -1,0 +1,4 @@
+Wording of NG-Del.6 in the draft of spec.md that the author read on 2026-12-28, before the question at
+12:02:36. The draft was not committed, so git does not contain it.
+
+The game shall refuse every request to delete that does not come from a signed-in admin, and shall then delete nothing.

@@ -68,7 +68,8 @@
  {
   "slide": 8,
   "text": "accepted 2026-12-27",
-  "source": "README.md"
+  "source": "README.md",
+  "at": "5258178"
  },
  {
   "slide": 8,
@@ -93,7 +94,8 @@
  {
   "slide": 8,
   "text": "plan accepted and code built 2026-12-27",
-  "source": "README.md"
+  "source": "README.md",
+  "at": "5258178"
  },
  {
   "slide": 8,
@@ -108,7 +110,8 @@
  {
   "slide": 8,
   "text": "all tests pass; waiting for the author's check",
-  "source": "README.md"
+  "source": "README.md",
+  "at": "5258178"
  },
  {
   "slide": 8,
@@ -267,7 +270,8 @@
  {
   "slide": 12,
   "text": "left out of this version",
-  "source": "spec/spec.md"
+  "source": "spec/spec.md",
+  "at": "5258178"
  },
  {
   "slide": 13,
@@ -285,7 +289,8 @@
    "none": 13,
    "(*)": 9,
    "*": 26
-  }
+  },
+  "at": "5258178"
  },
  {
   "slide": 15,
@@ -481,7 +486,8 @@
  },
  {
   "slide": 24,
-  "coverage": 48
+  "coverage": 48,
+  "at": "5258178"
  },
  {
   "slide": 25,
@@ -520,90 +526,303 @@
  },
  {
   "slide": 26,
+  "text": "Maybe we can add a delete functionality for admin. It may want to delete some game records.",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 26,
+  "text": "For example just to test, I played as a user XXX",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 26,
+  "text": "Deleting onl one game or deleting a user which also deletes all its games",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 26,
+  "exists": "intent/intent-2-delete-games.md"
+ },
+ {
+  "slide": 26,
+  "exists": "java/plan/plan-2-delete-games.md"
+ },
+ {
+  "slide": 27,
+  "text": "The file pair records what was asked for and what was decided.",
+  "source": "playbook",
+  "hidden": true
+ },
+ {
+  "slide": 27,
+  "text": "one request: who wanted what, and why",
+  "source": "README.md"
+ },
+ {
+  "slide": 27,
+  "text": "a new file",
+  "source": "README.md"
+ },
+ {
+  "slide": 27,
+  "text": "what the game must do now",
+  "source": "README.md"
+ },
+ {
+  "slide": 27,
+  "text": "the same file is updated",
+  "source": "README.md"
+ },
+ {
+  "slide": 27,
+  "text": "how one request is built",
+  "source": "README.md"
+ },
+ {
+  "slide": 27,
+  "text": "the design as it is now",
+  "source": "README.md"
+ },
+ {
+  "slide": 27,
+  "text": "the same files are updated",
+  "source": "README.md"
+ },
+ {
+  "slide": 28,
+  "text": "Saved games cannot be deleted from the screens.",
+  "source": "spec/spec.md",
+  "at": "5258178"
+ },
+ {
+  "slide": 28,
+  "text": "The admin shall be able to delete one saved game of a player.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 28,
+  "counts": {
+   "none": 13,
+   "(*)": 9,
+   "*": 26
+  },
+  "at": "3129b9d"
+ },
+ {
+  "slide": 29,
+  "text": "NG-Del.2",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 29,
+  "text": "The admin shall be able to delete a player. This deletes all saved games of that player, and the player shall no longer be in the list of players.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 29,
+  "text": "NG-Del.3",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 29,
+  "text": "Before deleting, the game shall show what will be deleted, say that it cannot be undone, and ask the admin to confirm.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 29,
+  "text": "NG-Del.5",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 29,
+  "text": "After a deletion, the records shall be those of the games that are left.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 29,
+  "text": "NG-Adm.7",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 29,
+  "text": "The admin shall be able to sign out from every admin page.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 29,
+  "unchanged": 48,
+  "added": 10,
+  "from": "5258178"
+ },
+ {
+  "slide": 29,
+  "counts": {
+   "none": 15,
+   "(*)": 10,
+   "*": 33
+  }
+ },
+ {
+  "slide": 30,
+  "text": "The game shall refuse every request to delete that does not come from a signed-in admin, and shall then delete nothing.",
+  "source": "slides/source/evidence/draft-wording.txt"
+ },
+ {
+  "slide": 30,
+  "text": "Only a signed-in admin shall see the buttons to delete, and only on the admin's pages.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 30,
+  "text": "The game shall also refuse every request to delete that does not come from a signed-in admin, and shall then delete nothing.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 31,
+  "text": "games.jsonl.new",
+  "source": "java/plan/plan-2-delete-games.md"
+ },
+ {
+  "slide": 31,
+  "text": "So there is always one complete file: the old one or the new one, never a half",
+  "source": "java/plan/plan-2-delete-games.md"
+ },
+ {
+  "slide": 33,
+  "text": "After the spec was changed, no code changed: Tests run: 119, Failures: 2",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 33,
+  "text": "After step 1, the saved games: Tests run: 127, Failures: 2",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 33,
+  "text": "After step 2, the web server: Tests run: 133, Failures: 2",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 33,
+  "text": "After step 3, the pages: Tests run: 133, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 33,
+  "text": "50 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 33,
+  "coverage": 58
+ },
+ {
+  "slide": 34,
   "commit": {
-   "time": "01:05",
+   "time": "12-27 01:05",
    "hash": "e752d94",
    "subject": "Stage 1: accept the intent for the Number Guessing Game"
   }
  },
  {
-  "slide": 26,
+  "slide": 34,
   "commit": {
-   "time": "01:24",
+   "time": "12-27 01:24",
    "hash": "30482df",
    "subject": "Stage 2: accept the specification for the Number Guessing Game"
   }
  },
  {
-  "slide": 26,
+  "slide": 34,
   "commit": {
-   "time": "16:37",
-   "hash": "f01d411",
-   "subject": "Mark what Claude added to the intent and the spec"
-  }
- },
- {
-  "slide": 26,
-  "commit": {
-   "time": "16:58",
+   "time": "12-27 16:58",
    "hash": "4ddde13",
    "subject": "Stage 3: accept the plan and the design diagrams for the Java version"
   }
  },
  {
-  "slide": 26,
+  "slide": 34,
   "commit": {
-   "time": "16:59",
-   "hash": "d5f89bf",
-   "subject": "Step 2: secret, guess and answer"
-  }
- },
- {
-  "slide": 26,
-  "commit": {
-   "time": "17:05",
+   "time": "12-27 17:05",
    "hash": "f93149e",
    "subject": "Step 7: the web server"
   }
  },
  {
-  "slide": 26,
+  "slide": 34,
   "commit": {
-   "time": "18:01",
+   "time": "12-27 18:01",
    "hash": "d2c8e8c",
    "subject": "Step 8: the pages in English and Turkish, checked in a real browser"
   }
  },
  {
-  "slide": 28,
+  "slide": 34,
+  "commit": {
+   "time": "12-28 11:20",
+   "hash": "3129b9d",
+   "subject": "Intent 2: accept that the admin can delete saved games"
+  }
+ },
+ {
+  "slide": 34,
+  "commit": {
+   "time": "12-28 12:04",
+   "hash": "1d45964",
+   "subject": "Stage 2, version 2: accept the requirements for deleting saved games"
+  }
+ },
+ {
+  "slide": 34,
+  "commit": {
+   "time": "12-28 12:09",
+   "hash": "2a4f55b",
+   "subject": "Stage 3, version 2: accept the plan and the diagrams for deleting saved games"
+  }
+ },
+ {
+  "slide": 34,
+  "commit": {
+   "time": "12-28 12:15",
+   "hash": "f00c403",
+   "subject": "Version 2, step 3: delete and sign out on the admin's pages, in both languages"
+  }
+ },
+ {
+  "slide": 36,
   "exists": "README.md"
  },
  {
-  "slide": 28,
-  "exists": "intent/intent.md"
+  "slide": 36,
+  "exists": "intent/"
  },
  {
-  "slide": 28,
+  "slide": 36,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 28,
-  "exists": "java/plan/plan.md"
+  "slide": 36,
+  "exists": "java/plan/"
  },
  {
-  "slide": 28,
+  "slide": 36,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 28,
+  "slide": 36,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 28,
+  "slide": 36,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 28,
+  "slide": 36,
   "exists": "Test.md"
  }
 ]

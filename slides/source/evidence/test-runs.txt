@@ -3,3 +3,11 @@ Result lines of the test runs on 2026-12-27.
 Step 8, the new test before the fix: org.opentest4j.AssertionFailedError: expected: <2> but was: <0>
 Java tests at the end: [INFO] Tests run: 119, Failures: 0, Errors: 0, Skipped: 0 / [INFO] BUILD SUCCESS
 Browser checks at the end: 36 ok, 0 failed / ALL BROWSER CHECKS PASSED
+
+Result lines of the test runs for version 2 on 2026-12-28.
+
+After the spec was changed, no code changed: Tests run: 119, Failures: 2, Errors: 0, Skipped: 0
+After step 1, the saved games: Tests run: 127, Failures: 2, Errors: 0, Skipped: 0
+After step 2, the web server: Tests run: 133, Failures: 2, Errors: 0, Skipped: 0
+After step 3, the pages: Tests run: 133, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
+Browser checks after step 3: 50 ok, 0 failed / ALL BROWSER CHECKS PASSED
