@@ -56,4 +56,5 @@ code, not the test.
 
 ## Git
 
-Local repository, no remote. Stage paths explicitly; never use `git add -A`.
+The remote is `kaldiroglu/Number-Guessing-Game-SDD` on GitHub. Push only when the author asks. Stage
+paths explicitly; never use `git add -A`.
