@@ -3,8 +3,9 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-27
 
-Status: **accepted by the author, 2026-12-27**.
-Input: `intent/intent.md`, accepted 2026-12-27 (commit e752d94).
+Status: **version 1 accepted by the author, 2026-12-27; version 2 accepted by the author, 2026-12-28**.
+Input: `intent/intent.md`, accepted 2026-12-27 (commit e752d94), and for version 2
+`intent/intent-2-delete-games.md`, accepted 2026-12-28 (commit 3129b9d).
 Prompt that started this stage: "I accept intent.md, commit it and start Stage 2".
 Policy skills applied: none, because this project has none.
 
@@ -17,16 +18,20 @@ Policy skills applied: none, because this project has none.
 and the middle part names the topic. The plan, the tests and the review use these IDs, so any
 behavior can be traced back to its requirement. *Shall* marks something the game must do.
 
+**What is new in version 2.** The admin can delete saved games: NG-Del.1 to NG-Del.9, NG-Adm.7,
+decisions D18 to D21, concerns 5 and 6, and the examples and screens under the title *Deleting*. No
+requirement of version 1 has changed.
+
 **What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
 every marked item.
 
-| Mark | Meaning | Count |
-|---|---|---|
-| no mark | The author asked for it. | 13 |
-| `(*)` | The author asked for it, and Claude completed a missing detail. | 9 |
-| `*` | Claude noticed that something was missing and proposed it. | 26 |
+| Mark | Meaning | Version 1 | Added in version 2 |
+|---|---|---|---|
+| no mark | The author asked for it. | 13 | 2 |
+| `(*)` | The author asked for it, and Claude completed a missing detail. | 9 | 1 |
+| `*` | Claude noticed that something was missing and proposed it. | 26 | 7 |
 
-The marks were added after this file was accepted. They did not change any requirement. Section 9
+The marks were added after version 1 was accepted. They did not change any requirement. Section 9
 explains the gaps behind them.
 
 ## 1. Words with one meaning
@@ -48,8 +53,8 @@ explains the gaps behind them.
 
 ## 2. Requirements
 
-The *Origin* column says where each requirement comes from: *intent* means `intent/intent.md`, and
-D1 to D17 are the decisions in section 5.
+The *Origin* column says where each requirement comes from: *intent* means `intent/intent.md`,
+*intent 2* means `intent/intent-2-delete-games.md`, and D1 to D21 are the decisions in section 5.
 
 ### Before the game
 
@@ -131,6 +136,21 @@ D1 to D17 are the decisions in section 5.
 | NG-Adm.4 `*` | Without the correct password, the game shall show nothing from the admin's pages. | intent |
 | NG-Adm.5 `(*)` | The admin shall be able to change the password at any time from the admin's pages, by entering the current password and the new one. The new password shall work at once, and the old one shall stop working. | D10 |
 | NG-Adm.6 `*` | If the admin forgets the password, the host shall be able to set a new one on the computer that runs the game program. Saved games shall not be affected. | D12 |
+| NG-Adm.7 `*` | The admin shall be able to sign out from every admin page. After that, the admin's pages shall ask for the password again. | concern 6 |
+
+### Deleting
+
+| ID | Requirement | Origin |
+|---|---|---|
+| NG-Del.1 | The admin shall be able to delete one saved game of a player. The player's other games shall stay. | intent 2 |
+| NG-Del.2 | The admin shall be able to delete a player. This deletes all saved games of that player, and the player shall no longer be in the list of players. | intent 2; D18 |
+| NG-Del.3 `*` | Before deleting, the game shall show what will be deleted, say that it cannot be undone, and ask the admin to confirm. If the admin cancels, nothing shall be deleted. | intent 2 |
+| NG-Del.4 `(*)` | A deleted game shall be gone from the player's history, from the admin's pages and from the saved games. It shall not come back when the program is started again. | intent 2 |
+| NG-Del.5 `*` | After a deletion, the records shall be those of the games that are left. | intent 2; D19 |
+| NG-Del.6 `*` | Only a signed-in admin shall see the buttons to delete, and only on the admin's pages. The game shall also refuse every request to delete that does not come from a signed-in admin, and shall then delete nothing. | intent 2; the author's question about this file |
+| NG-Del.7 `*` | If the program stops in the middle of a deletion, then after the next start either all of the chosen games are gone or none of them. No other game shall be lost. | intent 2; D20 |
+| NG-Del.8 `*` | If a chosen game or player was already deleted, the game shall delete nothing more and show the current list, without an error message. | intent 2, open question 2 |
+| NG-Del.9 `*` | Deleting a player shall not affect a game which that player is playing at that moment. The game shall be saved when it ends. | intent 2, open question 1 |
 
 ### Starting the program
 
@@ -214,6 +234,29 @@ time also includes the last wait, which did not end with a guess.
 3. **Given** a signed-in admin, **when** the current password entered is wrong, **then** the password
    does not change.
 
+### Deleting (NG-Del.1 to NG-Del.9)
+
+At the start of each example, Ada has two saved games: one won with 3 tries and one won with 5 tries.
+Grace has one saved game, won with 4 tries.
+
+1. **When** the admin deletes Ada's game with 5 tries, **then** Ada's other game and Grace's game are
+   still there.
+2. **When** the admin deletes the player Ada, **then** only Grace is in the list of players, and Ada's
+   history is empty.
+3. **When** the admin chooses to delete Ada and then cancels, **then** all three games are still there.
+4. **When** the admin deletes Ada's game with 3 tries, **then** Ada's best game is the one with 5
+   tries, and the best game of all players is now Grace's.
+5. **When** the admin deletes all three games, **then** the page shows "No record yet".
+6. **When** the admin deletes the player Ada and the host starts the program again, **then** Ada's
+   games are still gone and Grace's game is still there.
+7. **When** Ada opens *My history*, **then** the page has no button to delete. **When** somebody who
+   has not signed in as admin sends a request to delete Ada without using the page, **then** it is
+   refused, and all three games are still there.
+8. **When** Ada is playing a new game while the admin deletes the player Ada, **then** Ada can finish
+   it. After that, Ada is in the list again, with only this one game.
+9. **When** the admin deletes the same game in two browser windows, one after the other, **then** the
+   second window shows the current list and no other game is deleted.
+
 ### Player names (NG-Start.3)
 
 | First name typed | Later name typed | Same player? |
@@ -293,6 +336,29 @@ New password       [          ]  at least 8 characters
 [Save]
 ```
 
+**Deleting.** For the admin, the history screen has buttons to delete. A player who opens *My history*
+does not see them. All admin pages have the button *Sign out*.
+
+```
+Ada's games                                [Delete player]   [Sign out]
+Date         Number   Result     Tries   Time
+2026-12-27   5174     Won        3       1:14    [Details]  [Delete]
+2026-12-26   9032     Given up   5       2:40    [Details]  [Delete]
+```
+
+After *Delete*, the game asks a question, and the same after *Delete player*:
+
+```
+Delete this game?                       Delete Ada and all saved games (2)?
+2026-12-26, 9032, Given up              This cannot be undone.
+This cannot be undone.
+                                        [Delete]   [Cancel]
+[Delete]   [Cancel]
+```
+
+After a game is deleted, the admin sees the games that are left. After the player's last game or the
+player is deleted, the admin sees the list of players.
+
 **Text in both languages**
 
 | English | Turkish |
@@ -321,6 +387,13 @@ New password       [          ]  at least 8 characters
 | Details | Ayrıntılar |
 | Time taken | Geçen süre |
 | Change password | Parolayı değiştir |
+| Sign out | Oturumu kapat |
+| Delete | Sil |
+| Delete player | Oyuncuyu sil |
+| Delete this game? | Bu oyun silinsin mi? |
+| Delete Ada and all saved games (2)? | Ada ve kayıtlı tüm oyunları (2) silinsin mi? |
+| This cannot be undone. | Bu işlem geri alınamaz. |
+| Cancel | Vazgeç |
 
 The remaining short texts are translated in the same style when the pages are built.
 
@@ -329,7 +402,8 @@ The remaining short texts are translated in the same style when the pages are bu
 The intent left these points open. Claude proposed the answers. On 2026-12-27 the author accepted D1
 to D9 and D11, and replaced D10 with the decision shown here. The author then accepted D12 and asked
 for D13. D14 and D15 follow from D13, and the author
-accepted them together with this file.
+accepted them together with this file. D18 to D21 belong to version 2.
+The author accepted them on 2026-12-28.
 
 | ID | Decision | Reason |
 |---|---|---|
@@ -350,13 +424,17 @@ accepted them together with this file.
 | D15 | When names are compared, the letters I, İ, ı and i count as the same letter. | In English the small form of I is i, but in Turkish it is ı. Without this rule, "Işıl" and "IŞIL" could become two players. The cost: names that differ only in these letters belong to one player. |
 | D16 | The host, not the admin, chooses where games are saved, and the folder is outside the program's own folder. | Replacing the program must not delete games, and a web page should not choose folders on the host's computer. Added in Stage 3, when the author asked where the file would be. |
 | D17 | The host chooses the port. If it is in use, the program stops with a suggestion instead of choosing another one. | Players need an address that does not change without anyone noticing. Added in Stage 3, when the author asked whether the port could be set. |
+| D18 | Deleting a player and deleting all games of a player are the same thing. The name can be used again and then starts with an empty history. | The program saves no players, only games with a player's name. |
+| D19 | The records are always worked out from the saved games, and so is the spelling of a name (D2). | If records were saved separately, they could still show a game that no longer exists. |
+| D20 | Deleting is final. There is no undo, and no copy is kept. | "Deleted" should mean deleted. The question before it protects against a mistake. |
+| D21 | *Delete player* deletes all games saved at the moment the admin confirms, also one that ended while the question was on the screen. | Otherwise the player would stay in the list although the admin deleted the player. |
 
 Times are shown in minutes and seconds, without fractions. Dates use the clock of the host's computer.
 
 ## 6. Concerns and the author's answers
 
-The playbook asks Claude to flag concerns instead of hiding them. The author answered all four on
-2026-12-27.
+The playbook asks Claude to flag concerns instead of hiding them. The author answered the first four
+on 2026-12-27, and concerns 5 and 6, which belong to version 2, on 2026-12-28.
 
 1. **Anyone can play as anyone.** Without player passwords, a person can type "Ada", read Ada's
    history, and add games that change Ada's records. *Answer: accepted for a classroom game.*
@@ -367,12 +445,23 @@ The playbook asks Claude to flag concerns instead of hiding them. The author ans
    *Answer: accepted. `README.md` must tell the host and the admin to choose a password that they do
    not use anywhere else.*
 4. **Saved games cannot be deleted from the screens.** *Answer: left out of this version. It may
-   become a second intent.*
+   become a second intent.* It did, on 2026-12-28, after the author had played the game.
+5. **The admin password now protects more.** Until now, somebody who found it out could only read. Now
+   they could delete everything, and there is no undo. The connection is still not encrypted
+   (concern 3), and the game does not limit how often somebody can try a password. *Answer:
+   accepted for a classroom game. `README.md` must tell the host how to keep a copy of the saved
+   games.*
+6. **The admin cannot sign out.** The browser stays signed in until it is closed, the password is
+   changed or the program stops. On a shared computer, the next person could delete games.
+   *Answer: add a button to sign out (NG-Adm.7).*
 
 ## 7. Out of scope
 
 As in the intent: playing over the public internet, two people playing against each other, and
-numbers with more or fewer than 4 digits. This file adds deleting saved games (concern 4).
+numbers with more or fewer than 4 digits. Version 1 also left out deleting saved games (concern 4).
+
+As in intent 2: undoing a deletion, players deleting their own games, changing a saved game, and
+choosing several games to delete them together.
 
 ## 8. From the intent to the requirements
 
@@ -388,6 +477,16 @@ This table checks that nothing in the intent was lost, and shows what was added 
 | Shared game in the browser | NG-Mul.1, NG-Host.1 |
 | Not in the intent: added by the author during this stage | NG-Lang.1 to NG-Lang.5 |
 | Open questions 1 to 4 | D2, D5, NG-Rec.3, D11 |
+
+| In intent 2 | Requirements |
+|---|---|
+| Use case 4: Delete saved games | NG-Del.1 to NG-Del.4 |
+| What else changes: the records, the list of players, the name | NG-Del.5, NG-Del.2, D18 |
+| Constraint: only a signed-in admin can delete | NG-Del.6 |
+| Constraint: the other games must not be damaged | NG-Del.7 |
+| Constraint: English and Turkish | NG-Lang.2, which already covers all text |
+| Open questions 1 and 2 | NG-Del.9, NG-Del.8 |
+| Not in intent 2: proposed by Claude during this stage | NG-Adm.7, D21 |
 
 ## 9. The gaps Claude noticed
 
@@ -406,6 +505,7 @@ think of saying. These are the main kinds found in this project.
 | NG-His.1 | abandoned games are saved too |
 | NG-His.3 | the result column, and the newest game first |
 | NG-Adm.5 | the current password is needed to set a new one |
+| NG-Del.4 | a deleted game is also gone from the saved games, and does not come back after a new start |
 
 **Requirements proposed by Claude, `*`**
 
@@ -420,6 +520,8 @@ think of saying. These are the main kinds found in this project.
 | Place of the saved games | Where is the file, and could replacing the program delete it? | NG-His.5 |
 | Starting the program | What if the port is already in use? Which address do the players need? | NG-Host.1 |
 | Language | Are "Işıl" and "IŞIL" the same player? What happens to a game when the language changes? | NG-Start.3, NG-Lang.2 to NG-Lang.5 |
+| Deleting (version 2) | What if the admin chooses the wrong game? What if it was the best game? What if the program stops halfway, the game is already gone, or the player is still playing? | NG-Del.3, NG-Del.5, NG-Del.7 to NG-Del.9 |
+| Security of deleting (version 2) | Is it enough to hide the button? What if the admin leaves the computer? | NG-Del.6, NG-Adm.7 |
 
 **The author also corrected Claude.** Claude first proposed a fixed time limit of 5 minutes, and a new
 admin password at every start. The author replaced both: the limit is 60 seconds and can be changed,
