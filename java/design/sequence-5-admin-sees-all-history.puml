@@ -33,5 +33,13 @@ else the password is correct
 
   Admin -> Page : chooses a player
   ref over Page, GameHistory : The list and the details work as in\n"Use case 2: See my history"
+
+  opt the admin signs out (NG-Adm.7)
+    Admin -> Page : presses "Sign out"
+    Page -> GameServer : POST /api/admin/sign-out
+    GameServer -> AdminSessions : close(token)
+    GameServer --> Page : 200
+    Page --> Admin : shows the start page
+  end
 end
 @enduml

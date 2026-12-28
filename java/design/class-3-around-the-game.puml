@@ -33,6 +33,7 @@ package "web" {
   class AdminSessions {
     + open() : String
     + isOpen(token : String) : boolean
+    + close(token : String) : void
     + closeAll() : void
   }
 }
@@ -41,6 +42,8 @@ package "history" {
   class GameHistory {
     - file : Path
     + save(game : FinishedGame) : void
+    + deleteGame(id : String) : void
+    + deleteGamesOf(player : PlayerName) : void
     + gamesOf(player : PlayerName) : List<FinishedGame>
     + find(id : String) : Optional<FinishedGame>
     + players() : List<PlayerName>

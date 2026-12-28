@@ -3,8 +3,9 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-27
 
-Status: accepted together with the plan, 2026-12-27. These diagrams show the design that
-`java/plan/plan.md` describes. If the code turns out differently, the diagram is updated
+Status: accepted together with the plan, 2026-12-27. The changes for version 2 (class diagram 3,
+sequence diagrams 5 and 7) were accepted with the second plan, 2026-12-28. The diagrams show the
+design that `java/plan/plan.md` and `java/plan/plan-2-delete-games.md` describe. If the code turns out differently, the diagram is updated
 in the same commit.
 
 ## How to read them
@@ -54,6 +55,10 @@ sequence diagram 2, which shows those rules at work.
 ![The admin sees all history](sequence-5-admin-sees-all-history.svg)
 
 ![The admin changes the password](sequence-6-admin-changes-password.svg)
+
+### Use case 4: Delete saved games
+
+![The admin deletes saved games](sequence-7-admin-deletes.svg)
 
 ## Making the pictures again
 
