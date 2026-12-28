@@ -20,7 +20,10 @@ behavior can be traced back to its requirement. *Shall* marks something the game
 
 **What is new in version 2.** The admin can delete saved games: NG-Del.1 to NG-Del.9, NG-Adm.7,
 decisions D18 to D21, concerns 5 and 6, and the examples and screens under the title *Deleting*. No
-requirement of version 1 has changed.
+requirement of version 1 changed in version 2.
+
+**What the review changed.** Before the release, `review/review-1.md` led to one exception in NG-Lang.1
+and to one sentence about the times on the page in section 3. The author accepted both on 2026-12-28.
 
 **What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
 every marked item.
@@ -168,7 +171,7 @@ The *Origin* column says where each requirement comes from: *intent* means `inte
 
 | ID | Requirement | Origin |
 |---|---|---|
-| NG-Lang.1 | Every page shall let the user switch between English and Turkish at any time. | D13 |
+| NG-Lang.1 | Every page shall let the user switch between English and Turkish at any time, except while the question before a deletion is open. | D13; review 1 |
 | NG-Lang.2 `*` | The switch shall change all text on the pages, including messages, results and the congratulation. It shall not change what people typed or the answers to guesses. | D13 |
 | NG-Lang.3 `*` | Switching the language during a game shall not affect the game, its clock or its time limit. | D13 |
 | NG-Lang.4 `*` | The first visit shall be in English. After that, the browser shall remember the user's choice. | D14 |
@@ -214,7 +217,8 @@ These use the *Given, When, Then* form: the situation, the action, and the expec
    74 seconds, shown as `1:14`.
 
 In a won game, the times taken always add up to the total time. In the other two results the total
-time also includes the last wait, which did not end with a guess.
+time also includes the last wait, which did not end with a guess. The page cuts every time to whole
+seconds, so the times that it shows can add up to a few seconds less than the total.
 
 ### Records (NG-Rec.2)
 
