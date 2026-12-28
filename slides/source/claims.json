@@ -1633,30 +1633,6 @@
  {
   "slide": 50,
   "commit": {
-   "time": "12-28 12:15",
-   "hash": "f00c403",
-   "subject": "Version 2, step 3: delete and sign out on the admin's pages, in both languages"
-  }
- },
- {
-  "slide": 50,
-  "commit": {
-   "time": "12-28 12:49",
-   "hash": "419c60d",
-   "subject": "Stage 5: accept the rules for the review"
-  }
- },
- {
-  "slide": 50,
-  "commit": {
-   "time": "12-28 14:12",
-   "hash": "64410fd",
-   "subject": "Stage 5: the findings of review 1 and the author's decisions"
-  }
- },
- {
-  "slide": 50,
-  "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
    "subject": "Stage 5: the author accepts the game for release"
@@ -1664,9 +1640,40 @@
  },
  {
   "slide": 50,
+  "commit": {
+   "time": "12-28 16:45",
+   "hash": "6b807ce",
+   "subject": "Stage 3, version 3: accept the plans and the diagrams"
+  }
+ },
+ {
+  "slide": 50,
+  "commit": {
+   "time": "12-28 19:17",
+   "hash": "009d190",
+   "subject": "Stage 4, version 3: the author accepts version 3"
+  }
+ },
+ {
+  "slide": 50,
+  "commit": {
+   "time": "12-28 23:28",
+   "hash": "59f86c1",
+   "subject": "Stage 5, version 3: the author accepts version 3 for release"
+  }
+ },
+ {
+  "slide": 50,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
+  }
+ },
+ {
+  "slide": 50,
+  "tag": {
+   "name": "v3.0",
+   "hash": "59f86c1"
   }
  },
  {
