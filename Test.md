@@ -170,7 +170,8 @@ for release.
 **The author's check of version 3, 2026-12-28.** The author tried version 3 and asked for one change: the
 places must be cleared after the answer. The author tried the changed game and accepted version 3.
 
-**After review 2, 2026-12-28.** The corrections are built. The author has not tried them yet.
+**The author's check after review 2, 2026-12-28.** The author was asked to try the corrected game, and
+accepted version 3 for release. No check on a real phone has been reported.
 
 ## Run the tests
 

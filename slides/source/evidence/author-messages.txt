@@ -250,3 +250,6 @@ yup
 
 [20:03:21, about the failing tests for findings 1 and 4]
 yup
+
+[23:25:13, about the release of version 3 with the tag v3.0]
+yup

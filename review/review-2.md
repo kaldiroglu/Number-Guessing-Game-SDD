@@ -4,7 +4,8 @@
 **Created:** 2026-12-28
 
 Status: **decided by the author, 2026-12-28** ("yup", to all proposals). **All findings have been corrected,
-except nit 3, which the author accepted as it is.** The author has not yet accepted version 3 for release.
+except nit 3, which the author accepted as it is.** The author was asked to try the corrected game, and
+accepted version 3 for release on 2026-12-28 ("yup").
 
 > **About this file.** It holds what the reviewer of version 3 found and what the author decides about
 > each finding. The rules are in `REVIEW.md`. The review of versions 1 and 2 is in `review-1.md`.

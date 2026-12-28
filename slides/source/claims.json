@@ -1694,6 +1694,18 @@
   "hidden": true
  },
  {
+  "slide": 51,
+  "text": "about the release of version 3 with the tag v3.0",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 51,
+  "text": "all findings corrected or accepted; accepted for release by the author 2026-12-28",
+  "source": "README.md",
+  "hidden": true
+ },
+ {
   "slide": 52,
   "exists": "README.md"
  },
