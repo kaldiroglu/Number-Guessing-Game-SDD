@@ -170,3 +170,15 @@ Add this delete functionality to the slide deck with explanation about the versi
 
 [12:30:30]
 yup, I deleted xxx, I accept version 2
+
+[12:33:09]
+yup
+
+[12:47:29]
+I have a question? Does the browser keep the secret number in its memory. If so that's so risky. I may prefer that only the server knows the secret number and the browser asks for an answer when a player enters a guess.
+
+[12:49:05]
+yup, I accept REVIEW.md, start the review
+
+[13:14:09]
+add the review stage to the slide deck too

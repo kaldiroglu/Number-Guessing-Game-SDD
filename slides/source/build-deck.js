@@ -90,11 +90,11 @@ function table(s, header, rows, x, y, w, colW, options = {}) {
 const bullets = (items) => items.map((item, i) => ({ text: item, options: { bullet: { indent: 16 }, breakLine: i < items.length - 1, paraSpaceAfter: 8 } }));
 const picture = (s, file, alt, x, y, w, h) =>
   s.addImage({ path: path.join(HERE, "images", file), altText: alt, x, y, w, h, objectName: named("Picture") });
-const [INTENT, SPEC, PLAN, PLAN2, README, MSG] = ["intent/intent.md", "spec/spec.md", "java/plan/plan.md", "java/plan/plan-2-delete-games.md", "README.md", "slides/source/evidence/author-messages.txt"];
+const [INTENT, SPEC, PLAN, PLAN2, REVIEW, README, MSG] = ["intent/intent.md", "spec/spec.md", "java/plan/plan.md", "java/plan/plan-2-delete-games.md", "REVIEW.md", "README.md", "slides/source/evidence/author-messages.txt"];
 
 // ---- Starting point
-const [S0, S1, S2, S3, S4, SV, S5] = ["Starting point", "Stage 1: Plan", "Stage 2: Design", "Stage 3: Build", "Stage 4: Test", "Version 2", "Summary"];
-[S0, S1, S2, S3, S4, SV, S5].forEach((title) => pres.addSection({ title }));
+const [S0, S1, S2, S3, S4, SV, S6, S5] = ["Starting point", "Stage 1: Plan", "Stage 2: Design", "Stage 3: Build", "Stage 4: Test", "Version 2", "Stage 5: Deploy", "Summary"];
+[S0, S1, S2, S3, S4, SV, S6, S5].forEach((title) => pres.addSection({ title }));
 
 page++;
 {
@@ -106,7 +106,7 @@ page++;
     { text: "following Anthropic's AI-native SDLC playbook", options: { breakLine: true, paraSpaceAfter: 14 } },
     { text: "Akin Kaldiroglu, 2026-12-28", options: { fontSize: 16 } },
   ], { placeholder: "body" });
-  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
+  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). The last part is the review before release. Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
 }
 {
   const s = slide(S0, S0, "Three terms used in this lesson", "The playbook itself does not use the term spec-driven development. It speaks of an AI-native SDLC. The two fit together: the playbook describes all stages of the life cycle, and the spec is the file that the later stages are checked against.");
@@ -123,19 +123,17 @@ page++;
   });
 }
 {
-  const s = slide(S0, S0, "Six stages, and the file each one leaves behind", "The quotation is on page 7 of the PDF version of the playbook. The files are those the playbook names on the same page. In this project, stages 1 to 4 were done twice: for the game, and for a second request that came from playing it. That second intent is the file of stage 6. Stage 5 has not started.");
+  const s = slide(S0, S0, "Six stages, and the file each one leaves behind", "The quotation is on page 7 of the PDF version of the playbook. The files are those the playbook names on the same page. In this project, stages 1 to 4 were done twice: for the game, and for a second request that came from playing it. That second intent is the file of stage 6. Stage 5 came last, as one review of both versions.");
   const stages = [["1", "Plan", "What do we want, and why?", "intent.md"], ["2", "Design", "What exactly must it do?", "spec.md"], ["3", "Build", "How do we build it?", "plan.md, then the code"],
     ["4", "Test", "How do we know it works?", "tests and their results"], ["5", "Deploy", "Is it good enough to release?", "review findings"], ["6", "Maintain", "What did we learn from use?", "the next intent.md"]];
   stages.forEach(([number, name, question, file], i) => {
     const x = 0.6 + i * 2.05;
-    const used = i !== 4;
     panel(s, x, 1.75, 1.85, 3.3);
-    s.addText(number, { shape: pres.ShapeType.roundRect, rectRadius: 0.06, x: x + 0.2, y: 1.95, w: 0.6, h: 0.6, margin: 0, fill: { color: used ? GREEN : GRAY }, color: C.background1, fontSize: 22, bold: true, align: "center", valign: "middle", objectName: named("Stage") });
+    s.addText(number, { shape: pres.ShapeType.roundRect, rectRadius: 0.06, x: x + 0.2, y: 1.95, w: 0.6, h: 0.6, margin: 0, fill: { color: GREEN }, color: C.background1, fontSize: 22, bold: true, align: "center", valign: "middle", objectName: named("Stage") });
     text(s, name, x + 0.2, 2.7, 1.55, 0.4, { fontSize: 18, bold: true });
     text(s, question, x + 0.2, 3.12, 1.55, 0.85, { fontSize: 14 });
-    text(s, file, x + 0.2, 4.1, 1.55, 0.8, { fontSize: 14, bold: true, color: used ? GREEN : GRAY });
+    text(s, file, x + 0.2, 4.1, 1.55, 0.8, { fontSize: 14, bold: true, color: GREEN });
   });
-  text(s, "Green: covered in this deck. Gray: not started in this project.", 0.6, 5.15, 12, 0.3, { fontSize: 12, color: GRAY });
   text(s, [{ text: "“" + fact("Every stage commits an artifact the next stage can read.", "playbook") + "”", options: { fontSize: 22, bold: true, color: C.text2, breakLine: true } },
     { text: "The AI-native SDLC playbook, page 7 (Anthropic, 2026)", options: { fontSize: 14, color: GRAY } }], 0.6, 5.75, 12.1, 0.95);
 }
@@ -560,6 +558,36 @@ page++;
   claims.push({ slide: page, text: "50 ok, 0 failed", source: RUNS, hidden: true }, { slide: page, coverage: 58 });
 }
 
+// ---- Stage 5
+{
+  const s = slide(S6, S6, "REVIEW.md: the rules of the review",
+    "Open REVIEW.md. The structure follows the example in the playbook: three passes, the meaning of Important, a limit for nits, and what not to report.\n\nThe list of accepted limits saves work. Without it, the reviewer would spend time on decisions that the author has already made.\n\nThe author accepted the file with: 'yup, I accept REVIEW.md, start the review'.");
+  table(s, ["Pass", "What it looks for", "One place to look at closely"], [
+    [fact("Bugs", REVIEW), fact("wrong logic, forgotten cases, and things that go wrong only sometimes", REVIEW), fact("games that end while the admin is deleting", REVIEW)],
+    [fact("Security", REVIEW), fact("what a curious student on the same network could do", REVIEW), fact("learning the secret before the game has ended", REVIEW)],
+    [fact("Compliance", REVIEW), fact("does the program do what the files say?", REVIEW), fact("a test that names a requirement but does not really check it", REVIEW)],
+  ], 0.6, 1.65, 12.1, [1.9, 5.4, 4.8], { fontSize: 16, rowH: [0.4, 0.75, 0.75, 0.75], columns: { 0: { bold: true, color: GREEN } } });
+  panel(s, 0.6, 4.6, 5.9, 2.1); panel(s, 6.8, 4.6, 5.9, 2.1);
+  text(s, [{ text: "Important", options: { bold: true, fontSize: 18, color: RED, breakLine: true, paraSpaceAfter: 6 } },
+    { text: fact("The game behaves wrongly, a game is lost, the secret or the password can be learned, or a requirement is not met.", REVIEW), options: { breakLine: true, paraSpaceAfter: 6 } },
+    { text: fact("A finding without an example is not reported as Important.", REVIEW), options: { bold: true } }], 0.9, 4.75, 5.3, 1.85, { fontSize: 15 });
+  text(s, [{ text: "Not reported: accepted limits, such as", options: { bold: true, fontSize: 18, color: GREEN, breakLine: true, paraSpaceAfter: 6 } },
+    ...bullets(["anyone can play under any name", "the connection is not encrypted", "a deletion cannot be undone"])], 7.1, 4.75, 5.3, 1.85, { fontSize: 15 });
+  claims.push({ slide: page, text: "yup, I accept REVIEW.md, start the review", source: MSG, hidden: true }, { slide: page, text: "Anyone can play under any name", source: REVIEW, hidden: true }, { slide: page, text: "The connection is not encrypted", source: REVIEW, hidden: true }, { slide: page, text: "A deletion cannot be undone", source: REVIEW, hidden: true });
+}
+{
+  const s = slide(S6, S6, "An independent reviewer",
+    "The Claude that built the game would easily overlook its own mistakes. The reviewer is a separate Claude session with an empty memory. Its complete assignment is in slides/source/evidence/review-prompt.txt.\n\nThe slides folder was left out of the copy because it quotes the author's messages. The git history was removed for the same reason.\n\nThe review is also a test of the files: if somebody who knows only the files cannot understand something, the files are missing something. Ask the class what a person who joins a project would need to read first.");
+  const PROMPT = "slides/source/evidence/review-prompt.txt";
+  panel(s, 0.6, 1.7, 5.9, 2.75); panel(s, 6.8, 1.7, 5.9, 2.75);
+  text(s, [{ text: "The reviewer has", options: { bold: true, fontSize: 18, color: GREEN, breakLine: true, paraSpaceAfter: 8 } }, ...bullets(["a copy of the project's files", "the rules in REVIEW.md", "the tools to run the game and its tests"])], 0.9, 1.95, 5.3, 2.4, { fontSize: 17 });
+  text(s, [{ text: "The reviewer does not have", options: { bold: true, fontSize: 18, color: RED, breakLine: true, paraSpaceAfter: 8 } }, ...bullets(["the conversation in which the game was built", "the git history and the slides", "access to the author's real saved games"])], 7.1, 1.95, 5.3, 2.4, { fontSize: 17 });
+  text(s, "From its assignment", 0.6, 4.75, 6, 0.35, { bold: true, fontSize: 18 });
+  text(s, bullets(["“" + fact("do not trust that a green test or a sentence in a document is true.", PROMPT) + "”", "“" + fact("Finding nothing in an area is a valid result: say what you tried.", PROMPT) + "”"]), 0.6, 5.2, 12.1, 0.8, { fontSize: 17 });
+  text(s, [{ text: "The reviewer reports and changes nothing. ", options: {} }, { text: "The author decides about every finding.", options: { color: GREEN } }], 0.6, 6.25, 12.1, 0.45, { fontSize: 20, bold: true });
+  claims.push({ slide: page, text: "The reviewer changes nothing", source: REVIEW, hidden: true }, { slide: page, text: "The author decides about every finding", source: REVIEW, hidden: true });
+}
+
 // ---- Summary
 {
   const s = slide(S5, S5, "The git history shows who approved what, and when",
@@ -573,7 +601,7 @@ page++;
 }
 {
   const s = slide(S5, S5, "What the author did, and what Claude did",
-    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. Next in this project is Stage 5, a review before release. After that, using the game can lead to the next intent, as it did with version 2.");
+    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. Next, the author decides about each finding of the review. After that, using the game can lead to the next intent, as it did with version 2.");
   const col = (x, title, items, dark) => {
     panel(s, x, 1.7, 5.9, 3.0, dark ? C.text2 : C.background2);
     text(s, title, x + 0.3, 1.9, 5.3, 0.4, { bold: true, fontSize: 20, color: dark ? C.background1 : GREEN });
@@ -582,16 +610,16 @@ page++;
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Next steps in this project", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Stage 5: a review before the game is released.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
+  text(s, bullets(["Stage 5: the author decides about each finding of the review.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
   const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "two requests: the game, and deleting saved games", "9, 26"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30"], ["java/plan/", "two plans: order of work, risks and proof", "16, 17, 31"],
-    ["CLAUDE.md", "the rules for this project", "19, 27"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33"]];
+    ["CLAUDE.md", "the rules for this project", "19, 27"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
-  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.8, 6.4, 1.9], { fontSize: 15, rowH: [0.4, 0.57, 0.57, 0.57, 0.57, 0.57, 0.57, 0.57, 0.57] });
+  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.8, 6.4, 1.9], { fontSize: 15, rowH: [0.4, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52] });
 }
 
 (async () => {

@@ -723,6 +723,107 @@
  },
  {
   "slide": 34,
+  "text": "Bugs",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "wrong logic, forgotten cases, and things that go wrong only sometimes",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "games that end while the admin is deleting",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "Security",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "what a curious student on the same network could do",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "learning the secret before the game has ended",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "Compliance",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "does the program do what the files say?",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "a test that names a requirement but does not really check it",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "The game behaves wrongly, a game is lost, the secret or the password can be learned, or a requirement is not met.",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "A finding without an example is not reported as Important.",
+  "source": "REVIEW.md"
+ },
+ {
+  "slide": 34,
+  "text": "yup, I accept REVIEW.md, start the review",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 34,
+  "text": "Anyone can play under any name",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 34,
+  "text": "The connection is not encrypted",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 34,
+  "text": "A deletion cannot be undone",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 35,
+  "text": "do not trust that a green test or a sentence in a document is true.",
+  "source": "slides/source/evidence/review-prompt.txt"
+ },
+ {
+  "slide": 35,
+  "text": "Finding nothing in an area is a valid result: say what you tried.",
+  "source": "slides/source/evidence/review-prompt.txt"
+ },
+ {
+  "slide": 35,
+  "text": "The reviewer changes nothing",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 35,
+  "text": "The author decides about every finding",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 36,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -730,7 +831,7 @@
   }
  },
  {
-  "slide": 34,
+  "slide": 36,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -738,7 +839,7 @@
   }
  },
  {
-  "slide": 34,
+  "slide": 36,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -746,7 +847,7 @@
   }
  },
  {
-  "slide": 34,
+  "slide": 36,
   "commit": {
    "time": "12-27 17:05",
    "hash": "f93149e",
@@ -754,7 +855,7 @@
   }
  },
  {
-  "slide": 34,
+  "slide": 36,
   "commit": {
    "time": "12-27 18:01",
    "hash": "d2c8e8c",
@@ -762,7 +863,7 @@
   }
  },
  {
-  "slide": 34,
+  "slide": 36,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -770,7 +871,7 @@
   }
  },
  {
-  "slide": 34,
+  "slide": 36,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -778,7 +879,7 @@
   }
  },
  {
-  "slide": 34,
+  "slide": 36,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -786,7 +887,7 @@
   }
  },
  {
-  "slide": 34,
+  "slide": 36,
   "commit": {
    "time": "12-28 12:15",
    "hash": "f00c403",
@@ -794,41 +895,45 @@
   }
  },
  {
-  "slide": 35,
+  "slide": 37,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 36,
+  "slide": 38,
   "exists": "README.md"
  },
  {
-  "slide": 36,
+  "slide": 38,
   "exists": "intent/"
  },
  {
-  "slide": 36,
+  "slide": 38,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 36,
+  "slide": 38,
   "exists": "java/plan/"
  },
  {
-  "slide": 36,
+  "slide": 38,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 36,
+  "slide": 38,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 36,
+  "slide": 38,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 36,
+  "slide": 38,
   "exists": "Test.md"
+ },
+ {
+  "slide": 38,
+  "exists": "REVIEW.md"
  }
 ]
