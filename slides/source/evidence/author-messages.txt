@@ -167,3 +167,6 @@ yup add it. and Plan v 2 is ok.
 
 [12:10:26]
 Add this delete functionality to the slide deck with explanation about the version of files we have just discussed.
+
+[12:30:30]
+yup, I deleted xxx, I accept version 2

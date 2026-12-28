@@ -573,7 +573,7 @@ page++;
 }
 {
   const s = slide(S5, S5, "What the author did, and what Claude did",
-    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nNext in this project: the author checks version 2. Then Stage 5, a review before release, can start. After that, using the game can lead to the next intent, as it did with version 2.");
+    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. Next in this project is Stage 5, a review before release. After that, using the game can lead to the next intent, as it did with version 2.");
   const col = (x, title, items, dark) => {
     panel(s, x, 1.7, 5.9, 3.0, dark ? C.text2 : C.background2);
     text(s, title, x + 0.3, 1.9, 5.3, 0.4, { bold: true, fontSize: 20, color: dark ? C.background1 : GREEN });
@@ -582,7 +582,8 @@ page++;
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Next steps in this project", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Stage 4: the author checks version 2.", "Stage 5: a review before the game is released.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 15 });
+  text(s, bullets(["Stage 5: a review before the game is released.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
+  claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",

@@ -794,6 +794,12 @@
   }
  },
  {
+  "slide": 35,
+  "text": "yup, I deleted xxx, I accept version 2",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
   "slide": 36,
   "exists": "README.md"
  },

@@ -114,6 +114,10 @@ java -jar target/number-game.jar
 The games are saved in the folder `NumberGuessingGame` in your home folder. To try the game without
 using that folder, start it with `--data` and the path of another one.
 
+**The author's check of version 2, 2026-12-28.** The author deleted the player xxx, who had been made up
+for a test, in the real saved games. The four games of the other player are still there, and the file
+no longer contains xxx. The author then accepted version 2.
+
 ## Run the tests
 
 Java tests. The last lines must contain `BUILD SUCCESS`:
