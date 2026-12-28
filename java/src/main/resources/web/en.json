@@ -63,7 +63,7 @@
   "problem.STARTS_WITH_ZERO": "The number cannot start with 0.",
   "problem.REPEATED_DIGIT": "All 4 digits must be different.",
   "problem.SAME_AS_LAST_GUESS": "This is the same as your last guess. Change at least one digit.",
-  "problem.NAME_LENGTH": "Enter a name of 1 to 30 characters.",
+  "problem.NAME_LENGTH": "Enter a name of 1 to 30 visible characters.",
   "problem.TIME_LIMIT": "Enter a whole number from 10 to 600.",
   "problem.WRONG_PASSWORD": "The password is wrong.",
   "problem.TOO_SHORT": "The new password needs at least 8 characters.",

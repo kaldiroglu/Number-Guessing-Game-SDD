@@ -27,6 +27,11 @@ The author tried the finished version on 2026-12-28 and decided that the places 
 answer (NG-Gue.10 and D24 in the spec). Until then, the digits stayed. Only the page and its browser
 checks changed. The rule about the same guess twice in a row stays as it was built in step 2.
 
+## Changed after review 2
+Only the page and its browser checks changed: pasting several digits (NG-Gue.13), the Delete key and Cut
+(NG-Gue.8), the mark after a click beside the places (NG-Gue.12), an answer that was lost on its way, and
+replies that arrive late.
+
 ## Test cases the author reviews in step 2
 - The same guess twice in a row: the second is refused as "same as the last guess", and there is still 1 try.
 - A guess, another guess, and the first one again: all three count, so 3 tries.

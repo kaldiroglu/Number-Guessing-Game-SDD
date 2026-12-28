@@ -10,7 +10,7 @@ public record PlayerName(String text) {
 
     public PlayerName {
         if (!isAllowed(text)) {
-            throw new IllegalArgumentException("A name has 1 to " + MAX_LENGTH + " complete characters");
+            throw new IllegalArgumentException("A name has 1 to " + MAX_LENGTH + " visible characters");
         }
         text = text.strip();
     }
@@ -19,7 +19,9 @@ public record PlayerName(String text) {
         String name = input.strip();
         // Some characters, such as emoji, have two halves in Java. A file cannot hold only one of them.
         boolean complete = StandardCharsets.UTF_8.newEncoder().canEncode(name);
-        return complete && !name.isEmpty() && name.codePointCount(0, name.length()) <= MAX_LENGTH;
+        // A control character could move the cursor in the host's window and erase lines there.
+        boolean visible = name.codePoints().noneMatch(Character::isISOControl);
+        return complete && visible && !name.isEmpty() && name.codePointCount(0, name.length()) <= MAX_LENGTH;
     }
 
     /**

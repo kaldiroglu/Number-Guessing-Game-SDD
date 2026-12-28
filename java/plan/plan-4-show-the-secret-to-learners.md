@@ -21,6 +21,11 @@ Input: `intent/intent-4-show-the-secret-to-learners.md` and version 3 of `spec/s
 2. **Risky step, saving (NG-Show.1 to NG-Show.5):** commit only the failing tests, and wait for the author. Then write the code.
 3. **The documents,** together with plan 3.
 
+## Changed after review 2
+- An ended lesson game stays in the memory of `GamesInProgress` for 10 minutes (D32). Before, it was removed after at most one second, and the page could not show the ending any more.
+- `PlayerName` refuses control characters (NG-Start.2, D30), because names are now printed in the host's window.
+- So, unlike "How it will work" says, the `game` package did change, in this one rule.
+
 ## Test cases the author reviews in step 2
 - With the flag, Ada starts a game: the window shows `Ada started a game. The secret is 5174.`
 - With the flag, games that are won, given up or abandoned: `games.jsonl` stays exactly the same, byte for byte.

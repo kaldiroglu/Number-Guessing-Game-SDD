@@ -36,6 +36,8 @@ loop every second
 end
 note over GamesInProgress, GameHistory
   With --show-secret, GamesInProgress saves nothing (NG-Show.4).
+  It keeps the ended game for 10 minutes, so that the page
+  can still ask for the ending (D32).
 end note
 note over GamesInProgress, Game
   This runs in the program, not on the page,
