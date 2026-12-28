@@ -22,6 +22,11 @@ Input: `intent/intent-3-enter-digits-in-any-order.md` and version 3 of `spec/spe
 4. **The pages (NG-Gue.6 to NG-Gue.10 and NG-Gue.12):** the four rectangles, the keys, mouse and touch, then a check in real Chrome.
 5. **The documents,** together with plan 4: `README.md`, `Test.md`, and new pages in the slide deck with its PDF.
 
+## Changed after the author's check
+The author tried the finished version on 2026-12-28 and decided that the places are cleared after an
+answer (NG-Gue.10 and D24 in the spec). Until then, the digits stayed. Only the page and its browser
+checks changed. The rule about the same guess twice in a row stays as it was built in step 2.
+
 ## Test cases the author reviews in step 2
 - The same guess twice in a row: the second is refused as "same as the last guess", and there is still 1 try.
 - A guess, another guess, and the first one again: all three count, so 3 tries.

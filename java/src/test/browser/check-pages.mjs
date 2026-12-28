@@ -77,7 +77,7 @@ const start = async (page, name, seconds) => {
   await type(page, "#time-limit", seconds);
   await page.click("#start-form [type=submit]");
 };
-/** Puts each digit in its place and sends the guess. Digits of the last guess are replaced. */
+/** Puts each digit in its place and sends the guess. Digits that are already there are replaced. */
 const guess = async (page, digits) => {
   for (let i = 0; i < digits.length; i++) {
     await choose(page, i + 1);
@@ -171,12 +171,12 @@ try {
 
   // Language during a game
   const clockBefore = await textOf(ada, "#clock");
-  await ada.keyboard.type("98"); // The digits of the last guess, 5678, are still there.
+  await ada.keyboard.type("98");
   await ada.click("#turkish");
   check("NG-Lang.1, NG-Lang.2", "the switch changes the game page to Turkish",
     (await textOf(ada, "h1")) === "Sayı Tahmin Oyunu" && (await textOf(ada, "#give-up")) === "Pes et");
   check("NG-Lang.3", "guesses, typed digits and clock are kept",
-    (await turns(ada)).length === 2 && (await places(ada)) === "9 8 7 8, 3"
+    (await turns(ada)).length === 2 && (await places(ada)) === "9 8 _ _, 3"
       && [0, 1].includes(seconds(await textOf(ada, "#clock")) - seconds(clockBefore)));
   await shot(ada, "3-game-turkish");
   await guess(ada, "1123");
@@ -259,13 +259,20 @@ try {
   await mary.keyboard.type("6");
   await mary.keyboard.press("Enter");
   await wait(200);
-  check("NG-Gue.10", "after the answer, the digits stay and the first place is chosen",
-    (now = await places(mary)) === "5 1 7 6, 1", now);
+  check("NG-Gue.10", "after the answer, the places are empty and the first one is chosen",
+    (now = await places(mary)) === "_ _ _ _, 1" && (await turns(mary)).length === 1, now);
   await mary.keyboard.press("Enter");
   await wait(200);
-  check("NG-Gue.11", "pressing Enter again does not cost a try, and is explained", (await turns(mary)).length === 1
+  check("NG-Gue.2", "pressing Enter again does not cost a try", (await turns(mary)).length === 1
+    && (await textOf(mary, "#problem")) === "Enter exactly 4 digits.", await textOf(mary, "#problem"));
+  await mary.keyboard.type("5176");
+  await mary.keyboard.press("Enter");
+  await wait(200);
+  check("NG-Gue.11", "the same guess again does not cost a try, and is explained", (await turns(mary)).length === 1
     && (await textOf(mary, "#problem")) === "This is the same as your last guess. Change at least one digit.",
     await textOf(mary, "#problem"));
+  check("NG-Gue.10", "after an invalid guess with four digits, they stay and the first place is chosen",
+    (now = await places(mary)) === "5 1 7 6, 1", now);
   await choose(mary, 4);
   await mary.keyboard.press("Backspace");
   check("NG-Gue.8", "Backspace empties one place, and the other digits do not move",
@@ -279,7 +286,7 @@ try {
   await mary.keyboard.type("4");
   await choose(mary, 1);
   await mary.keyboard.type("9032");
-  check("NG-Gue.9", "four digits can be typed over the last guess without choosing a place",
+  check("NG-Gue.9", "four digits can be typed over an invalid guess without choosing a place",
     (now = await places(mary)) === "9 0 3 2, 4", now);
   for (let i = 0; i < 4; i++) await mary.keyboard.press("ArrowLeft");
   check("NG-Gue.12", "the left arrow key goes to the first place and stays there",

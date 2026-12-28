@@ -223,13 +223,18 @@ function updateGame(reply) {
   if (reply.data.turns.length < game.turns.length) {
     return; // Two replies have overtaken each other. The page already shows the newer one.
   }
-  if (reply.data.turns.length > game.turns.length) {
+  const answered = reply.data.turns.length > game.turns.length;
+  if (answered) {
     game.lastGuessAt = performance.now();
+    game.digits = ["", "", "", ""]; // The guess is in the list now. The next one starts with empty places.
   }
   Object.assign(game, reply.data);
   game.startedAt = performance.now() - reply.data.elapsedMillis;
   state.problem = null;
   render();
+  if (answered && !game.result) {
+    choosePlace(0);
+  }
 }
 
 let askingWhetherItEnded = false;

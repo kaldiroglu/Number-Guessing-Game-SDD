@@ -36,14 +36,18 @@ that it shows the secrets to new learners: NG-Show.1 to NG-Show.5, decisions D28
 examples under the title *Showing the secret*. NG-His.1 got one exception for this. No other
 requirement changed.
 
+**What the author's check of version 3 changed.** At first, the digits of a guess stayed in their places
+after the answer. The author tried this on 2026-12-28 and decided that the places are cleared. This
+changed NG-Gue.10, D24 and the reason for D25.
+
 **What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
 every marked item.
 
 | Mark | Meaning | Version 1 | Added in version 2 | Added in version 3 |
 |---|---|---|---|---|
 | no mark | The author asked for it. | 13 | 2 | 2 |
-| `(*)` | The author asked for it, and Claude completed a missing detail. | 9 | 1 | 2 |
-| `*` | Claude noticed that something was missing and proposed it. | 26 | 7 | 8 |
+| `(*)` | The author asked for it, and Claude completed a missing detail. | 9 | 1 | 3 |
+| `*` | Claude noticed that something was missing and proposed it. | 26 | 7 | 7 |
 
 The marks were added after version 1 was accepted. They did not change any requirement. Section 9
 explains the gaps behind them.
@@ -105,7 +109,7 @@ and `intent-4`, and D1 to D29 are the decisions in section 5.
 | NG-Gue.7 | The player shall be able to enter a digit in any place, in any order. | intent 3 |
 | NG-Gue.8 `*` | The player shall be able to change or remove the digit in one place. The digits in the other places shall not move. | intent 3 |
 | NG-Gue.9 `*` | After a digit is entered, the next empty place on the right shall be chosen or, if there is none, the first empty place. If no place is empty, the next place on the right shall be chosen; after the fourth place, it stays the fourth. | intent 3; D26 |
-| NG-Gue.10 `*` | After a guess is submitted, valid or invalid, the digits shall stay in their places. The first empty place shall be chosen or, if there is none, the first place. A new game shall start with four empty places. | intent 3; D24 |
+| NG-Gue.10 `(*)` | After a guess gets an answer, the four places shall be empty and the first one chosen. After an invalid guess, the digits shall stay, and the first empty place shall be chosen or, if there is none, the first place. A new game shall start with four empty places. | intent 3; D24 |
 | NG-Gue.11 `*` | The game shall treat a guess as invalid if it is the same as the last guess that got an answer. | D25 |
 | NG-Gue.12 `*` | The player shall be able to choose a place with the arrow keys, with the mouse, or by touching it. | intent 3 |
 | NG-Ans.1 | The answer shall show `+` followed by the count of digits that are in the correct place. | intent |
@@ -233,11 +237,12 @@ Ada is sure that the third digit is 7.
 | chooses the first place and enters 5 | `5 _ 7 _` | second |
 | enters 1 | `5 1 7 _` | fourth, because the third is filled |
 | enters 6 | `5 1 7 6` | fourth |
-| sends the guess and gets the answer | `5 1 7 6` | first |
-| chooses the fourth place and removes the 6 | `5 1 7 _` | fourth |
+| removes the 6 | `5 1 7 _` | fourth |
+| sends the guess, which is invalid | `5 1 7 _` | fourth, because it is empty |
+| enters 6, sends the guess and gets the answer | `_ _ _ _` | first |
 
 A player who enters `5`, `1`, `7`, `4` one after the other, without choosing a place, gets `5 1 7 4`. This
-is true when the places are empty, and also when the digits of the last guess are still there.
+is true when the places are empty, and also when the digits of an invalid guess are still there.
 
 ### Invalid guesses (NG-Gue.1, NG-Gue.2, NG-Gue.11)
 
@@ -366,12 +371,11 @@ Player: Ada                                           Time 0:43
   1   1234    +1 -1
   2   6890    0
 
-  Your guess   6 8 9 0   [Guess]                      [Give up]
+  Your guess   _ _ _ _   [Guess]                      [Give up]
 ```
 
-The digits of the last guess are still there. Every place is a dark gray
-rectangle, as at the end of a game, and an empty place shows an underscore, for example `5 _ 7 _`. The
-arrow keys left and right move from place to place. The key Backspace removes the digit in the chosen
+The last guess got its answer, so the places are empty again. Every place is a dark gray rectangle, as at
+the end of a game, and an empty place shows an underscore, for example `5 _ 7 _`. The arrow keys left and right move from place to place. The key Backspace removes the digit in the chosen
 place; if that place is already empty, it chooses the place on the left.
 
 **Won**
@@ -481,7 +485,8 @@ for D13. D14 and D15 follow from D13, and the author
 accepted them together with this file. D18 to D21 belong to version 2, and
 D22 and D23 to review 1. The author accepted them on 2026-12-28. D24 to D27 belong to version 3. The
 author chose D24 with intent 3 and D28 with intent 4, asked for D27 while reviewing this file, and accepted
-D25, D26 and D29 together with version 3, on 2026-12-28.
+D25, D26 and D29 together with version 3, on 2026-12-28. On the same day, after trying version 3, the author
+replaced D24 with the decision shown here.
 
 | ID | Decision | Reason |
 |---|---|---|
@@ -508,8 +513,8 @@ D25, D26 and D29 together with version 3, on 2026-12-28.
 | D21 | *Delete player* deletes all games saved at the moment the admin confirms, also one that ended while the question was on the screen. | Otherwise the player would stay in the list although the admin deleted the player. |
 | D22 | A game that cannot be saved when it ends is kept, and the program tries again every second. The player sees the ending as usual. | The player cannot solve a problem with the host's disk. (Review 1, finding 1) |
 | D23 | Only one program at a time can use a folder of saved games. A second one says so and does not start. | Each program would show only the games that it knows. (Review 1, finding 9) |
-| D24 | The digits stay in their places after a guess. | A digit that the player is sure about does not have to be entered again. (Intent 3, open question) |
-| D25 | The same guess twice in a row is refused, and does not count as a try. The game program checks this, not only the page. | Because of D24, pressing Enter twice by mistake would cost a try. The second guess can bring nothing new. |
+| D24 | After an answer, the places are cleared. After an invalid guess, the digits stay. | The author's decision after trying the game. It replaces the first one, that the digits always stay (intent 3, open question). An invalid guess has no answer yet, and often only one digit is wrong. |
+| D25 | The same guess twice in a row is refused, and does not count as a try. The game program checks this, not only the page. | The second guess can bring nothing new. The rule was made when the digits stayed after an answer, and pressing Enter twice would have cost a try. The author kept it when D24 changed. |
 | D26 | After a digit, the next empty place is chosen, and filled places are skipped. | Otherwise the player would overwrite the digit that was entered first, the one the player is sure about. |
 | D27 | The places look like the number at the end of a game. | The author's request. A guess and the secret then look the same, digit by digit. |
 | D28 | Games played while the secrets are shown are not saved. They can also not become a best game. | Somebody who sees the secret can win with the first guess. A lesson must not change the real records. (Intent 4, open question) |
@@ -616,6 +621,7 @@ think of saying. These are the main kinds found in this project.
 | NG-Adm.5 | the current password is needed to set a new one |
 | NG-Del.4 | a deleted game is also gone from the saved games, and does not come back after a new start |
 | NG-Gue.6 | the chosen place is marked, so the player sees where the next digit goes |
+| NG-Gue.10 | the digits of an invalid guess stay, so the player can correct one of them |
 | NG-Show.2 | the player's name, because several people can play at the same time, and the place where the secret is printed |
 
 **Requirements proposed by Claude, `*`**
@@ -633,7 +639,7 @@ think of saying. These are the main kinds found in this project.
 | Language | Are "Işıl" and "IŞIL" the same player? What happens to a game when the language changes? | NG-Start.3, NG-Lang.2 to NG-Lang.5 |
 | Deleting (version 2) | What if the admin chooses the wrong game? What if it was the best game? What if the program stops halfway, the game is already gone, or the player is still playing? | NG-Del.3, NG-Del.5, NG-Del.7 to NG-Del.9 |
 | Security of deleting (version 2) | Is it enough to hide the button? What if the admin leaves the computer? | NG-Del.6, NG-Adm.7 |
-| Entering digits (version 3) | What if a filled place comes next? What if a player types quickly from left to right, as before? What if Enter is pressed twice? | NG-Gue.8 to NG-Gue.12 |
+| Entering digits (version 3) | What if a filled place comes next? What if a player types quickly from left to right, as before? What if Enter is pressed twice? | NG-Gue.8, NG-Gue.9, NG-Gue.11, NG-Gue.12 |
 | Showing the secret (version 3) | Could a lesson change the real records? What if the host forgets that the flag is on? | NG-Show.3 to NG-Show.5 |
 
 **The author also corrected Claude.** Claude first proposed a fixed time limit of 5 minutes, and a new

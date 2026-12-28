@@ -78,6 +78,10 @@ Ada is sure that the third digit is 7. She enters it first and then thinks about
 
 The author chose the first answer on 2026-12-28: the digits stay. Stage 2 writes it into `spec.md`.
 
+> **Changed later.** On the same day, the author tried the finished version 3 and decided that the places
+> are cleared after an answer. The text below shows the question as it was. `spec.md` (NG-Gue.10 and D24)
+> has the decision that is valid now.
+
 1. `*` What happens to the four digits after the answer to a guess?
    - **They stay.** A digit that the player is sure about does not have to be entered again. But
      pressing Enter twice by mistake would send the same guess again, and a repeated guess counts as a
