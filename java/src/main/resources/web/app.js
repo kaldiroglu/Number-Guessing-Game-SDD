@@ -9,6 +9,7 @@ const state = {
   game: null,             // the game being played, as described in startGame()
   history: null,          // {player, games, details, backTo}
   players: [],
+  question: null,         // what the admin may delete: {player, count} or {player, game}
   passwordChanged: false,
 };
 
@@ -181,14 +182,18 @@ async function showDetails(id) {
 async function showPlayers() {
   const reply = await send("GET", "/api/admin/players");
   if (reply.status === 401) {
-    show("sign-in");
-    $("password").focus();
+    askForPassword();
   } else if (!reply.ok) {
     showProblem(reply);
   } else {
     state.players = reply.data.players;
     show("players");
   }
+}
+
+function askForPassword() {
+  show("sign-in");
+  $("password").focus();
 }
 
 async function signIn() {
@@ -217,6 +222,47 @@ async function changePassword() {
   }
 }
 
+async function signOut() {
+  const reply = await send("POST", "/api/admin/sign-out", {});
+  if (reply.ok) {
+    state.players = [];
+    state.history = null;
+    show("start");
+  } else {
+    showProblem(reply);
+  }
+}
+
+// ---- Use case 4: delete saved games
+
+/** The buttons to delete are drawn only in the history that the admin opened. */
+function openedByAdmin(history) {
+  return history.backTo === "players";
+}
+
+function ask(question) {
+  state.question = question;
+  render();
+}
+
+/** Deletes what the admin was asked about, and then shows what is left. */
+async function deleteAfterQuestion() {
+  const { player, game } = state.question;
+  ask(null);
+  const reply = await send("DELETE", game ? "/api/admin/games/" + encodeURIComponent(game.id)
+    : "/api/admin/players?name=" + encodeURIComponent(player));
+  if (reply.status === 401) {
+    askForPassword();
+  } else if (!reply.ok) {
+    showProblem(reply);
+  } else {
+    await showHistory(player, "players");
+    if (state.history.games.length === 0) {
+      await showPlayers();
+    }
+  }
+}
+
 // ---- Drawing
 
 function render() {
@@ -241,7 +287,22 @@ function render() {
   } else if (state.screen === "players") {
     $("no-players").hidden = state.players.length > 0;
     fillTable("player-list", state.players.map((name) =>
-      [name, button("seeGames", () => showHistory(name, "players"))]));
+      [name, rowButtons(button("seeGames", () => showHistory(name, "players")))]));
+  }
+  renderQuestion(state.question);
+}
+
+function renderQuestion(question) {
+  if (!question) {
+    $("question").close();
+    return;
+  }
+  const { player, count, game } = question;
+  $("question-title").textContent = game ? text("deleteThisGame") : text("deleteThisPlayer", { player, count });
+  $("question-game").hidden = !game;
+  $("question-game").textContent = game ? [game.date, game.secret, text("result." + game.result)].join(", ") : "";
+  if (!$("question").open) {
+    $("question").showModal();
   }
 }
 
@@ -284,10 +345,17 @@ function renderHistory(history) {
   $("history-title").textContent = text("historyOf", { player: history.player });
   $("no-games").hidden = history.games.length > 0;
   $("games-table").hidden = history.games.length === 0;
-  fillTable("games", history.games.map((game) => [
-    game.date, game.secret, text("result." + game.result), game.tries,
-    minutesAndSeconds(game.totalMillis), button("details", () => showDetails(game.id)),
-  ]));
+  const forAdmin = openedByAdmin(history);
+  fillTable("games", history.games.map((game) => {
+    const buttons = [button("details", () => showDetails(game.id))];
+    if (forAdmin) {
+      buttons.push(button("delete", () => ask({ player: history.player, game }), "delete"));
+    }
+    return [game.date, game.secret, text("result." + game.result), game.tries,
+      minutesAndSeconds(game.totalMillis), rowButtons(...buttons)];
+  }));
+  $("delete-player").hidden = !forAdmin || history.games.length === 0;
+  document.querySelector("#history .sign-out").hidden = !forAdmin;
   $("details").hidden = !history.details;
   if (history.details) {
     $("details-title").textContent = text("detailsOf", history.details.game);
@@ -311,9 +379,17 @@ function element(tag, content) {
   return created;
 }
 
-function button(textName, action) {
+function rowButtons(...buttons) {
+  const created = document.createElement("div");
+  created.className = "row-buttons";
+  created.append(...buttons);
+  return created;
+}
+
+function button(textName, action, className = "") {
   const created = element("button", text(textName));
   created.type = "button";
+  created.className = className;
   created.addEventListener("click", action);
   return created;
 }
@@ -348,7 +424,14 @@ async function open() {
   onClick("play-again", () => show("start"));
   onClick("my-history", () => showHistory($("name").value, "start"));
   onClick("history-after", () => showHistory(state.game.player, "start"));
-  onClick("history-back", () => show(state.history.backTo));
+  onClick("history-back", () => (openedByAdmin(state.history) ? showPlayers() : show("start")));
+  onClick("delete-player", () => ask({ player: state.history.player, count: state.history.games.length }));
+  onClick("question-delete", deleteAfterQuestion);
+  onClick("question-cancel", () => ask(null));
+  $("question").addEventListener("cancel", () => (state.question = null)); // the Escape key
+  for (const signOutButton of document.querySelectorAll(".sign-out")) {
+    signOutButton.addEventListener("click", signOut);
+  }
   onClick("to-admin", showPlayers);
   onClick("sign-in-back", () => show("start"));
   onClick("players-back", () => show("start"));

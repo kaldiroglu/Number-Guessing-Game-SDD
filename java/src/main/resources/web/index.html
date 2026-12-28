@@ -92,7 +92,11 @@
           <tbody id="details-turns"></tbody>
         </table>
       </div>
-      <button type="button" id="history-back" data-text="back"></button>
+      <div class="buttons">
+        <button type="button" id="history-back" data-text="back"></button>
+        <button type="button" id="delete-player" class="delete" data-text="deletePlayer"></button>
+        <button type="button" class="sign-out quiet" data-text="signOut"></button>
+      </div>
     </section>
 
     <section id="sign-in" hidden>
@@ -122,9 +126,20 @@
         <div class="buttons">
           <button type="submit" class="main" data-text="save"></button>
           <button type="button" id="players-back" data-text="back"></button>
+          <button type="button" class="sign-out quiet" data-text="signOut"></button>
         </div>
       </form>
     </section>
   </main>
+
+  <dialog id="question" aria-labelledby="question-title">
+    <h2 id="question-title"></h2>
+    <p id="question-game"></p>
+    <p data-text="cannotBeUndone"></p>
+    <div class="buttons">
+      <button type="button" id="question-delete" class="danger" data-text="delete"></button>
+      <button type="button" id="question-cancel" data-text="cancel" autofocus></button>
+    </div>
+  </dialog>
 </body>
 </html>

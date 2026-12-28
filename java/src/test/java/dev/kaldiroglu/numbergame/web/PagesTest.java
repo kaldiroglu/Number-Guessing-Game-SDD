@@ -114,7 +114,7 @@ class PagesTest {
 
     private static String withExampleValues(String text) {
         return text.replace("{player}", "Ada").replace("{secret}", "5174")
-                .replace("{tries}", "3").replace("{time}", "1:14");
+                .replace("{tries}", "3").replace("{time}", "1:14").replace("{count}", "2");
     }
 
     /** The cells of the table rows below this header. */

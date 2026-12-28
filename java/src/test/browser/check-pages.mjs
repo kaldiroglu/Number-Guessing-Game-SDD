@@ -56,6 +56,7 @@ async function newPlayerPage() {
   const context = await browser.createBrowserContext(); // like another person's browser
   const page = await context.newPage();
   await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+  page.setDefaultTimeout(8000);
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(ADDRESS);
   await page.waitForSelector("#start:not([hidden])");
@@ -87,6 +88,21 @@ async function solve(page) {
     const [, , answer] = (await turns(page)).at(-1);
     possible = possible.filter((secret) => secret !== next && answerTo(secret, next) === answer);
   }
+}
+const rowsOf = (page, table) => page.$$eval(`${table} tr`, (rows) => rows.map((r) => [...r.cells].map((c) => c.textContent)));
+/** The buttons to delete that a person can see now. */
+const deleteButtons = (page) => page.$$eval(".delete", (all) => all.filter((e) => e.offsetParent !== null).length);
+async function signIn(page, password) {
+  await page.click("#to-admin");
+  await page.waitForSelector("#sign-in:not([hidden])");
+  await type(page, "#password", password);
+  await page.click("#sign-in-form [type=submit]");
+  await page.waitForSelector("#players:not([hidden])");
+}
+async function openGamesOf(page, name) {
+  const names = (await rowsOf(page, "#player-list")).map((r) => r[0]);
+  await (await page.$$("#player-list button"))[names.indexOf(name)].click();
+  await page.waitForSelector("#history:not([hidden])");
 }
 const shot = (page, name) => page.screenshot({ path: join(shots, name + ".png") });
 
@@ -210,6 +226,7 @@ try {
   await admin.waitForSelector("#history:not([hidden])");
   check("NG-Adm.3", "the admin opens a player's games", (await admin.$$("#games tr")).length > 0);
   await admin.click("#history-back");
+  await admin.waitForSelector("#players:not([hidden])");
   await type(admin, "#current-password", PASSWORD);
   await type(admin, "#new-password", "second-secret");
   await admin.click("#password-form [type=submit]");
@@ -239,6 +256,85 @@ try {
   check("Phone", "the history fits a narrow screen", await again.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     await again.evaluate(() => document.documentElement.scrollWidth));
   await shot(again, "8-phone");
+
+  // Deleting. Ada has two games now, newest first: Given up, Won. Grace has one: Abandoned.
+  check("NG-Del.6", "a player sees no button to delete", (await deleteButtons(again)) === 0, await deleteButtons(again));
+  const first = await newPlayerPage();
+  const second = await newPlayerPage();
+  for (const page of [first, second]) {
+    await signIn(page, "second-secret");
+    await openGamesOf(page, "Ada");
+  }
+  check("NG-Del.6", "the admin sees a button for each game and one for the player", (await deleteButtons(first)) === 3,
+    await deleteButtons(first));
+  const [date, number] = (await rowsOf(first, "#games"))[0];
+  await shot(first, "9-admin-history");
+  await first.click("#games tr:first-child .delete");
+  await first.waitForSelector("#question[open]");
+  const question = await textOf(first, "#question");
+  check("NG-Del.3", "the question names the game and says that it cannot be undone",
+    ["Delete this game?", date, number, "Given up", "This cannot be undone."].every((part) => question.includes(part)), question);
+  check("NG-Del.3", "Cancel is selected first", await first.evaluate(() => document.activeElement.id === "question-cancel"));
+  await shot(first, "10-question");
+  await first.keyboard.press("Enter");
+  await wait(300);
+  check("NG-Del.3", "after Cancel both games are still there", (await rowsOf(first, "#games")).length === 2
+    && !(await visible(first, "#question")));
+
+  const deleteFirstGame = async (page) => {
+    await page.click("#games tr:first-child .delete");
+    await page.waitForSelector("#question[open]");
+    await page.click("#question-delete");
+    await wait(400);
+    return (await rowsOf(page, "#games")).map((r) => r[2]).join();
+  };
+  const left = await deleteFirstGame(first);
+  check("NG-Del.1, NG-Del.4", "one game is deleted and the other stays", left === "Won", left);
+  const leftInSecond = await deleteFirstGame(second);
+  check("NG-Del.8", "deleting the same game in a second window shows the current list, without an error",
+    leftInSecond === "Won" && !(await visible(second, "#problem")), leftInSecond);
+
+  await first.click("#turkish");
+  await first.click("#delete-player");
+  await first.waitForSelector("#question[open]");
+  const turkish = await textOf(first, "#question");
+  check("NG-Del.3, NG-Lang.2", "the question about a player is in Turkish too",
+    ["Ada ve kayıtlı tüm oyunları (1) silinsin mi?", "Bu işlem geri alınamaz.", "Sil", "Vazgeç"].every((part) => turkish.includes(part)), turkish);
+  await shot(first, "11-question-turkish");
+  await first.click("#question-delete");
+  await first.waitForSelector("#players:not([hidden])");
+  const playersLeft = (await rowsOf(first, "#player-list")).map((r) => r[0]).join();
+  check("NG-Del.2", "after deleting Ada, only Grace is in the list", playersLeft === "Grace", playersLeft);
+  await first.click("#english");
+
+  await first.click("#players-back");
+  await type(first, "#name", "Grace");
+  await first.click("#my-history");
+  await first.waitForSelector("#history:not([hidden])");
+  check("NG-Del.6", "\"My history\" has no button to delete, even for a signed-in admin", (await deleteButtons(first)) === 0);
+  await first.click("#history-back");
+  await start(first, "Grace", "60");
+  await first.waitForSelector("#game:not([hidden])");
+  check("NG-Del.5", "the deleted game is no longer the record", (await textOf(first, "#best-of-all")) === "No record yet",
+    await textOf(first, "#best-of-all"));
+
+  await second.setViewport({ width: 390, height: 760, deviceScaleFactor: 2 });
+  await second.click("#history-back");
+  await second.waitForSelector("#players:not([hidden])");
+  const playersInSecond = (await rowsOf(second, "#player-list")).map((r) => r[0]).join();
+  check("NG-Del.8", "Back loads the list of players again", playersInSecond === "Grace", playersInSecond);
+  await openGamesOf(second, "Grace");
+  check("Phone", "the admin's history fits a narrow screen", await second.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    await second.evaluate(() => document.documentElement.scrollWidth));
+  await shot(second, "12-admin-phone");
+  await second.click("#history-back");
+  await second.waitForSelector("#players:not([hidden])");
+  await second.click("#players .sign-out");
+  await second.waitForSelector("#start:not([hidden])");
+  await second.click("#to-admin");
+  await wait(300);
+  check("NG-Adm.7", "after signing out, the admin's pages ask for the password", await visible(second, "#sign-in"));
+
   check("Pages", "no script errors", errors.length === 0, errors.join("; "));
 } finally {
   await Promise.all([browser.close(), stopProgram(program)]);
