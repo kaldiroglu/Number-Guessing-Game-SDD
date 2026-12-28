@@ -11,6 +11,7 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.net.BindException;
 import java.net.Inet4Address;
+import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.security.SecureRandom;
 import java.time.Clock;
@@ -19,6 +20,9 @@ import java.util.function.UnaryOperator;
 
 /** Starts the game program. */
 public final class Main {
+
+    /** The lock ends if nothing refers to it any more, so it is kept here. */
+    private static FolderLock folderLock;
 
     private Main() {
     }
@@ -34,6 +38,7 @@ public final class Main {
     }
 
     private static void start(Options options) throws IOException {
+        folderLock = new FolderLock(options.dataFolder());
         GameHistory history = new GameHistory(options.dataFolder().resolve("games.jsonl"), System.err::println);
         AdminPassword password = new AdminPassword(options.dataFolder().resolve("admin.json"));
         SecureRandom random = new SecureRandom();
@@ -45,6 +50,9 @@ public final class Main {
         } catch (BindException e) {
             stopWith(StartMessage.portInUse(options.port()));
             return;
+        }
+        if (!folderLock.isHeld()) {
+            stopWith(StartMessage.folderInUse(options.dataFolder()));
         }
         new PasswordPrompt(hostInput(), System.out::println)
                 .ensurePasswordIsSet(password, options.resetAdminPassword());
@@ -76,10 +84,16 @@ public final class Main {
     private static List<String> networkAddresses() throws IOException {
         return NetworkInterface.networkInterfaces()
                 .flatMap(NetworkInterface::inetAddresses)
-                .filter(address -> address instanceof Inet4Address && address.isSiteLocalAddress())
+                .filter(Main::isForOtherDevices)
                 .map(address -> address.getHostAddress())
                 .distinct()
                 .toList();
+    }
+
+    /** Leaves out the addresses that work only on this computer or only without a real network. */
+    static boolean isForOtherDevices(InetAddress address) {
+        return address instanceof Inet4Address && !address.isLoopbackAddress()
+                && !address.isLinkLocalAddress() && !address.isAnyLocalAddress();
     }
 
     private static void stopWith(String message) {

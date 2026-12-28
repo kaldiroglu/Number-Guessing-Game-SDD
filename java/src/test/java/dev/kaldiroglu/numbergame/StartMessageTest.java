@@ -20,6 +20,14 @@ class StartMessageTest {
     }
 
     @Test
+    @DisplayName("NG-Host.1: if there is no address for other devices, the message says so")
+    void saysThatThereIsNoNetworkAddress() {
+        String message = StartMessage.running(9000, List.of(), Path.of("games"));
+
+        assertTrue(message.contains("From other devices:   no network address was found"), message);
+    }
+
+    @Test
     @DisplayName("NG-Host.1: a port in use is explained with a suggestion")
     void suggestsAnotherPort() {
         assertTrue(StartMessage.portInUse(8080).contains("--port 8081"));

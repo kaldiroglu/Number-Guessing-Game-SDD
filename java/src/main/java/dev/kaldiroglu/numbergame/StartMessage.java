@@ -12,6 +12,9 @@ final class StartMessage {
     static String running(int port, List<String> networkAddresses, Path dataFolder) {
         StringBuilder message = new StringBuilder("Number Guessing Game is running.\n");
         message.append("  On this computer:     http://localhost:").append(port).append('\n');
+        if (networkAddresses.isEmpty()) {
+            message.append("  From other devices:   no network address was found\n");
+        }
         for (String address : networkAddresses) {
             message.append("  From other devices:   http://").append(address).append(':').append(port).append('\n');
         }
@@ -22,6 +25,12 @@ final class StartMessage {
 
     static String portInUse(int port) {
         int suggestion = port == 65_535 ? 8080 : port + 1;
-        return "Port " + port + " is already in use. Try another one: --port " + suggestion;
+        return "Port " + port + " is already in use, perhaps because the game is already running. "
+                + "Try another one: --port " + suggestion;
+    }
+
+    static String folderInUse(Path dataFolder) {
+        return "The folder " + dataFolder.toAbsolutePath() + " is already used by a running game. "
+                + "Stop that game first, or choose another folder: --data <folder>";
     }
 }

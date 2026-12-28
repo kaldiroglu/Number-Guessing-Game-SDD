@@ -21,6 +21,10 @@ final class PasswordPrompt {
 
     /** Asks at the first start and when the host wants to replace a forgotten password. */
     void ensurePasswordIsSet(AdminPassword password, boolean reset) {
+        if (password.isDamaged() && !reset) {
+            throw new IllegalStateException("The saved admin password cannot be read. "
+                    + "Start the program with --reset-admin-password to choose a new one.");
+        }
         if (password.isSet() && !reset) {
             return;
         }

@@ -14,6 +14,8 @@ import java.nio.file.attribute.PosixFilePermissions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class AdminPasswordTest {
 
@@ -75,6 +77,24 @@ class AdminPasswordTest {
 
         assertEquals("rw-------", PosixFilePermissions.toString(
                 Files.getPosixFilePermissions(folder.resolve("saved").resolve("admin.json"))));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "null", "{}", "{\"iterations\":600", "{\"iterations\":0,\"salt\":\"\",\"hash\":\"\"}"})
+    @DisplayName("NG-Adm.6: a damaged file is noticed, matches no password, and can be replaced")
+    void noticesADamagedFile(String content) throws IOException {
+        open().set("first-secret");
+        assertFalse(open().isDamaged());
+        Files.writeString(folder.resolve("saved").resolve("admin.json"), content);
+
+        AdminPassword damaged = open();
+        assertTrue(damaged.isDamaged());
+        assertFalse(damaged.matches("first-secret"));
+        assertFalse(damaged.matches(""));
+
+        damaged.set("second-secret");
+        assertFalse(damaged.isDamaged());
+        assertTrue(open().matches("second-secret"));
     }
 
     @Test

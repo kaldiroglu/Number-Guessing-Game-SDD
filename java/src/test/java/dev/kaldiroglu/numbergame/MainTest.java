@@ -1,0 +1,212 @@
+package dev.kaldiroglu.numbergame;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.kaldiroglu.numbergame.admin.AdminPassword;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Starts the whole program as the host does, in its own process and with a temporary folder. */
+class MainTest {
+
+    private static final String PASSWORD = "first-secret";
+    private static final String TYPED_TWICE = PASSWORD + "\n" + PASSWORD + "\n";
+
+    @TempDir
+    private Path folder;
+    private final List<Process> programs = new ArrayList<>();
+
+    private record Program(Process process, Path output, int port) {
+
+        String text() throws IOException {
+            return Files.readString(output);
+        }
+
+        /** Waits until the program has shown this text. */
+        void waitFor(String expected) throws Exception {
+            for (int i = 0; i < 200 && !text().contains(expected); i++) {
+                Thread.sleep(50);
+            }
+            assertTrue(text().contains(expected), text());
+        }
+
+        /** Waits until the program has stopped by itself, and returns everything that it has shown. */
+        String textAfterStop() throws Exception {
+            assertTrue(process.waitFor(Duration.ofSeconds(10)), "The program did not stop:\n" + text());
+            assertEquals(1, process.exitValue());
+            return text();
+        }
+    }
+
+    @AfterEach
+    void stopPrograms() throws InterruptedException {
+        for (Process process : programs) {
+            process.destroy();
+            process.waitFor();
+        }
+    }
+
+    private static int freePort() throws IOException {
+        try (ServerSocket socket = new ServerSocket(0)) {
+            return socket.getLocalPort();
+        }
+    }
+
+    /** Starts the program. It reads the typed text, and after that it waits for more. */
+    private Program start(int port, String typed, String... options) throws IOException {
+        List<String> command = new ArrayList<>(List.of(
+                ProcessHandle.current().info().command().orElseThrow(), "-cp", System.getProperty("java.class.path"),
+                Main.class.getName(), "--port", String.valueOf(port), "--data", folder.resolve("data").toString()));
+        command.addAll(List.of(options));
+        Path output = Files.createTempFile(folder, "output", ".txt");
+        Process process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(output.toFile()).start();
+        programs.add(process);
+        process.getOutputStream().write(typed.getBytes());
+        process.getOutputStream().flush();
+        return new Program(process, output, port);
+    }
+
+    private Program startAndWait() throws Exception {
+        Program program = start(freePort(), TYPED_TWICE);
+        program.waitFor("is running");
+        return program;
+    }
+
+    private static JsonNode post(Program program, String address, String body) throws Exception {
+        try (HttpClient browser = HttpClient.newHttpClient()) {
+            HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + program.port() + address))
+                    .timeout(Duration.ofSeconds(1)).POST(HttpRequest.BodyPublishers.ofString(body)).build();
+            return JsonMapper.shared().readTree(browser.send(request, HttpResponse.BodyHandlers.ofString()).body());
+        }
+    }
+
+    private AdminPassword savedPassword() {
+        return new AdminPassword(folder.resolve("data").resolve("admin.json"));
+    }
+
+    @Test
+    @DisplayName("NG-Adm.1: nobody can play before the admin password has been chosen")
+    void waitsForThePassword() throws Exception {
+        Program program = start(freePort(), "");
+        program.waitFor("Admin password");
+        String newGame = """
+                {"name": "Ada", "timeLimitSeconds": 60}""";
+        assertThrows(IOException.class, () -> post(program, "/api/games", newGame));
+
+        program.process().getOutputStream().write(TYPED_TWICE.getBytes());
+        program.process().getOutputStream().flush();
+        program.waitFor("is running");
+        assertEquals("Ada", post(program, "/api/games", newGame).get("player").asString());
+    }
+
+    @Test
+    @DisplayName("NG-Sec.2: the program does not use the same secret for every game")
+    void choosesDifferentSecrets() throws Exception {
+        Program program = startAndWait();
+        Set<String> secrets = new HashSet<>();
+        for (int i = 0; i < 5; i++) {
+            String id = post(program, "/api/games", """
+                    {"name": "Ada", "timeLimitSeconds": 60}""").get("id").asString();
+            secrets.add(post(program, "/api/games/" + id + "/give-up", "{}").get("secret").asString());
+        }
+        assertTrue(secrets.size() > 1, secrets.toString());
+    }
+
+    @Test
+    @DisplayName("NG-Adm.6: --reset-admin-password asks for a new password")
+    void resetsThePassword() throws Exception {
+        savedPassword().set("forgotten-secret");
+        start(freePort(), TYPED_TWICE, "--reset-admin-password").waitFor("is running");
+
+        assertTrue(savedPassword().matches(PASSWORD));
+        assertFalse(savedPassword().matches("forgotten-secret"));
+    }
+
+    @Test
+    @DisplayName("NG-Adm.6: a damaged password file is explained, and the reset replaces it")
+    void replacesADamagedPassword() throws Exception {
+        Files.createDirectories(folder.resolve("data"));
+        Files.writeString(folder.resolve("data").resolve("admin.json"), "{\"iterations\":600");
+
+        String message = start(freePort(), TYPED_TWICE).textAfterStop();
+        assertTrue(message.contains("--reset-admin-password"), message);
+        assertFalse(message.contains("Exception"), message);
+
+        start(freePort(), TYPED_TWICE, "--reset-admin-password").waitFor("is running");
+        assertTrue(savedPassword().matches(PASSWORD));
+    }
+
+    @Test
+    @DisplayName("NG-Host.1: the start message has a line for other devices")
+    void showsALineForOtherDevices() throws Exception {
+        assertTrue(startAndWait().text().contains("From other devices:"));
+    }
+
+    @Test
+    @DisplayName("NG-Host.1: only addresses that other devices can use are shown, also public ones")
+    void choosesTheAddresses() throws Exception {
+        for (String address : List.of("192.168.1.20", "10.0.0.5", "139.179.10.20")) {
+            assertTrue(Main.isForOtherDevices(InetAddress.getByName(address)), address);
+        }
+        for (String address : List.of("127.0.0.1", "169.254.10.20", "0.0.0.0", "::1")) {
+            assertFalse(Main.isForOtherDevices(InetAddress.getByName(address)), address);
+        }
+    }
+
+    @Test
+    @DisplayName("NG-Host.1: if the port is in use, the program says so, suggests another one and stops")
+    void explainsAPortInUse() throws Exception {
+        Program first = startAndWait();
+        String message = start(first.port(), TYPED_TWICE).textAfterStop();
+
+        assertTrue(message.contains("Port " + first.port() + " is already in use"), message);
+        assertTrue(message.contains("--port " + (first.port() + 1)), message);
+    }
+
+    @Test
+    @DisplayName("NG-Host.1: a port used only for this computer is noticed too")
+    void noticesAPortUsedOnThisComputer() throws Exception {
+        for (String address : List.of("127.0.0.1", "::1")) {
+            try (ServerSocket other = new ServerSocket()) {
+                other.bind(new InetSocketAddress(address, 0));
+                String message = start(other.getLocalPort(), TYPED_TWICE).textAfterStop();
+                assertTrue(message.contains("is already in use"), message);
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("NG-His.3: a second program with the same folder does not start")
+    void refusesAFolderInUse() throws Exception {
+        Program first = startAndWait();
+        String message = start(freePort(), TYPED_TWICE).textAfterStop();
+        assertTrue(message.contains("already used by a running game"), message);
+        assertTrue(message.contains("--data"), message);
+
+        first.process().destroy();
+        first.process().waitFor();
+        start(freePort(), "").waitFor("is running");
+    }
+}

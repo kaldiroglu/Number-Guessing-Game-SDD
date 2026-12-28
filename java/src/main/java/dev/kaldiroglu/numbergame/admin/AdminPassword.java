@@ -10,6 +10,7 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -29,20 +30,42 @@ public final class AdminPassword {
 
     /** The salt is random, so that equal passwords do not have equal hashes. */
     private record Saved(int iterations, byte[] salt, byte[] hash) {
+        boolean isComplete() {
+            return iterations > 0 && salt != null && salt.length > 0 && hash != null && hash.length > 0;
+        }
     }
 
     private final Path file;
     private final JsonMapper json = JsonMapper.shared();
-    /** Null until a password has been set. */
+    /** Null until a password has been set, and if the file is damaged. */
     private Saved saved;
+    private boolean damaged;
 
     public AdminPassword(Path file) {
         this.file = file;
         try {
-            saved = Files.exists(file) ? json.readValue(Files.readString(file), Saved.class) : null;
+            if (Files.exists(file)) {
+                saved = read(Files.readAllBytes(file));
+                damaged = saved == null;
+            }
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read the admin password in " + file, e);
         }
+    }
+
+    /** The saved password, or null if the content is damaged. */
+    private Saved read(byte[] content) {
+        try {
+            Saved read = json.readValue(content, Saved.class);
+            return read != null && read.isComplete() ? read : null;
+        } catch (JacksonException e) {
+            return null;
+        }
+    }
+
+    /** True if there is a file, but no password can be read from it. */
+    public synchronized boolean isDamaged() {
+        return damaged;
     }
 
     public static boolean isLongEnough(String password) {
@@ -62,6 +85,7 @@ public final class AdminPassword {
         Saved replacement = new Saved(ITERATIONS, salt, hash(password, salt, ITERATIONS));
         write(replacement);
         saved = replacement;
+        damaged = false;
     }
 
     public synchronized boolean matches(String password) {

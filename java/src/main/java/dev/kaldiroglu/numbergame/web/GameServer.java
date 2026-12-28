@@ -11,9 +11,12 @@ import dev.kaldiroglu.numbergame.game.GuessOutcome;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.history.GameHistory;
 import java.io.IOException;
+import java.net.BindException;
 import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -53,16 +56,35 @@ public final class GameServer {
     /**
      * @param port the port, or 0 for any free one
      * @param secrets gives the secret number of each new game
-     * @throws java.net.BindException if the port is in use
+     * @throws BindException if the port is in use
      */
     public GameServer(int port, GameHistory history, AdminPassword password, Clock clock,
             Supplier<GameNumber> secrets) throws IOException {
         this.history = history;
         this.password = password;
         this.games = new GamesInProgress(history, clock, secrets);
+        if (port != 0 && isUsedOnThisComputer(port)) {
+            throw new BindException("Another program answers at port " + port);
+        }
         this.server = HttpServer.create(new InetSocketAddress(port), 0);
         server.setExecutor(requestThreads);
         server.createContext("/", this::handle);
+    }
+
+    /**
+     * Some programs use a port only for this computer. The operating system then lets the game use the
+     * same port, but the browser on this computer would open the other program.
+     */
+    private static boolean isUsedOnThisComputer(int port) {
+        for (String address : List.of("127.0.0.1", "::1")) {
+            try (Socket socket = new Socket()) {
+                socket.connect(new InetSocketAddress(address, port), 500);
+                return true;
+            } catch (IOException e) {
+                // Nobody answers at this address, so it is free.
+            }
+        }
+        return false;
     }
 
     public void start() {
