@@ -1466,8 +1466,14 @@
  },
  {
   "slide": 48,
-  "text": "the author asked for one change after trying it; waiting for the author's second check |",
+  "text": "the author asked for one change after trying it; accepted by the author 2026-12-28 |",
   "source": "README.md",
+  "hidden": true
+ },
+ {
+  "slide": 48,
+  "text": "yup, I tried it, I accept version 3",
+  "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {

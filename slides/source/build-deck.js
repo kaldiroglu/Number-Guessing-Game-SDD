@@ -799,7 +799,7 @@ page++;
 }
 {
   const s = slide(S5, S5, "What the author did, and what Claude did",
-    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. After the review and its corrections, the author tried the game again and accepted it for release: 'yup, I tried it, I accept it including D22 and D23'. Using the game then led to the next intents, as it did with version 2.");
+    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. After the review and its corrections, the author tried the game again and accepted it for release: 'yup, I tried it, I accept it including D22 and D23'. Using the game then led to the next intents, as it did with version 2. The author tried version 3 twice, before and after the change on page 46, and then accepted it: 'yup, I tried it, I accept version 3'. The review of version 3 has not started.");
   const col = (x, title, items, dark) => {
     panel(s, x, 1.7, 5.9, 3.0, dark ? C.text2 : C.background2);
     text(s, title, x + 0.3, 1.9, 5.3, 0.4, { bold: true, fontSize: 20, color: dark ? C.background1 : GREEN });
@@ -808,8 +808,8 @@ page++;
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: the author tried it and asked for one change (page 46). It is built and waits for the second check."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
-  claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "the author asked for one change after trying it; waiting for the author's second check |", source: README, hidden: true });
+  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: accepted by the author on 2026-12-28, after one change (page 46). The review has not started."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
+  claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "the author asked for one change after trying it; accepted by the author 2026-12-28 |", source: README, hidden: true }, { slide: page, text: "yup, I tried it, I accept version 3", source: MSG, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",

@@ -238,3 +238,6 @@ yup, agree
 
 [17:07:59]
 after the build, update the slide deck
+
+[19:16:07]
+yup, I tried it, I accept version 3

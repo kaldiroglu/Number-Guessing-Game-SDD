@@ -159,7 +159,7 @@ no longer contains xxx. The author then accepted version 2.
 for release.
 
 **The author's check of version 3, 2026-12-28.** The author tried version 3 and asked for one change: the
-places must be cleared after the answer. The change is built, and the author has not checked it yet.
+places must be cleared after the answer. The author tried the changed game and accepted version 3.
 
 ## Run the tests
 
