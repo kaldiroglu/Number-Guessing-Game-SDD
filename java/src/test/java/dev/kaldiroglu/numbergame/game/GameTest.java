@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class GameTest {
 
@@ -40,19 +42,60 @@ class GameTest {
     }
 
     @Test
-    @DisplayName("NG-Gue.3: a repeated valid guess is a new try")
+    @DisplayName("NG-Gue.3: a repeated valid guess is a new try, if another guess came between")
     void countsRepeatedGuesses() {
         game.submit("1234");
+        game.submit("6890");
         game.submit("1234");
 
-        assertEquals(2, game.turns().size());
+        assertEquals(3, game.turns().size());
+    }
+
+    @ParameterizedTest(name = "{0}: {1} tries, the last guess is {2}")
+    @CsvSource(delimiter = '|', textBlock = """
+            # The secret is 5174, and 1123 is not a valid number.
+            # Guesses              | Tries | The last guess is
+            1234, 1234             | 1     | REFUSED
+            1234, 1234, 1234       | 1     | REFUSED
+            1234, 1123, 1234       | 1     | REFUSED
+            1234, 1234, 6890       | 2     | ANSWERED
+            1234, 6890, 1234       | 3     | ANSWERED
+            1234, 6890, 1234, 1234 | 3     | REFUSED
+            """)
+    @DisplayName("NG-Gue.11: the same guess as the last answered one is refused and is not a try")
+    void refusesTheSameGuessTwiceInARow(String guesses, int tries, String lastGuess) {
+        GuessOutcome outcome = null;
+        for (String guess : guesses.split(", ")) {
+            outcome = game.submit(guess);
+        }
+
+        assertEquals(tries, game.turns().size());
+        if (lastGuess.equals("REFUSED")) {
+            assertEquals(new GuessOutcome.Refused(NumberProblem.SAME_AS_LAST_GUESS), outcome);
+        } else {
+            assertInstanceOf(GuessOutcome.Answered.class, outcome);
+        }
+    }
+
+    @Test
+    @DisplayName("NG-Gue.11, NG-Time.3, NG-Time.4: a refused repeat restarts the time limit but not the time taken")
+    void refusedRepeatRestartsOnlyTheTimeLimit() {
+        game.submit("1234");
+        clock.advanceSeconds(40);
+        game.submit("1234");
+        clock.advanceSeconds(30);
+        GuessOutcome outcome = game.submit("6890");
+
+        assertInstanceOf(GuessOutcome.Answered.class, outcome);
+        assertEquals(Duration.ofSeconds(70), game.turns().getLast().timeTaken());
     }
 
     @Test
     @DisplayName("NG-Gue.4: the number of tries has no limit")
     void hasNoLimitOnTries() {
         for (int i = 0; i < 1000; i++) {
-            assertInstanceOf(GuessOutcome.Answered.class, game.submit("1234"));
+            String guess = i % 2 == 0 ? "1234" : "6890";
+            assertInstanceOf(GuessOutcome.Answered.class, game.submit(guess));
         }
         assertEquals(1000, game.turns().size());
     }
