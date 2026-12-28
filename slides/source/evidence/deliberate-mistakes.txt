@@ -48,3 +48,12 @@ secrets are always printed => NOTICED by MainTest.theFlagIsForOneStart
 After the author's check, two more mistakes. Together with the five above that are still mistakes: seven.
 the places are not cleared after an answer => NOTICED by the browser test: NG-Lang.3
 the digits do not stay after an invalid guess => NOTICED by the browser test: NG-Gue.10
+
+REVIEW 2, 2026-12-28: six mistakes that the reviewer made. In the review, the tests noticed none of them.
+They were repeated on copies when the tests had been completed.
+without the flag, the secret is printed in other words => NOTICED by MainTest.theFlagIsForOneStart
+with the flag, the warning at the start is missing => NOTICED by MainTest.showsTheSecretsToTheHost
+after the fourth place, the first empty one is not chosen => NOTICED by the browser test: NG-Gue.9
+a new game starts with the digits of the last one => NOTICED by the browser test: NG-Gue.10
+the mark always stays on the first place => NOTICED by the browser test: NG-Gue.6
+the places are yellow with black digits => NOTICED by the browser test: NG-Gue.6

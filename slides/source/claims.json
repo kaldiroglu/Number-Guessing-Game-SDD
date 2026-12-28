@@ -1367,6 +1367,223 @@
  },
  {
   "slide": 47,
+  "text": "In a lesson, a game that reaches the time limit can disappear instead of ending.",
+  "source": "review/review-2.md"
+ },
+ {
+  "slide": 47,
+  "text": "If the reply to a guess is lost, the page refuses the guess and does not show its answer.",
+  "source": "review/review-2.md"
+ },
+ {
+  "slide": 47,
+  "text": "A late reply can still open the wrong page or put an error above an ended game.",
+  "source": "review/review-2.md"
+ },
+ {
+  "slide": 47,
+  "text": "In a lesson, a player's name can erase lines in the host's window.",
+  "source": "review/review-2.md"
+ },
+ {
+  "slide": 47,
+  "text": "Digits typed before the answer arrives are erased.",
+  "source": "review/review-2.md"
+ },
+ {
+  "slide": 47,
+  "text": "4 Important findings and 5 nits.",
+  "source": "review/review-2.md"
+ },
+ {
+  "slide": 47,
+  "text": "Version 3 brought findings 1, 2 and 4.",
+  "source": "review/review-2.md",
+  "hidden": true
+ },
+ {
+  "slide": 47,
+  "text": "Every one of them happened again.",
+  "source": "review/review-2.md",
+  "hidden": true
+ },
+ {
+  "slide": 47,
+  "text": "In a local network the answer usually arrives before the next key",
+  "source": "review/review-2.md",
+  "hidden": true
+ },
+ {
+  "slide": 47,
+  "text": "the four places for a guess (version 3)",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 47,
+  "text": "the flag `--show-secret` (version 3)",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 47,
+  "text": "the secrets are printed in the host's window (version 3",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 47,
+  "exists": "slides/source/evidence/review-prompt-2.txt"
+ },
+ {
+  "slide": 48,
+  "text": "A reply from the program may arrive late. Before it changes the page, the code checks that the person is still on the same page and that the game has not ended.",
+  "source": "CLAUDE.md"
+ },
+ {
+  "slide": 48,
+  "text": "If the same kind of mistake is found a second time, a rule against it is added to `CLAUDE.md`.",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 48,
+  "text": "A late reply changes the wrong game or opens the wrong page.",
+  "source": "review/review-1.md",
+  "hidden": true
+ },
+ {
+  "slide": 48,
+  "text": "Finding 3 is the second mistake of the same kind, after finding 5 of review 1.",
+  "source": "review/review-2.md",
+  "hidden": true
+ },
+ {
+  "slide": 48,
+  "text": "Two more were found and corrected: after signing out, a late reply could close a game that was started meanwhile, and after deleting a player's last game, a late reply could close another page.",
+  "source": "review/review-2.md",
+  "hidden": true
+ },
+ {
+  "slide": 48,
+  "text": "a late sign-out does not close a game that was started meanwhile",
+  "source": "java/src/test/browser/check-pages.mjs",
+  "hidden": true
+ },
+ {
+  "slide": 48,
+  "text": "a late reply after deleting does not close another page",
+  "source": "java/src/test/browser/check-pages.mjs",
+  "hidden": true
+ },
+ {
+  "slide": 49,
+  "commit": {
+   "time": "12-28 19:55",
+   "hash": "8adf3d8",
+   "subject": "Stage 5, version 3: the findings of review 2 and the author's decisions"
+  }
+ },
+ {
+  "slide": 49,
+  "commit": {
+   "time": "12-28 19:55",
+   "hash": "0f82c5c",
+   "subject": "Spec: the author's decisions after review 2 (NG-Start.2, NG-Gue.8, NG-Gue.12, NG-Gue.13, D30 to D32)"
+  }
+ },
+ {
+  "slide": 49,
+  "commit": {
+   "time": "12-28 20:01",
+   "hash": "c6b0ccb",
+   "subject": "Review 2, findings 2 and 3, nits 2, 4 and 5: correct the page"
+  }
+ },
+ {
+  "slide": 49,
+  "commit": {
+   "time": "12-28 20:01",
+   "hash": "1ddd06f",
+   "subject": "Review 2, findings 1 and 4: failing tests for the author to review"
+  }
+ },
+ {
+  "slide": 49,
+  "commit": {
+   "time": "12-28 20:07",
+   "hash": "232b276",
+   "subject": "Review 2, findings 1 and 4: show the ending in a lesson, and refuse names with control characters"
+  }
+ },
+ {
+  "slide": 49,
+  "same_tests": [
+   "1ddd06f",
+   "232b276"
+  ]
+ },
+ {
+  "slide": 49,
+  "text": "Findings 1 and 4, only the tests: Tests run: 182, Failures: 10",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 49,
+  "text": "Findings 1 and 4, with the code: Tests run: 182, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 49,
+  "text": "Browser checks after review 2: 104 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 49,
+  "coverage": 71,
+  "at": "0cec1ef"
+ },
+ {
+  "slide": 49,
+  "text": "without the flag, the secret is printed in other words => NOTICED",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 49,
+  "text": "with the flag, the warning at the start is missing => NOTICED",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 49,
+  "text": "after the fourth place, the first empty one is not chosen => NOTICED",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 49,
+  "text": "a new game starts with the digits of the last one => NOTICED",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 49,
+  "text": "the mark always stays on the first place => NOTICED",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 49,
+  "text": "the places are yellow with black digits => NOTICED",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 50,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -1374,7 +1591,7 @@
   }
  },
  {
-  "slide": 47,
+  "slide": 50,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -1382,7 +1599,7 @@
   }
  },
  {
-  "slide": 47,
+  "slide": 50,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -1390,7 +1607,7 @@
   }
  },
  {
-  "slide": 47,
+  "slide": 50,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -1398,7 +1615,7 @@
   }
  },
  {
-  "slide": 47,
+  "slide": 50,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -1406,7 +1623,7 @@
   }
  },
  {
-  "slide": 47,
+  "slide": 50,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -1414,7 +1631,7 @@
   }
  },
  {
-  "slide": 47,
+  "slide": 50,
   "commit": {
    "time": "12-28 12:15",
    "hash": "f00c403",
@@ -1422,7 +1639,7 @@
   }
  },
  {
-  "slide": 47,
+  "slide": 50,
   "commit": {
    "time": "12-28 12:49",
    "hash": "419c60d",
@@ -1430,7 +1647,7 @@
   }
  },
  {
-  "slide": 47,
+  "slide": 50,
   "commit": {
    "time": "12-28 14:12",
    "hash": "64410fd",
@@ -1438,7 +1655,7 @@
   }
  },
  {
-  "slide": 47,
+  "slide": 50,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -1446,74 +1663,78 @@
   }
  },
  {
-  "slide": 47,
+  "slide": 50,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 48,
+  "slide": 51,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 48,
+  "slide": 51,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 48,
+  "slide": 51,
   "text": "the author asked for one change after trying it; accepted by the author 2026-12-28 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 48,
+  "slide": 51,
   "text": "yup, I tried it, I accept version 3",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 49,
+  "slide": 52,
   "exists": "README.md"
  },
  {
-  "slide": 49,
+  "slide": 52,
   "exists": "intent/"
  },
  {
-  "slide": 49,
+  "slide": 52,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 49,
+  "slide": 52,
   "exists": "java/plan/"
  },
  {
-  "slide": 49,
+  "slide": 52,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 49,
+  "slide": 52,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 49,
+  "slide": 52,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 49,
+  "slide": 52,
   "exists": "Test.md"
  },
  {
-  "slide": 49,
+  "slide": 52,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 49,
+  "slide": 52,
   "exists": "review/review-1.md"
+ },
+ {
+  "slide": 52,
+  "exists": "review/review-2.md"
  }
 ]

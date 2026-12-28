@@ -47,6 +47,7 @@ const V1 = "5258178"; // the last commit of version 1; the pages about version 1
 const V2 = "3cf38f0"; // the commit with which the author accepted version 2
 const V3 = "b5c857d"; // version 3 before the author's check
 const V3B = "7437516"; // version 3 with the change that the author asked for
+const V3C = "0cec1ef"; // version 3 after the corrections of review 2
 /** Records that this text is on the current slide and must be found in the source file, now or in the commit "at". */
 function fact(text, source, at) {
   claims.push({ slide: page, text, source, at });
@@ -96,6 +97,7 @@ const picture = (s, file, alt, x, y, w, h) =>
 const [INTENT, SPEC, PLAN, PLAN2, REVIEW, REVIEW1, README, MSG] = ["intent/intent.md", "spec/spec.md", "java/plan/plan.md", "java/plan/plan-2-delete-games.md", "REVIEW.md", "review/review-1.md", "README.md", "slides/source/evidence/author-messages.txt"];
 
 // ---- Starting point
+const REVIEW2 = "review/review-2.md";
 const [INTENT3, INTENT4, PLAN3, PLAN4, BROWSER, RUNS3] = ["intent/intent-3-enter-digits-in-any-order.md", "intent/intent-4-show-the-secret-to-learners.md", "java/plan/plan-3-enter-digits-in-any-order.md", "java/plan/plan-4-show-the-secret-to-learners.md", "java/src/test/browser/check-pages.mjs", "slides/source/evidence/test-runs.txt"];
 
 const [S0, S1, S2, S3, S4, SV, S6, SV3, S5] = ["Starting point", "Stage 1: Plan", "Stage 2: Design", "Stage 3: Build", "Stage 4: Test", "Version 2", "Stage 5: Deploy", "Version 3", "Summary"];
@@ -111,7 +113,7 @@ page++;
     { text: "following Anthropic's AI-native SDLC playbook", options: { breakLine: true, paraSpaceAfter: 14 } },
     { text: "Akin Kaldiroglu, 2026-12-28", options: { fontSize: 16 } },
   ], { placeholder: "body" });
-  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 46). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
+  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 49), which was reviewed too. Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
 }
 {
   const s = slide(S0, S0, "Three terms used in this lesson", "The playbook itself does not use the term spec-driven development. It speaks of an AI-native SDLC. The two fit together: the playbook describes all stages of the life cycle, and the spec is the file that the later stages are checked against.");
@@ -784,6 +786,60 @@ page++;
   text(s, "All tests had passed. They check the spec, not whether the spec is right.", 0.6, 6.3, 12.1, 0.45, { fontSize: 20, bold: true, color: C.text2 });
 }
 
+{
+  const s = slide(SV3, "Version 3: Deploy", "review-2.md: what the reviewer found in version 3",
+    "Open review/review-2.md. The reviewer was again a separate Claude session that knew only the files. Its assignment is in slides/source/evidence/review-prompt-2.txt.\n\nREVIEW.md was written for version 2. Before this review it got three more points: look closely at the four places and at the flag, and do not report that the flag shows the secrets in the host's window. The author had asked for this in intent 4.\n\nFinding 1 comes from two rules that are both right. Ended games leave the memory, because they are in the saved games. Games of a lesson are not saved. Together, the rules made a game disappear before the page could ask for its ending. A test that checks one requirement at a time rarely finds this.\n\nFinding 2 has the same reason: the rule that refuses the same guess twice is right, and so is the message about a lost connection. Together, they hid an answer.\n\nBefore the findings were shown to the author, the four experiments were repeated. All four problems happened again. The author agreed to all proposals.");
+  table(s, ["#", "Pass", "What happens", "New?", "Decision"], [
+    ["1", "Bugs", fact("In a lesson, a game that reaches the time limit can disappear instead of ending.", REVIEW2), "yes", "correct it"],
+    ["2", "Bugs", fact("If the reply to a guess is lost, the page refuses the guess and does not show its answer.", REVIEW2), "yes", "correct it"],
+    ["3", "Bugs", fact("A late reply can still open the wrong page or put an error above an ended game.", REVIEW2), "no", "correct it"],
+    ["4", "Security", fact("In a lesson, a player's name can erase lines in the host's window.", REVIEW2), "yes", "correct it"],
+    ["nit 3", "Bugs", fact("Digits typed before the answer arrives are erased.", REVIEW2), "yes", { text: "accept it", options: { bold: true, color: AMBER } }],
+  ], 0.6, 1.65, 12.1, [0.9, 1.3, 7.3, 1.0, 1.6], { fontSize: 16, rowH: [0.4, 0.65, 0.65, 0.65, 0.65, 0.65], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, [{ text: fact("4 Important findings and 5 nits.", REVIEW2) + " ", options: { bold: true, color: C.text2 } }, { text: "One nit is shown. New means: not in version 2." }], 0.6, 5.7, 12.1, 0.4, { fontSize: 20 });
+  text(s, "The author may also accept a finding as it is. Here, the answer usually arrives before the next key.", 0.6, 6.25, 12.1, 0.4, { fontSize: 17 });
+  ["Version 3 brought findings 1, 2 and 4.", "Every one of them happened again.", "In a local network the answer usually arrives before the next key"].forEach((t) => claims.push({ slide: page, text: t, source: REVIEW2, hidden: true }));
+  ["the four places for a guess (version 3)", "the flag `--show-secret` (version 3)", "the secrets are printed in the host's window (version 3"].forEach((t) => claims.push({ slide: page, text: t, source: REVIEW, hidden: true }));
+  claims.push({ slide: page, exists: "slides/source/evidence/review-prompt-2.txt" });
+}
+{
+  const s = slide(SV3, "Version 3: Deploy", "A repeated mistake leads to a rule in CLAUDE.md",
+    "REVIEW.md says it: if the same kind of mistake is found a second time, a rule against it is added to CLAUDE.md. Claude reads this file at the start of every session, so the rule also reaches a session that knows nothing about the reviews.\n\nThe example: on a slow connection, a player presses Start game and then Admin. While the password is being typed, the reply to Start game arrives and the page jumps to the game.\n\nAfter review 1, the examples of the finding were corrected, but nobody looked for the same kind of mistake in other places. With the rule, the whole page was searched, and two more places were found that the reviewer had not reported.\n\nAsk the class: which rule would they write after a mistake that they have made twice?");
+  const box = (x, title, lines, color) => {
+    panel(s, x, 1.65, 3.85, 2.15);
+    text(s, [{ text: title, options: { bold: true, fontSize: 18, color, breakLine: true, paraSpaceAfter: 6 } }, { text: lines }], x + 0.25, 1.85, 3.35, 1.8, { fontSize: 16 });
+  };
+  box(0.6, "Review 1, finding 5", "A late reply changes the wrong game or opens the wrong page. Three examples were corrected.", RED);
+  box(4.72, "Review 2, finding 3", "A late reply still opens the wrong page, in two other examples.", RED);
+  box(8.85, "Search with the new rule", "Two more late replies: after signing out, and after deleting a player's last game.", GREEN);
+  [4.47, 8.6].forEach((x) => s.addShape(pres.ShapeType.rightArrow, { x, y: 2.6, w: 0.23, h: 0.25, fill: { color: GREEN }, line: { color: GREEN, width: 0 }, objectName: named("Arrow") }));
+  text(s, "The rule in CLAUDE.md", 0.6, 4.15, 12.1, 0.4, { bold: true, fontSize: 18 });
+  panel(s, 0.6, 4.6, 12.1, 1.05, C.text2);
+  text(s, fact("A reply from the program may arrive late. Before it changes the page, the code checks that the person is still on the same page and that the game has not ended.", "CLAUDE.md"), 0.9, 4.6, 11.5, 1.05, { fontSize: 18, color: C.background1, valign: "middle" });
+  text(s, "Correcting an example is not the same as correcting the kind of mistake.", 0.6, 6.05, 12.1, 0.45, { fontSize: 20, bold: true, color: C.text2 });
+  claims.push({ slide: page, text: "If the same kind of mistake is found a second time, a rule against it is added to `CLAUDE.md`.", source: REVIEW, hidden: true }, { slide: page, text: "A late reply changes the wrong game or opens the wrong page.", source: REVIEW1, hidden: true },
+    { slide: page, text: "Finding 3 is the second mistake of the same kind, after finding 5 of review 1.", source: REVIEW2, hidden: true }, { slide: page, text: "Two more were found and corrected: after signing out, a late reply could close a game that was started meanwhile, and after deleting a player's last game, a late reply could close another page.", source: REVIEW2, hidden: true },
+    { slide: page, text: "a late sign-out does not close a game that was started meanwhile", source: BROWSER, hidden: true }, { slide: page, text: "a late reply after deleting does not close another page", source: BROWSER, hidden: true });
+}
+{
+  const s = slide(SV3, "Version 3: Deploy", "The corrections, and the tests after review 2",
+    "The order was the same as before: decisions, spec, failing tests, code. For findings 1 and 4, the author reviewed the failing tests before the code (the rule from page 39). Show it live: git show 1ddd06f contains only tests, and git show 232b276 contains the code, two diagrams and the plans.\n\nFour of the new tests passed from the beginning. They check that names such as O'Neill-Şahin stay allowed. Without them, a rule that is too strict would pass all failing tests.\n\nThe reviewer had made six deliberate mistakes that no test noticed. They were made again after the checks had been added. All six are noticed now. The results are at the end of slides/source/evidence/deliberate-mistakes.txt.\n\nThe spec has one more requirement now, NG-Gue.13, about pasting a number. The review found this gap: the spec said nothing about it.");
+  const commits = [["19:55", "8adf3d8", "Stage 5, version 3: the findings of review 2 and the author's decisions"], ["19:55", "0f82c5c", "Spec: the author's decisions after review 2 (NG-Start.2, NG-Gue.8, NG-Gue.12, NG-Gue.13, D30 to D32)"], ["20:01", "c6b0ccb", "Review 2, findings 2 and 3, nits 2, 4 and 5: correct the page"],
+    ["20:01", "1ddd06f", "Review 2, findings 1 and 4: failing tests for the author to review"], ["20:07", "232b276", "Review 2, findings 1 and 4: show the ending in a lesson, and refuse names with control characters"]];
+  table(s, ["Time", "Commit", "Message"], commits.map(([t, h, m]) => [t, { text: h, options: { fontFace: CODE } }, m]), 0.6, 1.65, 12.1, [0.9, 1.4, 9.8], { fontSize: 15, rowH: [0.4, 0.46, 0.46, 0.46, 0.46, 0.46], columns: { 0: { bold: true, color: GREEN } } });
+  commits.forEach(([time, hash, subject]) => claims.push({ slide: page, commit: { time: "12-28 " + time, hash, subject } }));
+  claims.push({ slide: page, same_tests: ["1ddd06f", "232b276"] });
+  [["182", "Java tests passed"], ["104", "browser checks passed"], ["71", "of 71 requirements have a test"], ["6 of 6", "deliberate mistakes noticed"]].forEach(([n, label], i) => {
+    text(s, n, 0.6 + i * 3.1, 4.65, 2.9, 0.9, { fontSize: 44, bold: true, color: C.text2, valign: "middle" });
+    text(s, label, 0.6 + i * 3.1, 5.6, 2.9, 0.4, { fontSize: 15 });
+  });
+  text(s, "Between the author's review of the tests and the code, no test was changed.", 0.6, 6.3, 12.1, 0.45, { fontSize: 20, bold: true, color: C.text2 });
+  ["Findings 1 and 4, only the tests: Tests run: 182, Failures: 10", "Findings 1 and 4, with the code: Tests run: 182, Failures: 0", "Browser checks after review 2: 104 ok, 0 failed"].forEach((t) => claims.push({ slide: page, text: t, source: RUNS3, hidden: true }));
+  claims.push({ slide: page, coverage: 71, at: V3C });
+  const M = "slides/source/evidence/deliberate-mistakes.txt";
+  ["without the flag, the secret is printed in other words", "with the flag, the warning at the start is missing", "after the fourth place, the first empty one is not chosen", "a new game starts with the digits of the last one", "the mark always stays on the first place", "the places are yellow with black digits"].forEach((t) => claims.push({ slide: page, text: `${t} => NOTICED`, source: M, hidden: true }));
+}
+
 // ---- Summary
 {
   const s = slide(S5, S5, "The git history shows who approved what, and when",
@@ -799,7 +855,7 @@ page++;
 }
 {
   const s = slide(S5, S5, "What the author did, and what Claude did",
-    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. After the review and its corrections, the author tried the game again and accepted it for release: 'yup, I tried it, I accept it including D22 and D23'. Using the game then led to the next intents, as it did with version 2. The author tried version 3 twice, before and after the change on page 46, and then accepted it: 'yup, I tried it, I accept version 3'. The review of version 3 has not started.");
+    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. After the review and its corrections, the author tried the game again and accepted it for release: 'yup, I tried it, I accept it including D22 and D23'. Using the game then led to the next intents, as it did with version 2. The author tried version 3 twice, before and after the change on page 46, and then accepted it: 'yup, I tried it, I accept version 3'. After the review of version 3, the author has not yet decided about the release.");
   const col = (x, title, items, dark) => {
     panel(s, x, 1.7, 5.9, 3.0, dark ? C.text2 : C.background2);
     text(s, title, x + 0.3, 1.9, 5.3, 0.4, { bold: true, fontSize: 20, color: dark ? C.background1 : GREEN });
@@ -808,16 +864,16 @@ page++;
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: accepted by the author on 2026-12-28, after one change (page 46). The review has not started."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
+  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: accepted after one change (page 46), then reviewed and corrected (pages 47 to 49). Not released yet."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "the author asked for one change after trying it; accepted by the author 2026-12-28 |", source: README, hidden: true }, { slide: page, text: "yup, I tried it, I accept version 3", source: MSG, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
-  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "four requests, one file for each", "9, 26, 40, 46"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30, 41, 46"], ["java/plan/", "four plans: order of work, risks and proof", "16, 17, 31, 43"],
-    ["CLAUDE.md", "the rules for this project", "19, 27, 39"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"]];
+  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "four requests, one file for each", "9, 26, 40, 46"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30, 41, 46, 49"], ["java/plan/", "four plans: order of work, risks and proof", "16, 17, 31, 43"],
+    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"], ["review/review-2.md", "the same for version 3", "47-49"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
-  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.6, 6.2, 2.3], { fontSize: 15, rowH: [0.4, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47] });
+  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.3, 6.0, 2.8], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42] });
 }
 
 (async () => {

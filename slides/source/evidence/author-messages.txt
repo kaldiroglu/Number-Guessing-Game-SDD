@@ -241,3 +241,12 @@ after the build, update the slide deck
 
 [19:16:07]
 yup, I tried it, I accept version 3
+
+[19:20:32, about the three points for REVIEW.md, and starting the review]
+yup
+
+[19:53:55, about all proposals for the findings of review 2]
+yup
+
+[20:03:21, about the failing tests for findings 1 and 4]
+yup

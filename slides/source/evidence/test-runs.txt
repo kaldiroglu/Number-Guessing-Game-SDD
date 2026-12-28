@@ -31,3 +31,14 @@ Browser checks of version 3: 84 ok, 0 failed / ALL BROWSER CHECKS PASSED
 Browser checks after the author's check, on the old page: 83 ok, 3 failed / 3 BROWSER CHECKS FAILED
 Browser checks after the author's check, on the new page: 86 ok, 0 failed / ALL BROWSER CHECKS PASSED
 Java tests after the author's check: Tests run: 168, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
+
+Result lines after the corrections of review 2 on 2026-12-28.
+
+New browser checks before the page was corrected: 91 ok, 13 failed / 13 BROWSER CHECKS FAILED
+Findings 1 and 4, only the tests: Tests run: 182, Failures: 10, Errors: 0, Skipped: 0
+Findings 1 and 4, with the code: Tests run: 182, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
+Browser checks after review 2: 104 ok, 0 failed / ALL BROWSER CHECKS PASSED
+
+The reviewer's experiment with games in a lesson that reach the time limit:
+before the correction: lesson games without an ending on the page: 3 of 12
+after the correction: lesson games without an ending on the page: 0 of 12
