@@ -104,6 +104,23 @@ async function openGamesOf(page, name) {
   await (await page.$$("#player-list button"))[names.indexOf(name)].click();
   await page.waitForSelector("#history:not([hidden])");
 }
+const seconds = (time) => Number(time.split(":")[0]) * 60 + Number(time.split(":")[1]);
+/** The names of the pages on which the language switch was missing. */
+const withoutSwitch = [];
+async function lookForSwitch(page, name) {
+  if (!(await visible(page, "#english")) || !(await visible(page, "#turkish"))) withoutSwitch.push(name);
+}
+/** Makes one reply reach the page late, as on a slow connection. The program itself answers at once. */
+const delayReply = (page, addressPart, which, millis) => page.evaluate((part, wanted, delay) => {
+  const realFetch = window.fetch;
+  let count = 0;
+  window.fetch = async (address, options) => {
+    const late = address.includes(part) && ++count === wanted;
+    const response = await realFetch(address, options);
+    if (late) await new Promise((done) => setTimeout(done, delay));
+    return response;
+  };
+}, addressPart, which, millis);
 const shot = (page, name) => page.screenshot({ path: join(shots, name + ".png") });
 
 let { program, output } = await startProgram(`${PASSWORD}\n${PASSWORD}\n`);
@@ -118,6 +135,7 @@ try {
   check("NG-Start.6", "the nickname note is visible", (await textOf(ada, "#name-note")) === "You can use a nickname");
   check("NG-Start.4", "the time limit offered is 60", (await ada.$eval("#time-limit", (e) => e.value)) === "60");
   await shot(ada, "1-start");
+  await lookForSwitch(ada, "start");
   await start(ada, "", "60");
   await wait(200);
   check("NG-Start.2", "an empty name is explained", (await textOf(ada, "#problem")).includes("1 to 30"));
@@ -141,6 +159,7 @@ try {
   await guess(ada, "5678");
   check("NG-Gue.5", "earlier guesses stay visible", (await turns(ada)).map((t) => t[1]).join() === "1234,5678");
   await shot(ada, "2-game");
+  await lookForSwitch(ada, "game");
 
   // Language during a game
   const clockBefore = await textOf(ada, "#clock");
@@ -150,8 +169,12 @@ try {
     (await textOf(ada, "h1")) === "Sayı Tahmin Oyunu" && (await textOf(ada, "#give-up")) === "Pes et");
   check("NG-Lang.3", "guesses, typed digits and clock are kept",
     (await turns(ada)).length === 2 && (await ada.$eval("#guess", (e) => e.value)) === "98"
-      && (await textOf(ada, "#clock")) >= clockBefore);
+      && [0, 1].includes(seconds(await textOf(ada, "#clock")) - seconds(clockBefore)));
   await shot(ada, "3-game-turkish");
+  await guess(ada, "1123");
+  const turkishTexts = await (await fetch(ADDRESS + "tr.json")).json();
+  check("NG-Lang.2", "a message about a wrong guess is in Turkish too",
+    (await textOf(ada, "#problem")) === turkishTexts["problem.REPEATED_DIGIT"], await textOf(ada, "#problem"));
   await ada.click("#english");
 
   // Winning
@@ -168,6 +191,7 @@ try {
   check("NG-End.5", "after the end no guess can be entered", !(await visible(ada, "#guess-form")));
   await wait(700);
   await shot(ada, "4-won");
+  await lookForSwitch(ada, "ending");
 
   // A second player at the same time, who gives up
   const grace = await newPlayerPage();
@@ -196,11 +220,17 @@ try {
   await ada.waitForSelector("#history:not([hidden])");
   const list = await ada.$$eval("#games tr", (rows) => rows.map((r) => r.cells[2].textContent));
   check("NG-His.3", "the history lists the player's own games, newest first", list.join() === "Given up,Won", list.join());
+  const [, wonNumber, , wonTries, wonTime] = (await rowsOf(ada, "#games"))[1];
+  check("NG-His.3", "the list shows the number, the tries and the total time",
+    new RegExp(`^You found ${wonNumber} in ${wonTries} tr(y|ies) and ${wonTime}\\.$`).test(winText),
+    `${wonNumber}, ${wonTries}, ${wonTime}; ${winText}`);
   await ada.click("#games tr:last-child button");
   await ada.waitForSelector("#details:not([hidden])");
+  const detail = (await rowsOf(ada, "#details-turns"))[0];
   check("NG-His.4", "the details show each guess with its answer and time",
-    (await ada.$$eval("#details-turns tr:first-child td", (c) => c.map((x) => x.textContent))).slice(0, 2).join() === "1,1234");
+    detail.slice(0, 3).join() === `1,1234,${answerTo(wonNumber, "1234")}` && seconds(detail[3]) >= 2, detail.join());
   await shot(ada, "6-history");
+  await lookForSwitch(ada, "history");
   await ada.click("#turkish");
   check("NG-Lang.5", "a game played in English is readable in Turkish",
     (await ada.$$eval("#games tr", (rows) => rows.map((r) => r.cells[2].textContent))).join() === "Pes edildi,Kazanıldı");
@@ -212,6 +242,7 @@ try {
   const admin = await newPlayerPage();
   await admin.click("#to-admin");
   await admin.waitForSelector("#sign-in:not([hidden])");
+  await lookForSwitch(admin, "sign-in");
   await type(admin, "#password", "wrong-secret");
   await admin.click("#sign-in-form [type=submit]");
   await admin.waitForSelector("#problem:not([hidden])");
@@ -222,9 +253,11 @@ try {
   const names = await admin.$$eval("#player-list tr", (rows) => rows.map((r) => r.cells[0].textContent));
   check("NG-Adm.3", "the admin sees all players", names.sort().join() === "Ada,Grace", names.join());
   await shot(admin, "7-admin");
+  await lookForSwitch(admin, "players");
   await admin.click("#player-list tr button");
   await admin.waitForSelector("#history:not([hidden])");
   check("NG-Adm.3", "the admin opens a player's games", (await admin.$$("#games tr")).length > 0);
+  check("NG-Adm.7", "the admin can sign out from the history too", await visible(admin, "#history .sign-out"));
   await admin.click("#history-back");
   await admin.waitForSelector("#players:not([hidden])");
   await type(admin, "#current-password", PASSWORD);
@@ -334,6 +367,95 @@ try {
   await second.click("#to-admin");
   await wait(300);
   check("NG-Adm.7", "after signing out, the admin's pages ask for the password", await visible(second, "#sign-in"));
+
+  check("NG-Lang.1", "every page has the language switch", withoutSwitch.length === 0, withoutSwitch.join());
+
+  // Replies that arrive late, from review 1
+  const slow = await newPlayerPage();
+  await start(slow, "Zoe", "60");
+  await slow.waitForSelector("#game:not([hidden])");
+  await delayReply(slow, "/give-up", 2, 1500);
+  await slow.evaluate(() => { for (let i = 0; i < 2; i++) document.getElementById("give-up").click(); });
+  await slow.waitForSelector("#ending:not([hidden])");
+  await slow.click("#play-again");
+  await start(slow, "Zoe", "60");
+  await slow.waitForSelector("#guess-form:not([hidden])");
+  await wait(1800);
+  check("NG-Mul.1", "a late reply does not end the next game", (await visible(slow, "#guess-form"))
+    && !(await visible(slow, "#ending")));
+
+  const slow2 = await newPlayerPage();
+  await start(slow2, "Zoe", "60");
+  await slow2.waitForSelector("#game:not([hidden])");
+  await delayReply(slow2, "/guesses", 1, 1500);
+  await guess(slow2, "1234");
+  await slow2.click("#give-up");
+  await slow2.waitForSelector("#ending:not([hidden])");
+  await slow2.click("#play-again");
+  await start(slow2, "Zoe", "60");
+  await slow2.waitForSelector("#guess-form:not([hidden])");
+  await guess(slow2, "5678");
+  await wait(1800);
+  const guesses = (await turns(slow2)).map((t) => t[1]).join();
+  check("NG-Gue.5", "a late reply does not add a guess to the next game", guesses === "5678", guesses);
+
+  const boss = await newPlayerPage();
+  await signIn(boss, "second-secret");
+  await openGamesOf(boss, "Zoe");
+  await delayReply(boss, "/api/admin/players", 1, 1000);
+  await boss.click("#history-back");
+  await boss.click("#history .sign-out");
+  await boss.waitForSelector("#start:not([hidden])");
+  await wait(1200);
+  check("NG-Adm.7", "a late list of players does not open after signing out", await visible(boss, "#start"));
+
+  // What stays behind after signing out, from review 1
+  await boss.reload();
+  await boss.waitForSelector("#start:not([hidden])");
+  await signIn(boss, "second-secret");
+  await type(boss, "#current-password", "second-secret");
+  await type(boss, "#new-password", "short");
+  await boss.click("#password-form [type=submit]");
+  await boss.waitForSelector("#problem:not([hidden])");
+  const passwords = () => boss.$$eval("input[type=password]", (all) => all.map((e) => e.value).join(""));
+  check("NG-Adm.7", "after a failed change no password stays on the page", (await passwords()) === "", "a password");
+  await openGamesOf(boss, "Zoe");
+  await boss.click("#games tr:first-child button");
+  await boss.waitForSelector("#details:not([hidden])");
+  await boss.click("#history-back");
+  await boss.waitForSelector("#players:not([hidden])");
+  await type(boss, "#current-password", "second-secret");
+  await boss.click("#players .sign-out");
+  await boss.waitForSelector("#start:not([hidden])");
+  const remains = (await passwords()) + (await boss.$$eval("main td, main h2", (all) => all.map((e) => e.textContent).join(" ")));
+  check("NG-Adm.7", "after signing out no password and no player stays on the page",
+    ["second-secret", "Zoe", "Grace"].every((part) => !remains.includes(part)), remains);
+
+  // Two windows of one browser, from review 1
+  await signIn(boss, "second-secret");
+  const windows = [];
+  for (const what of ["players", "games"]) {
+    const page = await boss.browserContext().newPage();
+    await page.goto(ADDRESS);
+    await page.waitForSelector("#start:not([hidden])");
+    await page.click("#to-admin");
+    await page.waitForSelector("#players:not([hidden])");
+    if (what === "games") await openGamesOf(page, "Zoe");
+    windows.push(page);
+  }
+  await boss.bringToFront();
+  await boss.click("#players .sign-out");
+  await boss.waitForSelector("#start:not([hidden])");
+  await windows[0].bringToFront();
+  await windows[0].click("#player-list button");
+  await wait(300);
+  check("NG-Adm.7, NG-Del.6", "after signing out, a second window does not open a player's games",
+    (await visible(windows[0], "#sign-in")) && (await deleteButtons(windows[0])) === 0);
+  await windows[1].bringToFront();
+  await windows[1].click("#games tr:first-child button");
+  await wait(300);
+  check("NG-Adm.7", "after signing out, a second window does not open the details of a game",
+    (await visible(windows[1], "#sign-in")) && !(await visible(windows[1], "#details")));
 
   check("Pages", "no script errors", errors.length === 0, errors.join("; "));
 } finally {

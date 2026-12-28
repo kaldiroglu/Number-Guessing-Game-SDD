@@ -5,6 +5,7 @@
 const state = {
   language: savedLanguage(),
   screen: "start",
+  visit: 0,               // grows with every change of the screen, see send()
   problem: null,          // code of the message at the top, for example "REPEATED_DIGIT"
   game: null,             // the game being played, as described in startGame()
   history: null,          // {player, games, details, backTo}
@@ -53,22 +54,34 @@ function minutesAndSeconds(millis) {
 
 // ---- Talking to the program
 
-/** Sends a request. Returns {ok, status, data}. Problems are returned as a code in data.error. */
+/**
+ * Sends a request. Returns {ok, status, data, late}. Problems are returned as a code in data.error.
+ * A reply is late if the person has left the screen meanwhile. It then belongs to nothing on the page.
+ */
 async function send(method, address, body) {
+  const visit = state.visit;
   try {
     const response = await fetch(address, {
       method,
       headers: body ? { "Content-Type": "application/json" } : {},
       body: body ? JSON.stringify(body) : undefined,
     });
-    return { ok: response.ok, status: response.status, data: await response.json() };
+    const data = await response.json();
+    return { ok: response.ok, status: response.status, data, late: visit !== state.visit };
   } catch {
-    return { ok: false, status: 0, data: { error: "CONNECTION" } };
+    return { ok: false, status: 0, data: { error: "CONNECTION" }, late: visit !== state.visit };
   }
 }
 
 function show(screen) {
   state.screen = screen;
+  state.visit++;
+  for (const field of document.querySelectorAll("input[type=password]")) {
+    field.value = ""; // The next person at this computer must not find a password.
+  }
+  for (const submit of document.querySelectorAll("[type=submit]")) {
+    submit.disabled = false; // It may still wait for a reply that belongs to the screen before.
+  }
   state.problem = null;
   state.passwordChanged = false;
   render();
@@ -106,6 +119,9 @@ async function startGame() {
 async function submitGuess() {
   const game = state.game;
   const reply = await send("POST", `/api/games/${game.id}/guesses`, { guess: $("guess").value.trim() });
+  if (reply.late) {
+    return;
+  }
   if (reply.status === 400) {
     game.lastGuessAt = performance.now(); // An invalid guess restarts the time limit too.
     showProblem(reply);
@@ -123,11 +139,17 @@ async function giveUp() {
 
 /** Takes over what the program says about the game. 409 means that the game had already ended. */
 function updateGame(reply) {
+  if (reply.late || state.game.result) {
+    return;
+  }
   if (!reply.ok && reply.status !== 409) {
     showProblem(reply);
     return;
   }
   const game = state.game;
+  if (reply.data.turns.length < game.turns.length) {
+    return; // Two replies have overtaken each other. The page already shows the newer one.
+  }
   if (reply.data.turns.length > game.turns.length) {
     game.lastGuessAt = performance.now();
   }
@@ -157,7 +179,13 @@ async function tick() {
 // ---- Use case 2: see my history
 
 async function showHistory(name, backTo) {
+  if (backTo === "players" && !(await loadPlayers())) {
+    return;
+  }
   const reply = await send("GET", "/api/history?name=" + encodeURIComponent(name));
+  if (reply.late) {
+    return;
+  }
   if (!reply.ok) {
     showProblem(reply);
     return;
@@ -167,7 +195,13 @@ async function showHistory(name, backTo) {
 }
 
 async function showDetails(id) {
+  if (openedByAdmin(state.history) && !(await loadPlayers())) {
+    return;
+  }
   const reply = await send("GET", "/api/history/" + encodeURIComponent(id));
+  if (reply.late) {
+    return;
+  }
   if (!reply.ok) {
     showProblem(reply);
     return;
@@ -180,15 +214,29 @@ async function showDetails(id) {
 // ---- Use case 3: see all history
 
 async function showPlayers() {
+  if (await loadPlayers()) {
+    show("players");
+  }
+}
+
+/**
+ * Loads the list of players. Every page of the admin starts with this, because the program sends the
+ * list only to a signed-in admin, who may have signed out in another window. Returns false if the
+ * page must not be opened.
+ */
+async function loadPlayers() {
   const reply = await send("GET", "/api/admin/players");
+  if (reply.late) {
+    return false;
+  }
   if (reply.status === 401) {
     askForPassword();
   } else if (!reply.ok) {
     showProblem(reply);
   } else {
     state.players = reply.data.players;
-    show("players");
   }
+  return reply.ok;
 }
 
 function askForPassword() {
@@ -198,6 +246,9 @@ function askForPassword() {
 
 async function signIn() {
   const reply = await send("POST", "/api/admin/sign-in", { password: $("password").value });
+  if (reply.late) {
+    return;
+  }
   $("password").value = "";
   if (reply.ok) {
     await showPlayers();
@@ -211,10 +262,13 @@ async function changePassword() {
     current: $("current-password").value,
     replacement: $("new-password").value,
   });
+  if (reply.late) {
+    return;
+  }
+  $("current-password").value = "";
+  $("new-password").value = "";
   state.passwordChanged = reply.ok;
   if (reply.ok) {
-    $("current-password").value = "";
-    $("new-password").value = "";
     state.problem = null;
     render();
   } else {
@@ -225,11 +279,22 @@ async function changePassword() {
 async function signOut() {
   const reply = await send("POST", "/api/admin/sign-out", {});
   if (reply.ok) {
-    state.players = [];
-    state.history = null;
+    forgetGames();
     show("start");
   } else {
     showProblem(reply);
+  }
+}
+
+/** Removes the players and their games also from the hidden parts of the page. */
+function forgetGames() {
+  state.players = [];
+  state.history = null;
+  for (const id of ["player-list", "games", "details-turns"]) {
+    fillTable(id, []);
+  }
+  for (const id of ["history-title", "details-title", "question-title", "question-game"]) {
+    $(id).textContent = "";
   }
 }
 
@@ -251,13 +316,16 @@ async function deleteAfterQuestion() {
   ask(null);
   const reply = await send("DELETE", game ? "/api/admin/games/" + encodeURIComponent(game.id)
     : "/api/admin/players?name=" + encodeURIComponent(player));
+  if (reply.late) {
+    return;
+  }
   if (reply.status === 401) {
     askForPassword();
   } else if (!reply.ok) {
     showProblem(reply);
   } else {
     await showHistory(player, "players");
-    if (state.history.games.length === 0) {
+    if (state.screen === "history" && state.history.games.length === 0) {
       await showPlayers();
     }
   }
