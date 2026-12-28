@@ -106,6 +106,17 @@ class GameServerTest {
     }
 
     @Test
+    @DisplayName("NG-Start.2, D30: a name with terminal commands is refused")
+    void refusesANameWithTerminalCommands() {
+        // JSON writes the invisible character ESC as \\u001b. The rest means: one line up, erase the line.
+        Reply reply = post("/api/games", """
+                {"name": "\\u001b[1A\\u001b[2KBob", "timeLimitSeconds": 60}""");
+
+        assertEquals(400, reply.status());
+        assertEquals("NAME_LENGTH", reply.error());
+    }
+
+    @Test
     @DisplayName("NG-Start.3: a player keeps the spelling used first")
     void keepsTheFirstSpelling() {
         win(startGame("Ada"));
@@ -313,6 +324,21 @@ class GameServerTest {
             // The random id of the game could contain these digits by chance.
             assertFalse(reply.text().replace(id, "").contains("5174"), reply.text());
         }
+    }
+
+    @Test
+    @DisplayName("NG-End.4, D32: with the flag too, a late page still gets the ending after the time limit")
+    void aLessonGameCanBeShownAfterItsEnd() throws Exception {
+        startLesson();
+        String id = startGame("Ada");
+        clock.advanceSeconds(60);
+        Thread.sleep(1500); // Once a second, the server ends the games whose time limit has passed.
+
+        for (Reply reply : List.of(get("/api/games/" + id), guess(id, "1234"))) {
+            assertEquals("ABANDONED", reply.body().path("result").asString(""), reply.text());
+            assertEquals("5174", reply.body().path("secret").asString(""));
+        }
+        assertEquals(List.of(), idsOf("Ada"));
     }
 
     // ---- History

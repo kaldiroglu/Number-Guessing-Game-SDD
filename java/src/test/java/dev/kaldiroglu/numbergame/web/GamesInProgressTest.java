@@ -87,6 +87,32 @@ class GamesInProgressTest {
     }
 
     @Test
+    @DisplayName("NG-End.4, D32: in a lesson, an ended game can still be shown for 10 minutes, and not longer")
+    void keepsAnEndedLessonGameForAWhile() {
+        TestClock clock = new TestClock();
+        games = new GamesInProgress(history, clock, () -> new GameNumber("5174"), true);
+        Game givenUp = startGame();
+        Game abandoned = startGame();
+        clock.advanceSeconds(60);
+        givenUp.giveUp();
+        games.endExpiredGames();
+        assertEquals(List.of(true, true), canBeShown(givenUp, abandoned));
+
+        clock.advanceSeconds(10 * 60 - 1);
+        games.endExpiredGames();
+        assertEquals(List.of(true, true), canBeShown(givenUp, abandoned));
+
+        clock.advanceSeconds(1);
+        games.endExpiredGames();
+        assertEquals(List.of(false, false), canBeShown(givenUp, abandoned));
+        assertEquals(List.of(), history.gamesOf(ADA));
+    }
+
+    private List<Boolean> canBeShown(Game... ended) {
+        return Stream.of(ended).map(game -> games.find(game.id()).isPresent()).toList();
+    }
+
+    @Test
     @DisplayName("NG-Del.1: a game that is deleted right after its end does not come back")
     void doesNotSaveADeletedGameAgain() {
         Game game = startGame();
