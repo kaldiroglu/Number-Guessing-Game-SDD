@@ -61,6 +61,7 @@
   "problem.NOT_FOUR_DIGITS": "Tam olarak 4 rakam girin.",
   "problem.STARTS_WITH_ZERO": "Sayı 0 ile başlayamaz.",
   "problem.REPEATED_DIGIT": "4 rakamın hepsi farklı olmalı.",
+  "problem.SAME_AS_LAST_GUESS": "Bu, son tahmininizle aynı. En az bir rakamı değiştirin.",
   "problem.NAME_LENGTH": "1 ile 30 karakter arasında bir ad girin.",
   "problem.TIME_LIMIT": "10 ile 600 arasında bir tam sayı girin.",
   "problem.WRONG_PASSWORD": "Parola yanlış.",

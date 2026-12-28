@@ -75,6 +75,9 @@ public final class Game {
         }
 
         GameNumber guess = new GameNumber(input);
+        if (isLastGuess(guess)) {
+            return new GuessOutcome.Refused(NumberProblem.SAME_AS_LAST_GUESS);
+        }
         Turn turn = new Turn(guess, secret.answerTo(guess), Duration.between(lastAnswerAt, now));
         turns.add(turn);
         lastAnswerAt = now;
@@ -110,6 +113,11 @@ public final class Game {
     /** Returns the finished game, or nothing while the game is being played. */
     public synchronized Optional<FinishedGame> finished() {
         return Optional.ofNullable(finished);
+    }
+
+    /** Only a guess that got an answer is a turn, so an invalid guess in between changes nothing. */
+    private boolean isLastGuess(GameNumber guess) {
+        return !turns.isEmpty() && turns.getLast().guess().equals(guess);
     }
 
     private void end(Result result, Instant endedAt) {
