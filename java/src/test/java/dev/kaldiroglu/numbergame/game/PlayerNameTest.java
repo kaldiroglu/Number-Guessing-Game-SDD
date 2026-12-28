@@ -46,4 +46,11 @@ class PlayerNameTest {
         assertFalse(PlayerName.isAllowed("a".repeat(31)));
         assertThrows(IllegalArgumentException.class, () -> new PlayerName(""));
     }
+
+    @Test
+    @DisplayName("NG-Start.2, NG-His.1: half of a character, which no file can hold, is not a name")
+    void refusesHalfACharacter() {
+        assertTrue(PlayerName.isAllowed("Ada \uD83D\uDE00"));
+        assertFalse(PlayerName.isAllowed("Ada \uD83D"));
+    }
 }

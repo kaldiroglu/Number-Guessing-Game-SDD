@@ -13,6 +13,7 @@ import dev.kaldiroglu.numbergame.game.Result;
 import dev.kaldiroglu.numbergame.game.Turn;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -126,6 +127,46 @@ class GameHistoryTest {
         assertEquals(1, warnings.size());
         assertTrue(warnings.getFirst().contains("line 2"), warnings.getFirst());
         assertEquals(List.of("3", "1"), open().gamesOf(ADA).stream().map(FinishedGame::id).toList());
+    }
+
+    @Test
+    @DisplayName("NG-His.2: a damaged letter costs only its own line, also when a player is deleted")
+    void survivesADamagedLetter() throws IOException {
+        GameHistory history = open();
+        history.save(game("1", "Ada", Result.WON, 80));
+        history.save(game("2", "Işıl", Result.WON, 80));
+        history.save(game("3", "Grace", Result.WON, 80));
+        byte[] bytes = Files.readAllBytes(file);
+        // The letter ş takes two bytes in the file. The second one is damaged here.
+        int damaged = new String(bytes, StandardCharsets.ISO_8859_1).indexOf('\u00c5') + 1;
+        bytes[damaged] = 'x';
+        Files.write(file, bytes);
+
+        GameHistory reopened = open();
+        assertEquals(List.of(ADA, GRACE), reopened.players());
+        assertEquals(1, warnings.size());
+        assertTrue(warnings.getFirst().contains("line 2"), warnings.getFirst());
+
+        String damagedLine = Files.readString(file, StandardCharsets.ISO_8859_1).lines().toList().get(1);
+        reopened.deleteGamesOf(ADA);
+        assertEquals(damagedLine, Files.readString(file, StandardCharsets.ISO_8859_1).lines().toList().getFirst());
+        assertEquals(List.of(GRACE), open().players());
+    }
+
+    @Test
+    @DisplayName("NG-His.1: after a save that failed in the middle of a line, the next game is saved")
+    void savesAfterHalfALine() throws IOException {
+        GameHistory history = open();
+        history.save(game("1", "Ada", Result.WON, 80));
+        assertTrue(file.toFile().setReadOnly());
+        assertThrows(UncheckedIOException.class, () -> history.save(game("2", "Ada", Result.WON, 80)));
+        assertTrue(file.toFile().setWritable(true));
+        // What a full disk can leave behind.
+        Files.writeString(file, "{\"id\":\"2\",\"pla", StandardOpenOption.APPEND);
+
+        history.save(game("3", "Ada", Result.WON, 80));
+
+        assertEquals(List.of("3", "1"), idsOf(open(), ADA));
     }
 
     @Test

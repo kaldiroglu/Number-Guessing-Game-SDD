@@ -5,6 +5,9 @@ import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -25,7 +28,7 @@ public final class GameHistory {
     private final Path file;
     private final JsonMapper json = JsonMapper.shared();
     private final List<FinishedGame> games = new ArrayList<>();
-    /** True if the file ends with an incomplete line, so that the next game needs a new line. */
+    /** True if the file may end with an incomplete line, so that the next game needs a new line. */
     private boolean endsInsideALine;
 
     /**
@@ -46,7 +49,7 @@ public final class GameHistory {
     }
 
     private void read(Consumer<String> warnings) throws IOException {
-        String text = Files.readString(file);
+        String text = fileContent();
         endsInsideALine = !text.isEmpty() && !text.endsWith("\n");
         int lineNumber = 0;
         for (String line : text.lines().toList()) {
@@ -63,11 +66,21 @@ public final class GameHistory {
         }
     }
 
-    /** The game in this line of the file, or nothing if the line is not a complete game. */
+    /**
+     * The content of the file with one character for each byte. Reading it as UTF-8 here would fail for
+     * the whole file if one letter were damaged. This way, gameIn() finds the damage in its own line.
+     */
+    private String fileContent() throws IOException {
+        return Files.readString(file, StandardCharsets.ISO_8859_1);
+    }
+
+    /** The game in this line of fileContent(), or nothing if the line is not a complete game. */
     private Optional<FinishedGame> gameIn(String line) {
         try {
-            return Optional.of(json.readValue(line, SavedGame.class).toFinishedGame());
-        } catch (RuntimeException e) {
+            byte[] bytes = line.getBytes(StandardCharsets.ISO_8859_1);
+            String text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+            return Optional.of(json.readValue(text, SavedGame.class).toFinishedGame());
+        } catch (CharacterCodingException | RuntimeException e) {
             return Optional.empty();
         }
     }
@@ -78,6 +91,7 @@ public final class GameHistory {
             Files.writeString(file, endsInsideALine ? "\n" + line : line,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
+            endsInsideALine = true; // A full disk, for example, can leave half a line behind.
             throw new UncheckedIOException("Cannot save the game in " + file, e);
         }
         endsInsideALine = false;
@@ -105,13 +119,13 @@ public final class GameHistory {
         Path newFile = file.resolveSibling(file.getFileName() + ".new");
         try {
             StringBuilder staying = new StringBuilder();
-            for (String line : Files.readString(file).lines().toList()) {
+            for (String line : fileContent().lines().toList()) {
                 // A line that cannot be read stays, because nobody knows whose game it was.
                 if (gameIn(line).filter(chosen).isEmpty()) {
                     staying.append(line).append('\n');
                 }
             }
-            Files.writeString(newFile, staying);
+            Files.writeString(newFile, staying, StandardCharsets.ISO_8859_1);
             Files.move(newFile, file, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot delete games in " + file, e);

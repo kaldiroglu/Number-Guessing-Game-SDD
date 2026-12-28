@@ -1,5 +1,6 @@
 package dev.kaldiroglu.numbergame.game;
 
+import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 
 /** The name by which a player is known. Spaces at both ends are removed. */
@@ -9,14 +10,16 @@ public record PlayerName(String text) {
 
     public PlayerName {
         if (!isAllowed(text)) {
-            throw new IllegalArgumentException("A name has 1 to " + MAX_LENGTH + " characters");
+            throw new IllegalArgumentException("A name has 1 to " + MAX_LENGTH + " complete characters");
         }
         text = text.strip();
     }
 
     public static boolean isAllowed(String input) {
         String name = input.strip();
-        return !name.isEmpty() && name.codePointCount(0, name.length()) <= MAX_LENGTH;
+        // Some characters, such as emoji, have two halves in Java. A file cannot hold only one of them.
+        boolean complete = StandardCharsets.UTF_8.newEncoder().canEncode(name);
+        return complete && !name.isEmpty() && name.codePointCount(0, name.length()) <= MAX_LENGTH;
     }
 
     /**
