@@ -4,8 +4,9 @@
 **Created:** 2026-12-27
 
 Status: accepted together with the plan, 2026-12-27. The changes for version 2 (class diagram 3,
-sequence diagrams 5 and 7) were accepted with the second plan, 2026-12-28. The diagrams show the
-design that `java/plan/plan.md` and `java/plan/plan-2-delete-games.md` describe. If the code turns out
+sequence diagrams 5 and 7) were accepted with the second plan, 2026-12-28, and those for version 3
+(class diagrams 2 and 3, sequence diagrams 1 to 3) with plans 3 and 4, 2026-12-28. The diagrams show
+the design that the files in `java/plan/` describe. If the code turns out
 differently, the diagram is updated in the same commit.
 
 ## How to read them

@@ -34,6 +34,9 @@ loop every second
     GamesInProgress -> GameHistory : save(finishedGame)
   end
 end
+note over GamesInProgress, GameHistory
+  With --show-secret, GamesInProgress saves nothing (NG-Show.4).
+end note
 note over GamesInProgress, Game
   This runs in the program, not on the page,
   so it also works when the browser is closed (D11).

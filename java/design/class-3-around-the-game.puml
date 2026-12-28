@@ -12,6 +12,7 @@ package "numbergame" {
     + port : int
     + dataFolder : Path
     + resetAdminPassword : boolean
+    + showSecret : boolean
     + {static} parse(args : String[]) : Options
   }
   class FolderLock {
@@ -30,6 +31,7 @@ package "web" {
   }
   class GamesInProgress {
     - unsaved : Map<String, FinishedGame>
+    - showSecret : boolean
     + start(player : PlayerName, timeLimit : Duration) : Game
     + find(id : String) : Optional<Game>
     + endExpiredGames() : void
@@ -92,7 +94,7 @@ GameServer *--> AdminSessions
 GameServer --> GameHistory
 GameServer --> AdminPassword
 GamesInProgress o--> Game : holds many
-GamesInProgress --> GameHistory : saves ended games,\nagain and again if necessary
+GamesInProgress --> GameHistory : saves ended games,\nagain and again if necessary,\nbut not with --show-secret
 GameHistory ..> FinishedGame : saves and reads
 GameHistory ..> BestGame : finds records with
 AdminPassword ..> PasswordChange : returns

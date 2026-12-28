@@ -9,6 +9,7 @@ participant GamesInProgress
 participant GameHistory
 participant "GameNumber" as GameNumber
 participant "game : Game" as Game
+participant "Host's window" as Window
 
 Player -> Page : enters a name and a time limit,\npresses "Start game"
 Page -> GameServer : POST /api/games\n{name, timeLimitSeconds}
@@ -28,9 +29,12 @@ else both are allowed
   create Game
   GamesInProgress -> Game : new Game(player, secret, timeLimit, clock, ...)
   note right of Game : The clock starts here\n(NG-Time.1).
+  opt the program was started with --show-secret (NG-Show.1, NG-Show.2)
+    GamesInProgress -> Window : "Ada started a game. The secret is 5174."
+  end
   GamesInProgress --> GameServer : game
   GameServer --> Page : 201 {id, player, yourBest, bestOfAll}
   note right of Page : The reply does not contain\nthe secret (NG-Sec.3).
-  Page --> Player : shows the records, the clock\nand the guess box
+  Page --> Player : shows the records, the clock\nand four empty places
 end
 @enduml

@@ -24,21 +24,22 @@ maintenance. In the playbook, each stage ends by saving a file, and the next sta
 it. A person approves each file before the next stage starts. Each approval is one git commit, so
 the git history shows what was decided and when.
 
-Version 1 is the game. Version 2 lets the admin delete saved games.
+Version 1 is the game. Version 2 lets the admin delete saved games. In version 3, the player enters the
+digits of a guess in any order, and the host can show the secret to new learners.
 
-| Stage | Question it answers | File | Version 1 | Version 2 |
-|---|---|---|---|---|
-| 1. Plan | What do we want, and why? | in `intent/` | accepted 2026-12-27 | accepted 2026-12-28 |
-| 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 |
-| 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 |
-| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 |
-| 5. Deploy | Is it good enough to release? | `REVIEW.md`, then the findings in `review/` | reviewed together with version 2 | reviewed 2026-12-28, all findings corrected; accepted for release by the author 2026-12-28 |
-| 6. Maintain | What did we learn from using it? | the next intent | playing it led to version 2 | not started |
+| Stage | Question it answers | File | Version 1 | Version 2 | Version 3 |
+|---|---|---|---|---|---|
+| 1. Plan | What do we want, and why? | in `intent/` | accepted 2026-12-27 | accepted 2026-12-28 | two intents, accepted 2026-12-28 |
+| 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 | accepted 2026-12-28 |
+| 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 | two plans, accepted 2026-12-28; being built |
+| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 | not started |
+| 5. Deploy | Is it good enough to release? | `REVIEW.md`, then the findings in `review/` | reviewed together with version 2 | reviewed 2026-12-28, all findings corrected; accepted for release by the author 2026-12-28 | not started |
+| 6. Maintain | What did we learn from using it? | the next intent | playing it led to version 2 | playing it led to version 3 | not started |
 
 ### New files and updated files
 
-A new request goes through the stages again. The first request is `intent/intent.md`, and the second
-one is `intent/intent-2-delete-games.md`.
+A new request goes through the stages again. The first request is `intent/intent.md`, and every
+later one has a number, for example `intent/intent-2-delete-games.md`.
 
 | File | What it describes | When a new request comes |
 |---|---|---|

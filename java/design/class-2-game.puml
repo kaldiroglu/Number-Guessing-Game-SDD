@@ -30,6 +30,7 @@ enum NumberProblem {
   NOT_FOUR_DIGITS
   STARTS_WITH_ZERO
   REPEATED_DIGIT
+  SAME_AS_LAST_GUESS
 }
 
 class Answer <<record>> {
