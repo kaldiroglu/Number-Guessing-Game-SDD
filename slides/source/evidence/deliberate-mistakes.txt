@@ -1,0 +1,38 @@
+The 14 mistakes that were made in the program on purpose, on copies, on 2026-12-28.
+"PASS" means that the tests did not notice the mistake.
+
+BEFORE, by the reviewer:
+Adm.1 server starts before the password is set => maven PASS | browser PASS
+Adm.6 --reset-admin-password ignored by Main => maven PASS | browser PASS
+Host.1 no address for other devices => maven PASS | browser PASS
+Host.1 port in use: Main prints wrong text => maven PASS | browser PASS
+Sec.2 Main always uses the same secret => maven PASS | browser PASS
+Time.2/His.1 save drops nothing: history time wrong unit => maven FAIL
+Rec.2 tries only => maven FAIL
+Del.6 delete game without requireAdmin => maven FAIL
+Adm.3/His.4 details page shows no answer and no time => maven PASS | browser PASS
+His.3 list shows wrong tries and time => maven PASS | browser PASS
+Adm.7 no Sign out on the history page => maven PASS | browser PASS
+Lang.3 switching restarts the page's time limit => maven PASS | browser PASS
+Lang.2 invalid-guess message stays English => maven PASS | browser PASS
+Start.6/Lang.1 no switch on admin pages => maven PASS | browser PASS
+
+AFTER the corrections, by the Claude session that built the game:
+Adm.1 server starts before the password is set => maven FAIL GameServerTest.deletesOneGame; MainTest.waitsForThePassword
+Adm.6 --reset-admin-password ignored by Main => maven FAIL MainTest.replacesADamagedPassword; MainTest.resetsThePassword
+Host.1 no address for other devices => maven FAIL GameServerTest.savesAnAbandonedGameWithoutTheBrowser
+Host.1 port in use: Main prints wrong text => maven FAIL MainTest.explainsAPortInUse; MainTest.noticesAPortUsedOnThisComputer
+Sec.2 Main always uses the same secret => maven FAIL MainTest.choosesDifferentSecrets
+Time.2/His.1 save drops nothing: history time wrong unit => maven FAIL GameHistoryTest.keepsGamesAfterARestart
+Rec.2 tries only => maven FAIL BestGameTest.choosesAsInTheSpec; GameHistoryTest.findsTheRecords
+Del.6 delete game without requireAdmin => maven FAIL GameServerTest.refusesToDeleteForOthers
+Adm.3/His.4 details page shows no answer and no time => maven PASS | browser FAIL FAIL  NG-His.4: the details show each guess with its answer and time  (seen: 1,1234,,)
+His.3 list shows wrong tries and time => maven PASS | browser FAIL FAIL  NG-His.3: the list shows the number, the tries and the total time  (seen: 6752, , ; You found 6752 in 8 tries and 0:03
+Adm.7 no Sign out on the history page => maven PASS | browser FAIL FAIL  NG-Adm.7: the admin can sign out from the history too  (seen: )
+Lang.3 switching restarts the page's time limit => maven PASS | browser FAIL FAIL  NG-Lang.3: guesses, typed digits and clock are kept  (seen: )
+Lang.2 invalid-guess message stays English => maven PASS | browser FAIL FAIL  NG-Lang.2: a message about a wrong guess is in Turkish too  (seen: All 4 digits must be different.)
+Start.6/Lang.1 no switch on admin pages => maven PASS | browser FAIL FAIL  NG-Lang.1: every page has the language switch  (seen: sign-in)
+
+The line "no address for other devices" failed for another reason, in a test that has nothing to do with it.
+The new test for it was too weak. It was corrected and tried again:
+Host.1 no address for other devices => maven FAIL MainTest.showsTheAddressesForOtherDevices

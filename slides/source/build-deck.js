@@ -44,6 +44,7 @@ pres.defineSlideMaster({
 const claims = [];
 let page = 0;
 const V1 = "5258178"; // the last commit of version 1; the pages about version 1 are checked against it
+const V2 = "3cf38f0"; // the commit with which the author accepted version 2
 /** Records that this text is on the current slide and must be found in the source file, now or in the commit "at". */
 function fact(text, source, at) {
   claims.push({ slide: page, text, source, at });
@@ -90,7 +91,7 @@ function table(s, header, rows, x, y, w, colW, options = {}) {
 const bullets = (items) => items.map((item, i) => ({ text: item, options: { bullet: { indent: 16 }, breakLine: i < items.length - 1, paraSpaceAfter: 8 } }));
 const picture = (s, file, alt, x, y, w, h) =>
   s.addImage({ path: path.join(HERE, "images", file), altText: alt, x, y, w, h, objectName: named("Picture") });
-const [INTENT, SPEC, PLAN, PLAN2, REVIEW, README, MSG] = ["intent/intent.md", "spec/spec.md", "java/plan/plan.md", "java/plan/plan-2-delete-games.md", "REVIEW.md", "README.md", "slides/source/evidence/author-messages.txt"];
+const [INTENT, SPEC, PLAN, PLAN2, REVIEW, REVIEW1, README, MSG] = ["intent/intent.md", "spec/spec.md", "java/plan/plan.md", "java/plan/plan-2-delete-games.md", "REVIEW.md", "review/review-1.md", "README.md", "slides/source/evidence/author-messages.txt"];
 
 // ---- Starting point
 const [S0, S1, S2, S3, S4, SV, S6, S5] = ["Starting point", "Stage 1: Plan", "Stage 2: Design", "Stage 3: Build", "Stage 4: Test", "Version 2", "Stage 5: Deploy", "Summary"];
@@ -497,7 +498,7 @@ page++;
     text(s, label, 1.75 + i * 4.1, 5.15, 2.7, 0.95, { fontSize: 16, valign: "middle" });
   });
   text(s, "Of the 10 added: 2 without a mark (the author), 1 with (*) (completed by Claude), 7 with * (noticed by Claude)", 0.6, 6.25, 12.1, 0.35, { fontSize: 15 });
-  claims.push({ slide: page, unchanged: 48, added: 10, from: V1 }, { slide: page, counts: { none: 15, "(*)": 10, "*": 33 } });
+  claims.push({ slide: page, unchanged: 48, added: 10, from: V1, to: V2 }, { slide: page, counts: { none: 15, "(*)": 10, "*": 33 }, at: V2 });
 }
 {
   const s = slide(SV, "Version 2: Design", "The author's question about NG-Del.6",
@@ -555,7 +556,7 @@ page++;
     text(s, n, 0.6 + i * 4.1, 4.95, 3.9, 0.95, { fontSize: 54, bold: true, color: C.text2, valign: "middle" });
     text(s, label, 0.6 + i * 4.1, 5.95, 3.9, 0.4, { fontSize: 16 });
   });
-  claims.push({ slide: page, text: "50 ok, 0 failed", source: RUNS, hidden: true }, { slide: page, coverage: 58 });
+  claims.push({ slide: page, text: "50 ok, 0 failed", source: RUNS, hidden: true }, { slide: page, coverage: 58, at: V2 });
 }
 
 // ---- Stage 5
@@ -588,20 +589,65 @@ page++;
   claims.push({ slide: page, text: "The reviewer changes nothing", source: REVIEW, hidden: true }, { slide: page, text: "The author decides about every finding", source: REVIEW, hidden: true });
 }
 
+{
+  const s = slide(S6, S6, "review-1.md: what the reviewer found",
+    "Open review/review-1.md. Every finding has an example with real steps, a proposal and the author's decision. Before the findings were shown to the author, the Claude session that had built the game repeated the experiments. All of them happened again.\n\nThe author decided about all findings with one message: 'yup, I agree with all your suggestions'.\n\nFinding 11b is different from the others. The game stayed as it was, and the spec got an exception, because Cancel is one click away. A review can also show that the spec is wrong.\n\nAsk the class why these findings have something in common. Most of them are about moments when something goes wrong: a full disk, a slow connection, a damaged file.");
+  table(s, ["#", "Pass", "What happens", "Decision"], [
+    ["1", "Bugs", fact("A game that cannot be saved at once is lost for good.", REVIEW1), "correct it"],
+    ["2", "Bugs", fact("One damaged byte in the saved games stops the whole program from starting.", REVIEW1), "correct it"],
+    ["4", "Security", fact("The admin password can stay on the page after signing out.", REVIEW1), "correct it"],
+    ["5", "Bugs", fact("A late reply changes the wrong game or opens the wrong page.", REVIEW1), "correct it"],
+    ["8", "Compliance", fact("A second window still shows the Delete buttons after signing out.", REVIEW1), "correct it"],
+    ["11b", "Compliance", fact("The language cannot be switched while the question before a deletion is open.", REVIEW1), "change the spec"],
+  ], 0.6, 1.65, 12.1, [0.8, 1.7, 7.5, 2.1], { fontSize: 16, rowH: [0.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, [{ text: fact("11 Important findings and 5 nits.", REVIEW1) + " ", options: { bold: true, color: C.text2 } }, { text: "Six of them are shown here." }], 0.6, 6.0, 12.1, 0.4, { fontSize: 20 });
+  claims.push({ slide: page, text: "yup, I agree with all your suggestions", source: MSG, hidden: true }, { slide: page, text: "Every one of them happened again.", source: REVIEW1, hidden: true });
+}
+{
+  const s = slide(S6, S6, "Finding 2: one damaged letter stopped the program",
+    "In the file, most English letters take one byte, and the Turkish letter ş takes two. If a copy or a save stops between these two bytes, half a letter is left.\n\nThe plan of version 1 had promised that the other games still load, and a test checked it. But the test cut the line between two letters. The reviewer cut it inside a letter.\n\nThe reason: the program read the whole file as one text, and reading failed at the damaged place. Now it reads each line separately. The test is survivesADamagedLetter in GameHistoryTest.\n\nAsk the class for other data that would find the same mistake.");
+  const lines = [["a game of Ada", GREEN], ["a game of Grace", GREEN], ["a game of Işıl, cut inside the ş", RED]];
+  [["Before", 0.6], ["After the correction", 6.8]].forEach(([title, x], side) => {
+    panel(s, x, 1.7, 5.9, 3.35);
+    text(s, title, x + 0.3, 1.9, 5.3, 0.4, { bold: true, fontSize: 20, color: side ? GREEN : RED });
+    lines.forEach(([line], i) => text(s, `line ${i + 1}: ${line}`, x + 0.3, 2.5 + i * 0.42, 5.3, 0.38, { fontSize: 17, color: i === 2 ? RED : C.text1 }));
+    text(s, side ? "Line 3 is skipped with a message. The games of Ada and Grace are there." : "The program does not start. Nobody can play or see a game.", x + 0.3, 4.0, 5.3, 0.8, { fontSize: 17, bold: true });
+  });
+  text(s, [{ text: "The plan had promised: ", options: { bold: true } }, { text: "“" + fact("An incomplete last line is reported and skipped; the other games still load.", PLAN) + "”" }], 0.6, 5.4, 12.1, 0.4, { fontSize: 17 });
+  text(s, "A test checked this, but only with a line cut between two letters.", 0.6, 5.95, 12.1, 0.45, { fontSize: 20, bold: true, color: C.text2 });
+  claims.push({ slide: page, text: "survivesADamagedLetter", source: "java/src/test/java/dev/kaldiroglu/numbergame/history/GameHistoryTest.java", hidden: true }, { slide: page, text: "the last line is cut in the middle of the letter ş, which takes two bytes", source: REVIEW1, hidden: true });
+}
+{
+  const s = slide(S6, S6, "Deliberate mistakes show what the tests do not check",
+    "The reviewer made 14 mistakes in a copy of the program, one at a time, and ran all tests after each one. If the tests still pass, nobody checks that behavior. The tests noticed 3 of the 14.\n\nThe game was correct in these places. Only the checks were missing. If somebody had broken the behavior later, no test would have failed.\n\nAfter the corrections, the same 14 mistakes were made again. One new test was itself too weak and was corrected too. All results are in slides/source/evidence/deliberate-mistakes.txt.\n\nThis method has a name: mutation testing. An exercise: let the class break one line of the game and see whether a test fails.");
+  const M = "slides/source/evidence/deliberate-mistakes.txt";
+  const yes = () => ({ text: "noticed", options: { bold: true, color: GREEN } });
+  const mistakes = [["Every game has the same secret", 0, "Sec.2 Main always uses the same secret"], ["The details of a game show no answers and no times", 0, "Adm.3/His.4 details page shows no answer and no time"], ["The option to reset the admin password does nothing", 0, "Adm.6 --reset-admin-password ignored by Main"],
+    ["The sign-in page has no language switch", 0, "Start.6/Lang.1 no switch on admin pages"], ["A game can be deleted without signing in", 1, "Del.6 delete game without requireAdmin"]];
+  table(s, ["Mistake made on purpose", "Before the review", "After the corrections"], mistakes.map(([m, before]) => [m, before ? yes() : { text: "not noticed", options: { bold: true, color: RED } }, yes()]), 0.6, 1.65, 12.1, [6.9, 2.5, 2.7], { fontSize: 17, rowH: [0.4, 0.52, 0.52, 0.52, 0.52, 0.52] });
+  mistakes.forEach(([, before, line]) => claims.push({ slide: page, text: `${line} => maven ${before ? "FAIL" : "PASS | browser PASS"}`, source: M, hidden: true }));
+  [["3 of 14", "noticed before the review"], ["14 of 14", "noticed after the corrections"], ["154 + 61", "Java tests and browser checks now"]].forEach(([n, label], i) => {
+    text(s, n, 0.6 + i * 4.1, 5.0, 3.9, 0.9, { fontSize: 44, bold: true, color: C.text2, valign: "middle" });
+    text(s, label, 0.6 + i * 4.1, 5.95, 3.9, 0.4, { fontSize: 16 });
+  });
+  claims.push({ slide: page, mistakes: [3, 14] }, { slide: page, text: "After all corrections: Tests run: 154, Failures: 0", source: "slides/source/evidence/test-runs.txt", hidden: true }, { slide: page, text: "61 ok, 0 failed", source: "slides/source/evidence/test-runs.txt", hidden: true });
+}
+
 // ---- Summary
 {
   const s = slide(S5, S5, "The git history shows who approved what, and when",
     "Show it live: git log --reverse --oneline. Every accepted file and every build step is one commit.\n\nVersion 1 and version 2 have the same pattern: intent, spec, plan, steps. The long time before the first plan was the author's reading and questions, not Claude's work.\n\nThe mistakes on page 18 are not in this list, because those commits were removed.");
   const commits = [["12-27 01:05", "e752d94", "Stage 1: accept the intent for the Number Guessing Game"], ["12-27 01:24", "30482df", "Stage 2: accept the specification for the Number Guessing Game"], ["12-27 16:58", "4ddde13", "Stage 3: accept the plan and the design diagrams for the Java version"],
-    ["12-27 17:05", "f93149e", "Step 7: the web server"], ["12-27 18:01", "d2c8e8c", "Step 8: the pages in English and Turkish, checked in a real browser"],
-    ["12-28 11:20", "3129b9d", "Intent 2: accept that the admin can delete saved games"], ["12-28 12:04", "1d45964", "Stage 2, version 2: accept the requirements for deleting saved games"], ["12-28 12:09", "2a4f55b", "Stage 3, version 2: accept the plan and the diagrams for deleting saved games"], ["12-28 12:15", "f00c403", "Version 2, step 3: delete and sign out on the admin's pages, in both languages"]];
+    ["12-27 18:01", "d2c8e8c", "Step 8: the pages in English and Turkish, checked in a real browser"],
+    ["12-28 11:20", "3129b9d", "Intent 2: accept that the admin can delete saved games"], ["12-28 12:04", "1d45964", "Stage 2, version 2: accept the requirements for deleting saved games"], ["12-28 12:09", "2a4f55b", "Stage 3, version 2: accept the plan and the diagrams for deleting saved games"], ["12-28 12:15", "f00c403", "Version 2, step 3: delete and sign out on the admin's pages, in both languages"],
+    ["12-28 12:49", "419c60d", "Stage 5: accept the rules for the review"], ["12-28 14:12", "64410fd", "Stage 5: the findings of review 1 and the author's decisions"]];
   commits.forEach(([time, hash, subject]) => claims.push({ slide: page, commit: { time, hash, subject } }));
-  table(s, ["Time", "Commit", "Message"], commits.map(([t, h, m]) => [t, { text: h, options: { fontFace: CODE } }, m]), 0.6, 1.65, 12.1, [1.7, 1.6, 8.8], { fontSize: 15, rowH: [0.4, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47], columns: { 0: { bold: true, color: GREEN } } });
+  table(s, ["Time", "Commit", "Message"], commits.map(([t, h, m]) => [t, { text: h, options: { fontFace: CODE } }, m]), 0.6, 1.65, 12.1, [1.7, 1.6, 8.8], { fontSize: 15, rowH: [0.4, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44], columns: { 0: { bold: true, color: GREEN } } });
   text(s, "A selection of the commits. The other steps are left out here.", 0.6, 6.5, 12.1, 0.3, { fontSize: 12, color: GRAY });
 }
 {
   const s = slide(S5, S5, "What the author did, and what Claude did",
-    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. Next, the author decides about each finding of the review. After that, using the game can lead to the next intent, as it did with version 2.");
+    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. The review is finished, and all its findings have been corrected. Next, the author decides whether the game is released. After that, using the game can lead to the next intent, as it did with version 2.");
   const col = (x, title, items, dark) => {
     panel(s, x, 1.7, 5.9, 3.0, dark ? C.text2 : C.background2);
     text(s, title, x + 0.3, 1.9, 5.3, 0.4, { bold: true, fontSize: 20, color: dark ? C.background1 : GREEN });
@@ -610,16 +656,16 @@ page++;
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Next steps in this project", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Stage 5: the author decides about each finding of the review.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
+  text(s, bullets(["Stage 5: the author decides whether the game is released.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
   const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "two requests: the game, and deleting saved games", "9, 26"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30"], ["java/plan/", "two plans: order of work, risks and proof", "16, 17, 31"],
-    ["CLAUDE.md", "the rules for this project", "19, 27"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35"]];
+    ["CLAUDE.md", "the rules for this project", "19, 27"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
-  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.8, 6.4, 1.9], { fontSize: 15, rowH: [0.4, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52, 0.52] });
+  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.8, 6.4, 1.9], { fontSize: 15, rowH: [0.4, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47] });
 }
 
 (async () => {

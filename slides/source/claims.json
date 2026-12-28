@@ -652,7 +652,8 @@
   "slide": 29,
   "unchanged": 48,
   "added": 10,
-  "from": "5258178"
+  "from": "5258178",
+  "to": "3cf38f0"
  },
  {
   "slide": 29,
@@ -660,7 +661,8 @@
    "none": 15,
    "(*)": 10,
    "*": 33
-  }
+  },
+  "at": "3cf38f0"
  },
  {
   "slide": 30,
@@ -719,7 +721,8 @@
  },
  {
   "slide": 33,
-  "coverage": 58
+  "coverage": 58,
+  "at": "3cf38f0"
  },
  {
   "slide": 34,
@@ -824,6 +827,119 @@
  },
  {
   "slide": 36,
+  "text": "A game that cannot be saved at once is lost for good.",
+  "source": "review/review-1.md"
+ },
+ {
+  "slide": 36,
+  "text": "One damaged byte in the saved games stops the whole program from starting.",
+  "source": "review/review-1.md"
+ },
+ {
+  "slide": 36,
+  "text": "The admin password can stay on the page after signing out.",
+  "source": "review/review-1.md"
+ },
+ {
+  "slide": 36,
+  "text": "A late reply changes the wrong game or opens the wrong page.",
+  "source": "review/review-1.md"
+ },
+ {
+  "slide": 36,
+  "text": "A second window still shows the Delete buttons after signing out.",
+  "source": "review/review-1.md"
+ },
+ {
+  "slide": 36,
+  "text": "The language cannot be switched while the question before a deletion is open.",
+  "source": "review/review-1.md"
+ },
+ {
+  "slide": 36,
+  "text": "11 Important findings and 5 nits.",
+  "source": "review/review-1.md"
+ },
+ {
+  "slide": 36,
+  "text": "yup, I agree with all your suggestions",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 36,
+  "text": "Every one of them happened again.",
+  "source": "review/review-1.md",
+  "hidden": true
+ },
+ {
+  "slide": 37,
+  "text": "An incomplete last line is reported and skipped; the other games still load.",
+  "source": "java/plan/plan.md"
+ },
+ {
+  "slide": 37,
+  "text": "survivesADamagedLetter",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/history/GameHistoryTest.java",
+  "hidden": true
+ },
+ {
+  "slide": 37,
+  "text": "the last line is cut in the middle of the letter ş, which takes two bytes",
+  "source": "review/review-1.md",
+  "hidden": true
+ },
+ {
+  "slide": 38,
+  "text": "Sec.2 Main always uses the same secret => maven PASS | browser PASS",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 38,
+  "text": "Adm.3/His.4 details page shows no answer and no time => maven PASS | browser PASS",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 38,
+  "text": "Adm.6 --reset-admin-password ignored by Main => maven PASS | browser PASS",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 38,
+  "text": "Start.6/Lang.1 no switch on admin pages => maven PASS | browser PASS",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 38,
+  "text": "Del.6 delete game without requireAdmin => maven FAIL",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 38,
+  "mistakes": [
+   3,
+   14
+  ]
+ },
+ {
+  "slide": 38,
+  "text": "After all corrections: Tests run: 154, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 38,
+  "text": "61 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 39,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -831,7 +947,7 @@
   }
  },
  {
-  "slide": 36,
+  "slide": 39,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -839,7 +955,7 @@
   }
  },
  {
-  "slide": 36,
+  "slide": 39,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -847,15 +963,7 @@
   }
  },
  {
-  "slide": 36,
-  "commit": {
-   "time": "12-27 17:05",
-   "hash": "f93149e",
-   "subject": "Step 7: the web server"
-  }
- },
- {
-  "slide": 36,
+  "slide": 39,
   "commit": {
    "time": "12-27 18:01",
    "hash": "d2c8e8c",
@@ -863,7 +971,7 @@
   }
  },
  {
-  "slide": 36,
+  "slide": 39,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -871,7 +979,7 @@
   }
  },
  {
-  "slide": 36,
+  "slide": 39,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -879,7 +987,7 @@
   }
  },
  {
-  "slide": 36,
+  "slide": 39,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -887,7 +995,7 @@
   }
  },
  {
-  "slide": 36,
+  "slide": 39,
   "commit": {
    "time": "12-28 12:15",
    "hash": "f00c403",
@@ -895,45 +1003,65 @@
   }
  },
  {
-  "slide": 37,
+  "slide": 39,
+  "commit": {
+   "time": "12-28 12:49",
+   "hash": "419c60d",
+   "subject": "Stage 5: accept the rules for the review"
+  }
+ },
+ {
+  "slide": 39,
+  "commit": {
+   "time": "12-28 14:12",
+   "hash": "64410fd",
+   "subject": "Stage 5: the findings of review 1 and the author's decisions"
+  }
+ },
+ {
+  "slide": 40,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 38,
+  "slide": 41,
   "exists": "README.md"
  },
  {
-  "slide": 38,
+  "slide": 41,
   "exists": "intent/"
  },
  {
-  "slide": 38,
+  "slide": 41,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 38,
+  "slide": 41,
   "exists": "java/plan/"
  },
  {
-  "slide": 38,
+  "slide": 41,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 38,
+  "slide": 41,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 38,
+  "slide": 41,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 38,
+  "slide": 41,
   "exists": "Test.md"
  },
  {
-  "slide": 38,
+  "slide": 41,
   "exists": "REVIEW.md"
+ },
+ {
+  "slide": 41,
+  "exists": "review/review-1.md"
  }
 ]

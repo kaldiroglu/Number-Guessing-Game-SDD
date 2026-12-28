@@ -182,3 +182,6 @@ yup, I accept REVIEW.md, start the review
 
 [13:14:09]
 add the review stage to the slide deck too
+
+[14:12:37]
+yup, I agree with all your suggestions
