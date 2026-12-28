@@ -9,7 +9,7 @@ final class StartMessage {
     private StartMessage() {
     }
 
-    static String running(int port, List<String> networkAddresses, Path dataFolder) {
+    static String running(int port, List<String> networkAddresses, Path dataFolder, boolean showSecret) {
         StringBuilder message = new StringBuilder("Number Guessing Game is running.\n");
         message.append("  On this computer:     http://localhost:").append(port).append('\n');
         if (networkAddresses.isEmpty()) {

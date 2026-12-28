@@ -1,5 +1,6 @@
 package dev.kaldiroglu.numbergame.web;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,9 +12,12 @@ import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Result;
 import dev.kaldiroglu.numbergame.history.GameHistory;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,7 +35,7 @@ class GamesInProgressTest {
     @BeforeEach
     void open() {
         history = new GameHistory(folder.resolve("games.jsonl"), warning -> { });
-        games = new GamesInProgress(history, new TestClock(), () -> new GameNumber("5174"));
+        games = new GamesInProgress(history, new TestClock(), () -> new GameNumber("5174"), false);
     }
 
     private Game startGame() {
@@ -57,6 +61,29 @@ class GamesInProgressTest {
         assertEquals(2, history.gamesOf(ADA).size());
         assertEquals(game.id(), history.gamesOf(ADA).getFirst().id());
         assertTrue(games.find(game.id()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("NG-Show.4: with the flag, no result changes the file with the saved games")
+    void savesNothingInALesson() throws IOException {
+        startGame().giveUp();
+        byte[] before = Files.readAllBytes(folder.resolve("games.jsonl"));
+
+        TestClock clock = new TestClock();
+        games = new GamesInProgress(history, clock, () -> new GameNumber("5174"), true);
+        Game won = startGame();
+        won.submit("5174");
+        Game givenUp = startGame();
+        givenUp.giveUp();
+        Game abandoned = startGame();
+        clock.advanceSeconds(60);
+        games.endExpiredGames();
+        games.endExpiredGames();
+
+        assertEquals(List.of(Result.WON, Result.GIVEN_UP, Result.ABANDONED),
+                Stream.of(won, givenUp, abandoned).map(game -> game.finished().orElseThrow().result()).toList());
+        assertArrayEquals(before, Files.readAllBytes(folder.resolve("games.jsonl")));
+        assertEquals(1, history.gamesOf(ADA).size());
     }
 
     @Test

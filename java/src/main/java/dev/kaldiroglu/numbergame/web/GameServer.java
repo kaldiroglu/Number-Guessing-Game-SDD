@@ -59,10 +59,10 @@ public final class GameServer {
      * @throws BindException if the port is in use
      */
     public GameServer(int port, GameHistory history, AdminPassword password, Clock clock,
-            Supplier<GameNumber> secrets) throws IOException {
+            Supplier<GameNumber> secrets, boolean showSecret) throws IOException {
         this.history = history;
         this.password = password;
-        this.games = new GamesInProgress(history, clock, secrets);
+        this.games = new GamesInProgress(history, clock, secrets, showSecret);
         if (port != 0 && isUsedOnThisComputer(port)) {
             throw new BindException("Another program answers at port " + port);
         }

@@ -23,7 +23,7 @@ final class GamesInProgress {
     private final Clock clock;
     private final Supplier<GameNumber> secrets;
 
-    GamesInProgress(GameHistory history, Clock clock, Supplier<GameNumber> secrets) {
+    GamesInProgress(GameHistory history, Clock clock, Supplier<GameNumber> secrets, boolean showSecret) {
         this.history = history;
         this.clock = clock;
         this.secrets = secrets;

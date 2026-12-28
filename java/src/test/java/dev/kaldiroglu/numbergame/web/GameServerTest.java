@@ -55,7 +55,7 @@ class GameServerTest {
     void start() throws Exception {
         history = new GameHistory(folder.resolve("games.jsonl"), warning -> { });
         password = new AdminPassword(folder.resolve("admin.json"));
-        server = new GameServer(0, history, password, clock, () -> new GameNumber("5174"));
+        server = new GameServer(0, history, password, clock, () -> new GameNumber("5174"), false);
         server.start();
     }
 
@@ -275,6 +275,46 @@ class GameServerTest {
         assertEquals(List.of("1234 +1 -1"), turnsOf(get("/api/games/" + ada)));
     }
 
+    // ---- Showing the secret to learners
+
+    /** Starts the program again, now with the flag. The saved games stay. */
+    private void startLesson() throws Exception {
+        server.stop();
+        server = new GameServer(0, history, password, clock, () -> new GameNumber("5174"), true);
+        server.start();
+    }
+
+    @Test
+    @DisplayName("NG-Show.4, NG-End.2, NG-Rec.1: with the flag, a win with the first guess is not a record")
+    void aLessonDoesNotChangeTheRecords() throws Exception {
+        String grace = startGame("Grace");
+        for (String digits : List.of("1234", "6890", "4175", "5174")) {
+            guess(grace, digits);
+        }
+        startLesson();
+        Reply won = guess(startGame("Ada"), "5174");
+
+        assertEquals("WON", won.body().get("result").asString());
+        assertFalse(won.body().get("bestSoFar").asBoolean());
+        assertEquals("Grace", won.body().path("bestOfAll").path("player").asString(""));
+        assertEquals(4, won.body().path("bestOfAll").path("tries").asInt());
+        assertEquals(List.of(), idsOf("Ada"));
+    }
+
+    @Test
+    @DisplayName("NG-Show.2, NG-Sec.3: with the flag too, no reply contains the secret before the game has ended")
+    void aLessonDoesNotSendTheSecretToTheBrowser() throws Exception {
+        startLesson();
+        Reply started = post("/api/games", """
+                {"name": "Ada", "timeLimitSeconds": 60}""");
+        String id = started.body().get("id").asString();
+
+        for (Reply reply : List.of(started, guess(id, "1234"), guess(id, "1234"), get("/api/games/" + id))) {
+            // The random id of the game could contain these digits by chance.
+            assertFalse(reply.text().replace(id, "").contains("5174"), reply.text());
+        }
+    }
+
     // ---- History
 
     @Test
@@ -455,7 +495,7 @@ class GameServerTest {
     @DisplayName("NG-Host.1: a port that is in use is reported")
     void reportsAPortInUse() {
         assertThrows(BindException.class,
-                () -> new GameServer(server.port(), history, password, clock, () -> new GameNumber("5174")));
+                () -> new GameServer(server.port(), history, password, clock, () -> new GameNumber("5174"), false));
     }
 
     @Test

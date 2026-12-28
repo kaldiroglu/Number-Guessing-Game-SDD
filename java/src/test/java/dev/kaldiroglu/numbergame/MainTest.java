@@ -1,5 +1,6 @@
 package dev.kaldiroglu.numbergame;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -103,6 +104,20 @@ class MainTest {
         }
     }
 
+    private static String newGame(Program program, String name) throws Exception {
+        return post(program, "/api/games", "{\"name\":\"" + name + "\",\"timeLimitSeconds\":60}").get("id").asString();
+    }
+
+    /** Ends the game. Returns the secret, which the program tells only now. */
+    private static String giveUp(Program program, String id) throws Exception {
+        return post(program, "/api/games/" + id + "/give-up", "{}").get("secret").asString();
+    }
+
+    private static void stop(Program program) throws InterruptedException {
+        program.process().destroy();
+        program.process().waitFor();
+    }
+
     private AdminPassword savedPassword() {
         return new AdminPassword(folder.resolve("data").resolve("admin.json"));
     }
@@ -133,6 +148,43 @@ class MainTest {
             secrets.add(post(program, "/api/games/" + id + "/give-up", "{}").get("secret").asString());
         }
         assertTrue(secrets.size() > 1, secrets.toString());
+    }
+
+    @Test
+    @DisplayName("NG-Show.1, NG-Show.2: with the flag, the host's window shows each secret with the player's name")
+    void showsTheSecretsToTheHost() throws Exception {
+        Program program = start(freePort(), TYPED_TWICE, "--show-secret");
+        program.waitFor("is running");
+        String ada = newGame(program, "Ada");
+        String grace = newGame(program, "Grace");
+        String shown = program.text();
+
+        for (String line : List.of("Ada started a game. The secret is " + giveUp(program, ada) + ".",
+                "Grace started a game. The secret is " + giveUp(program, grace) + ".")) {
+            assertTrue(shown.contains(line), "Not shown: " + line + "\n" + shown);
+        }
+    }
+
+    @Test
+    @DisplayName("NG-Show.4, NG-Show.5, NG-His.1: only the start with the flag shows secrets and saves no games")
+    void theFlagIsForOneStart() throws Exception {
+        Path savedGames = folder.resolve("data").resolve("games.jsonl");
+        Program before = startAndWait();
+        giveUp(before, newGame(before, "Ada"));
+        stop(before);
+        byte[] saved = Files.readAllBytes(savedGames);
+
+        Program lesson = start(freePort(), "", "--show-secret");
+        lesson.waitFor("is running");
+        giveUp(lesson, newGame(lesson, "Ada"));
+        stop(lesson);
+        assertArrayEquals(saved, Files.readAllBytes(savedGames));
+
+        Program after = start(freePort(), "");
+        after.waitFor("is running");
+        giveUp(after, newGame(after, "Ada"));
+        assertEquals(2, Files.readAllLines(savedGames).size());
+        assertFalse((before.text() + after.text()).contains("The secret is"));
     }
 
     @Test

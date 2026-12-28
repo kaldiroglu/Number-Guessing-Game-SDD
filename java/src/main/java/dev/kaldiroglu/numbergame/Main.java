@@ -46,7 +46,7 @@ public final class Main {
         GameServer server;
         try {
             server = new GameServer(options.port(), history, password, Clock.systemDefaultZone(),
-                    () -> GameNumber.random(random));
+                    () -> GameNumber.random(random), options.showSecret());
         } catch (BindException e) {
             stopWith(StartMessage.portInUse(options.port()));
             return;
@@ -57,7 +57,8 @@ public final class Main {
         new PasswordPrompt(hostInput(), System.out::println)
                 .ensurePasswordIsSet(password, options.resetAdminPassword());
         server.start();
-        System.out.println(StartMessage.running(server.port(), networkAddresses(), options.dataFolder()));
+        System.out.println(StartMessage.running(server.port(), networkAddresses(), options.dataFolder(),
+                options.showSecret()));
     }
 
     /** Reads what the host types. In a terminal, a typed password is not shown. */

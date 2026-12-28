@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /** What the host wrote after the program's name when starting it. */
-record Options(int port, Path dataFolder, boolean resetAdminPassword) {
+record Options(int port, Path dataFolder, boolean resetAdminPassword, boolean showSecret) {
 
     static final String USAGE = """
             Options:
@@ -26,10 +26,11 @@ record Options(int port, Path dataFolder, boolean resetAdminPassword) {
                 case "--port" -> port = parsePort(valueOf(option, remaining));
                 case "--data" -> dataFolder = Path.of(valueOf(option, remaining));
                 case "--reset-admin-password" -> reset = true;
+                case "--show-secret" -> { }
                 default -> throw new IllegalArgumentException("Unknown option: " + option);
             }
         }
-        return new Options(port, dataFolder, reset);
+        return new Options(port, dataFolder, reset, false);
     }
 
     private static String valueOf(String option, Iterator<String> remaining) {
