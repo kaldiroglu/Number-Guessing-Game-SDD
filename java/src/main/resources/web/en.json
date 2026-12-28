@@ -15,6 +15,7 @@
   "player": "Player",
   "time": "Time",
   "yourGuess": "Your guess",
+  "place": "Digit {place}",
   "guess": "Guess",
   "answer": "Answer",
   "tries": "Tries",

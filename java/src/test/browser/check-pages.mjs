@@ -68,13 +68,21 @@ const type = async (page, selector, value) => {
   await page.$eval(selector, (e) => (e.value = ""));
   await page.type(selector, value);
 };
+const choose = async (page, place) => (await page.$$(".place"))[place - 1].click();
+/** What the four places show, and which one gets the next digit, for example "5 _ 7 _, 2". */
+const places = (page) => page.$$eval(".place", (all) =>
+  all.map((e) => e.value || e.placeholder).join(" ") + ", " + (all.indexOf(document.activeElement) + 1));
 const start = async (page, name, seconds) => {
   await type(page, "#name", name);
   await type(page, "#time-limit", seconds);
   await page.click("#start-form [type=submit]");
 };
+/** Puts each digit in its place and sends the guess. Digits of the last guess are replaced. */
 const guess = async (page, digits) => {
-  await type(page, "#guess", digits);
+  for (let i = 0; i < digits.length; i++) {
+    await choose(page, i + 1);
+    await page.keyboard.type(digits[i]);
+  }
   await page.click("#guess-form [type=submit]");
   await wait(150);
 };
@@ -163,12 +171,12 @@ try {
 
   // Language during a game
   const clockBefore = await textOf(ada, "#clock");
-  await ada.type("#guess", "98");
+  await ada.keyboard.type("98"); // The digits of the last guess, 5678, are still there.
   await ada.click("#turkish");
   check("NG-Lang.1, NG-Lang.2", "the switch changes the game page to Turkish",
     (await textOf(ada, "h1")) === "Sayı Tahmin Oyunu" && (await textOf(ada, "#give-up")) === "Pes et");
   check("NG-Lang.3", "guesses, typed digits and clock are kept",
-    (await turns(ada)).length === 2 && (await ada.$eval("#guess", (e) => e.value)) === "98"
+    (await turns(ada)).length === 2 && (await places(ada)) === "9 8 7 8, 3"
       && [0, 1].includes(seconds(await textOf(ada, "#clock")) - seconds(clockBefore)));
   await shot(ada, "3-game-turkish");
   await guess(ada, "1123");
@@ -208,6 +216,101 @@ try {
   await wait(200);
   check("NG-End.3", "giving up shows the number and the tries", /^The number was \d{4}\. You made 1 try\.$/.test(await textOf(ada, "#ending-text")),
     await textOf(ada, "#ending-text"));
+
+  // Entering a guess: the examples in section 3 of the spec. Mary's game is never finished or saved.
+  const mary = await newPlayerPage();
+  const looksLike = (page, selector) => page.$eval(selector, (e) => {
+    const { backgroundColor, color, width, height, fontSize, fontWeight, borderRadius } = getComputedStyle(e);
+    return [backgroundColor, color, width, height, fontSize, fontWeight, borderRadius].join();
+  });
+  let now;
+  await start(mary, "Mary", "600");
+  await mary.waitForSelector("#game:not([hidden])");
+  check("NG-Gue.6, NG-Gue.10", "a new game shows four empty places, and the first one is chosen",
+    (now = await places(mary)) === "_ _ _ _, 1", now);
+  check("NG-Gue.6", "a place looks like a digit of the number at the end of a game",
+    (await looksLike(mary, ".place")) === (await looksLike(ada, "#secret span")), await looksLike(mary, ".place"));
+  const outlines = await mary.$$eval(".place", (all) => all.map((e) => getComputedStyle(e).outlineStyle).join());
+  check("NG-Gue.6", "only the chosen place is marked", outlines === "solid,none,none,none", outlines);
+  let requests = 0;
+  mary.on("request", (request) => { if (request.method() === "POST") requests++; });
+  await choose(mary, 3);
+  await mary.keyboard.type("7");
+  check("NG-Gue.7, NG-Gue.9", "a digit can go into the third place first",
+    (now = await places(mary)) === "_ _ 7 _, 4", now);
+  await shot(mary, "13-places");
+  await choose(mary, 1);
+  await mary.keyboard.type("5");
+  check("NG-Gue.7, NG-Gue.9", "then into the first place",
+    (now = await places(mary)) === "5 _ 7 _, 2", now);
+  await mary.keyboard.type("1");
+  check("NG-Gue.9", "a filled place is skipped",
+    (now = await places(mary)) === "5 1 7 _, 4", now);
+  await mary.keyboard.type("x- ");
+  check("NG-Gue.7", "a place takes only a digit",
+    (now = await places(mary)) === "5 1 7 _, 4", now);
+  check("NG-Time.4", "filling the places sends nothing to the program", requests === 0, requests);
+  await mary.keyboard.press("Enter");
+  await wait(200);
+  check("NG-Gue.10", "after a guess with an empty place, the digits stay and the empty place is chosen",
+    (now = await places(mary)) === "5 1 7 _, 4", now);
+  check("NG-Gue.2", "a guess with an empty place is explained and is not a try",
+    (await textOf(mary, "#problem")) === "Enter exactly 4 digits." && (await turns(mary)).length === 0);
+  await mary.keyboard.type("6");
+  await mary.keyboard.press("Enter");
+  await wait(200);
+  check("NG-Gue.10", "after the answer, the digits stay and the first place is chosen",
+    (now = await places(mary)) === "5 1 7 6, 1", now);
+  await mary.keyboard.press("Enter");
+  await wait(200);
+  check("NG-Gue.11", "pressing Enter again does not cost a try, and is explained", (await turns(mary)).length === 1
+    && (await textOf(mary, "#problem")) === "This is the same as your last guess. Change at least one digit.",
+    await textOf(mary, "#problem"));
+  await choose(mary, 4);
+  await mary.keyboard.press("Backspace");
+  check("NG-Gue.8", "Backspace empties one place, and the other digits do not move",
+    (now = await places(mary)) === "5 1 7 _, 4", now);
+  await mary.keyboard.press("Backspace");
+  check("NG-Gue.8", "in an empty place, Backspace chooses the place on the left",
+    (now = await places(mary)) === "5 1 7 _, 3", now);
+  await mary.keyboard.type("8");
+  check("NG-Gue.8", "the digit in one place can be changed",
+    (now = await places(mary)) === "5 1 8 _, 4", now);
+  await mary.keyboard.type("4");
+  await choose(mary, 1);
+  await mary.keyboard.type("9032");
+  check("NG-Gue.9", "four digits can be typed over the last guess without choosing a place",
+    (now = await places(mary)) === "9 0 3 2, 4", now);
+  for (let i = 0; i < 4; i++) await mary.keyboard.press("ArrowLeft");
+  check("NG-Gue.12", "the left arrow key goes to the first place and stays there",
+    (now = await places(mary)) === "9 0 3 2, 1", now);
+  await mary.keyboard.press("ArrowRight");
+  check("NG-Gue.12", "the right arrow key chooses the next place",
+    (now = await places(mary)) === "9 0 3 2, 2", now);
+  await choose(mary, 4);
+  check("NG-Gue.12", "the mouse chooses a place",
+    (now = await places(mary)) === "9 0 3 2, 4", now);
+
+  // The same on a simulated phone
+  const phone = await newPlayerPage();
+  await phone.setViewport({ width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await phone.waitForSelector("#start:not([hidden])");
+  await start(phone, "Mary", "600");
+  await phone.waitForSelector("#game:not([hidden])");
+  await phone.keyboard.type("5174");
+  check("NG-Gue.9", "four digits can be typed into empty places", (await places(phone)) === "5 1 7 4, 4", await places(phone));
+  await (await phone.$$(".place"))[2].tap();
+  check("NG-Gue.12", "touching chooses a place", (await places(phone)) === "5 1 7 4, 3", await places(phone));
+  // A phone does not name its Backspace key. The page only hears that a character is going to be taken out.
+  const phoneBackspace = () => phone.evaluate(() => document.activeElement.dispatchEvent(
+    new InputEvent("beforeinput", { inputType: "deleteContentBackward", bubbles: true, cancelable: true })));
+  await phoneBackspace();
+  await phoneBackspace();
+  check("NG-Gue.8", "Backspace works on a phone too", (await places(phone)) === "5 1 _ 4, 2", await places(phone));
+  check("Phone", "the four places fit a narrow screen and open the number keyboard", await phone.evaluate(() =>
+    document.documentElement.scrollWidth <= innerWidth
+      && [...document.querySelectorAll(".place")].every((e) => e.inputMode === "numeric")));
+  await shot(phone, "14-places-phone");
 
   // The time limit: Grace does nothing
   await grace.waitForSelector("#ending:not([hidden])", { timeout: 15000 });
@@ -276,8 +379,7 @@ try {
   await stopProgram(program);
   ({ program, output } = await startProgram(""));
   check("NG-Adm.1", "a later start does not ask for the password", !output.text.includes("Admin password") && output.text.includes("is running"), output.text);
-  await type(guest, "#guess", "1234");
-  await guest.click("#guess-form [type=submit]");
+  await guess(guest, "1234");
   await wait(300);
   check("D11", "a game in progress is lost, and the player is told so", (await textOf(guest, "#problem")).includes("no longer available"));
   const again = await newPlayerPage();

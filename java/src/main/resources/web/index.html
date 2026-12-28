@@ -61,8 +61,13 @@
       </div>
 
       <form id="guess-form" novalidate>
-        <label for="guess" data-text="yourGuess"></label>
-        <input id="guess" inputmode="numeric" maxlength="10" autocomplete="off">
+        <p id="guess-label" data-text="yourGuess"></p>
+        <div class="places" role="group" aria-labelledby="guess-label">
+          <input class="place" inputmode="numeric" autocomplete="off" placeholder="_">
+          <input class="place" inputmode="numeric" autocomplete="off" placeholder="_">
+          <input class="place" inputmode="numeric" autocomplete="off" placeholder="_">
+          <input class="place" inputmode="numeric" autocomplete="off" placeholder="_">
+        </div>
         <button type="submit" class="main" data-text="guess"></button>
         <button type="button" id="give-up" data-text="giveUp"></button>
       </form>

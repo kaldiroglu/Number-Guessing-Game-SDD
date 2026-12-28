@@ -35,6 +35,9 @@ function switchLanguage(language) {
     // The choice then lasts only until the page is closed.
   }
   render();
+  if (state.screen === "game" && !state.game.result) {
+    choosePlace(state.game.place); // The next digit goes on where it was.
+  }
 }
 
 /** The text with this name in the current language, with {places} replaced by values. */
@@ -107,29 +110,99 @@ async function startGame() {
     ...reply.data,        // id, player, yourBest, bestOfAll
     timeLimitSeconds,
     turns: [],
+    digits: ["", "", "", ""], // the four places of the next guess, see enterDigit()
+    place: 0,                 // the chosen place, from 0 to 3
     result: null,
     startedAt: performance.now(),
     lastGuessAt: performance.now(),
   };
-  $("guess").value = "";
   show("game");
-  $("guess").focus();
+  choosePlace(0);
+}
+
+const placeFields = document.querySelectorAll(".place");
+
+function choosePlace(place) {
+  state.game.place = place;
+  placeFields[place].focus();
+  placeFields[place].select(); // The next digit then replaces the one that is there.
+}
+
+/** Puts a digit into the chosen place and chooses the next empty one, so that filled places are skipped. */
+function enterDigit(digit) {
+  const { digits, place } = state.game;
+  digits[place] = digit;
+  const emptyOnTheRight = digits.findIndex((other, index) => index > place && !other);
+  const firstEmpty = digits.indexOf("");
+  render();
+  choosePlace([emptyOnTheRight, firstEmpty].find((index) => index >= 0) ?? Math.min(place + 1, 3));
+}
+
+/** The Backspace key. In a place that is already empty, it goes back to the place on the left. */
+function removeDigit() {
+  const { digits, place } = state.game;
+  const next = digits[place] ? place : Math.max(place - 1, 0);
+  digits[place] = "";
+  render();
+  choosePlace(next);
+}
+
+function listenToPlace(field, place) {
+  field.addEventListener("focus", () => choosePlaceOnce(place));
+  field.addEventListener("click", () => choosePlace(place));
+  field.addEventListener("keydown", (event) => {
+    const action = {
+      ArrowLeft: () => choosePlace(Math.max(place - 1, 0)),
+      ArrowRight: () => choosePlace(Math.min(place + 1, 3)),
+      Backspace: removeDigit,
+    }[event.key];
+    if (action) {
+      event.preventDefault();
+      action();
+    }
+  });
+  // A phone often does not name its keys. It only says what is going to change in the field.
+  field.addEventListener("beforeinput", (event) => {
+    if (event.inputType === "deleteContentBackward") {
+      event.preventDefault();
+      removeDigit();
+    }
+  });
+  field.addEventListener("input", (event) => {
+    const typed = (event.data ?? field.value).replace(/[^0-9]/g, "");
+    if (typed) {
+      enterDigit(typed.at(-1));
+    } else {
+      render(); // Not a digit: show again what was there.
+      choosePlace(place);
+    }
+  });
+}
+
+/** The Tab key also moves to another place. */
+function choosePlaceOnce(place) {
+  if (state.game.place !== place) {
+    choosePlace(place);
+  }
 }
 
 async function submitGuess() {
   const game = state.game;
-  const reply = await send("POST", `/api/games/${game.id}/guesses`, { guess: $("guess").value.trim() });
+  // An empty place is sent as "_", so that the other digits do not move.
+  const guess = game.digits.map((digit) => digit || "_").join("");
+  choosePlace(Math.max(game.digits.indexOf(""), 0));
+  const reply = await send("POST", `/api/games/${game.id}/guesses`, { guess });
   if (reply.late) {
     return;
   }
   if (reply.status === 400) {
     game.lastGuessAt = performance.now(); // An invalid guess restarts the time limit too.
     showProblem(reply);
-    $("guess").select();
   } else {
-    $("guess").value = reply.status === 0 ? $("guess").value : "";
     updateGame(reply);
-    $(game.result ? "play-again" : "guess").focus();
+    if (game.result) {
+      $("play-again").focus();
+    }
   }
 }
 
@@ -383,6 +456,10 @@ function renderGame(game) {
     game.result ? game.elapsedMillis : performance.now() - game.startedAt);
   fillTable("turns", game.turns.map((turn, index) => [index + 1, turn.guess, turn.answer]));
 
+  placeFields.forEach((field, place) => {
+    field.value = game.digits[place];
+    field.setAttribute("aria-label", text("place", { place: place + 1 }));
+  });
   $("guess-form").hidden = Boolean(game.result);
   $("ending").hidden = !game.result;
   if (!game.result) {
@@ -486,6 +563,7 @@ async function open() {
   onClick("turkish", () => switchLanguage("tr"));
   onSubmit("start-form", startGame);
   onSubmit("guess-form", submitGuess);
+  placeFields.forEach(listenToPlace);
   onSubmit("sign-in-form", signIn);
   onSubmit("password-form", changePassword);
   onClick("give-up", giveUp);

@@ -15,6 +15,7 @@
   "player": "Oyuncu",
   "time": "Süre",
   "yourGuess": "Tahmininiz",
+  "place": "{place}. rakam",
   "guess": "Tahmin",
   "answer": "Yanıt",
   "tries": "Deneme",
