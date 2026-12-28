@@ -129,6 +129,24 @@ const delayReply = (page, addressPart, which, millis) => page.evaluate((part, wa
     return response;
   };
 }, addressPart, which, millis);
+/** Loses one reply on its way to the page. The program has received the request and has answered it. */
+const loseReply = (page, addressPart) => page.evaluate((part) => {
+  const realFetch = window.fetch;
+  let lost = false;
+  window.fetch = async (address, options) => {
+    const response = await realFetch(address, options);
+    if (!lost && address.includes(part)) {
+      lost = true;
+      throw new TypeError("The connection was lost");
+    }
+    return response;
+  };
+}, addressPart);
+/** The numbers of the places that are marked, for example "3". */
+const marked = (page) => page.$$eval(".place", (all) =>
+  all.flatMap((e, i) => (getComputedStyle(e).outlineStyle === "none" ? [] : [i + 1])).join());
+/** Inserts a text at once, as pasting does. The clipboard of the person at this computer is not used. */
+const paste = (page, inserted) => page.evaluate((all) => document.execCommand("insertText", false, all), inserted);
 const shot = (page, name) => page.screenshot({ path: join(shots, name + ".png") });
 
 let { program, output } = await startProgram(`${PASSWORD}\n${PASSWORD}\n`);
@@ -230,14 +248,18 @@ try {
     (now = await places(mary)) === "_ _ _ _, 1", now);
   check("NG-Gue.6", "a place looks like a digit of the number at the end of a game",
     (await looksLike(mary, ".place")) === (await looksLike(ada, "#secret span")), await looksLike(mary, ".place"));
-  const outlines = await mary.$$eval(".place", (all) => all.map((e) => getComputedStyle(e).outlineStyle).join());
-  check("NG-Gue.6", "only the chosen place is marked", outlines === "solid,none,none,none", outlines);
+  const [gray, white] = await mary.$eval(".place", (e) => [getComputedStyle(e).backgroundColor, getComputedStyle(e).color]);
+  const [red, green, blue] = gray.match(/\d+/g).map(Number);
+  check("NG-Gue.6", "a place is dark gray with a white digit", white === "rgb(255, 255, 255)"
+    && Math.max(red, green, blue) < 140 && Math.max(red, green, blue) - Math.min(red, green, blue) < 25, `${gray} ${white}`);
+  check("NG-Gue.6", "only the chosen place is marked", (now = await marked(mary)) === "1", now);
   let requests = 0;
   mary.on("request", (request) => { if (request.method() === "POST") requests++; });
   await choose(mary, 3);
   await mary.keyboard.type("7");
   check("NG-Gue.7, NG-Gue.9", "a digit can go into the third place first",
     (now = await places(mary)) === "_ _ 7 _, 4", now);
+  check("NG-Gue.6", "the mark moves to the place that is chosen next", (now = await marked(mary)) === "4", now);
   await shot(mary, "13-places");
   await choose(mary, 1);
   await mary.keyboard.type("5");
@@ -297,6 +319,37 @@ try {
   await choose(mary, 4);
   check("NG-Gue.12", "the mouse chooses a place",
     (now = await places(mary)) === "9 0 3 2, 4", now);
+  await choose(mary, 2);
+  await mary.click(".records");
+  check("NG-Gue.12", "after a click beside the places, the same place is still marked", (now = await marked(mary)) === "2", now);
+  await mary.keyboard.type("7");
+  check("NG-Gue.12", "the next digit then goes into this place", (now = await places(mary)) === "9 7 3 2, 3", now);
+  await mary.keyboard.press("Delete");
+  check("NG-Gue.8", "the Delete key empties one place, and the other digits do not move",
+    (now = await places(mary)) === "9 7 _ 2, 3", now);
+  await choose(mary, 4);
+  await mary.evaluate(() => { // What the page hears after Cut. The real Cut would change the clipboard.
+    document.activeElement.value = "";
+    document.activeElement.dispatchEvent(new InputEvent("input", { inputType: "deleteByCut", bubbles: true }));
+  });
+  check("NG-Gue.8", "Cut empties one place, and the other digits do not move",
+    (now = await places(mary)) === "9 7 _ _, 4", now);
+  await choose(mary, 2);
+  await mary.keyboard.press("Delete");
+  await choose(mary, 3);
+  await paste(mary, "5-1-7");
+  check("NG-Gue.13", "pasted digits go from the chosen place to the right, and the rest is left out",
+    (now = await places(mary)) === "9 _ 5 1, 2", now);
+  await choose(mary, 1);
+  await paste(mary, "5174");
+  check("NG-Gue.13", "a pasted number fills all places and replaces what was there",
+    (now = await places(mary)) === "5 1 7 4, 4", now);
+  await choose(mary, 1);
+  await mary.keyboard.press("Delete");
+  await choose(mary, 4);
+  await mary.keyboard.type("6");
+  check("NG-Gue.9", "if no place on the right is empty, the first empty one is chosen",
+    (now = await places(mary)) === "_ 1 7 6, 1", now);
 
   // The same on a simulated phone
   const phone = await newPlayerPage();
@@ -483,12 +536,15 @@ try {
   const slow = await newPlayerPage();
   await start(slow, "Zoe", "60");
   await slow.waitForSelector("#game:not([hidden])");
+  await slow.keyboard.type("12");
   await delayReply(slow, "/give-up", 2, 1500);
   await slow.evaluate(() => { for (let i = 0; i < 2; i++) document.getElementById("give-up").click(); });
   await slow.waitForSelector("#ending:not([hidden])");
   await slow.click("#play-again");
   await start(slow, "Zoe", "60");
   await slow.waitForSelector("#guess-form:not([hidden])");
+  check("NG-Gue.10", "a new game does not start with the digits of the last one",
+    (now = await places(slow)) === "_ _ _ _, 1", now);
   await wait(1800);
   check("NG-Mul.1", "a late reply does not end the next game", (await visible(slow, "#guess-form"))
     && !(await visible(slow, "#ending")));
@@ -517,6 +573,84 @@ try {
   await boss.waitForSelector("#start:not([hidden])");
   await wait(1200);
   check("NG-Adm.7", "a late list of players does not open after signing out", await visible(boss, "#start"));
+
+  // Replies that are lost or arrive late, from review 2. Each part has its own browser, so they run together.
+  const zoe = async (seconds) => {
+    const page = await newPlayerPage();
+    await start(page, "Zoe", seconds);
+    await page.waitForSelector("#game:not([hidden])");
+    return page;
+  };
+  await Promise.all([
+    async () => {
+      const page = await zoe("600");
+      await loseReply(page, "/guesses");
+      await guess(page, "1234");
+      check("NG-Gue.5", "after a lost reply, the page says so and keeps the digits",
+        (await textOf(page, "#problem")).startsWith("The game program does not answer") && (await places(page)) === "1 2 3 4, 1",
+        await places(page));
+      await page.click("#guess-form [type=submit]");
+      await wait(300);
+      const seen = (await turns(page)).map((t) => t[1]).join();
+      check("NG-Gue.5", "sending the guess again shows its answer, and it is still one try", seen === "1234", seen);
+      check("NG-Gue.10", "the places are then empty, without a message", (await places(page)) === "_ _ _ _, 1"
+        && !(await visible(page, "#problem")), await places(page));
+    },
+    async () => {
+      const page = await newPlayerPage();
+      await delayReply(page, "/api/games", 1, 800);
+      await start(page, "Zoe", "600");
+      await page.click("#to-admin");
+      await page.waitForSelector("#sign-in:not([hidden])");
+      await wait(1000);
+      check("NG-Start.1", "a game that starts late does not open on another page", await visible(page, "#sign-in"));
+    },
+    async () => {
+      const page = await zoe("600");
+      await delayReply(page, "/guesses", 1, 800);
+      await guess(page, "1123");
+      await page.click("#give-up");
+      await page.waitForSelector("#ending:not([hidden])");
+      await wait(1000);
+      check("NG-End.3", "a late message about a guess does not appear above the ending", !(await visible(page, "#problem")),
+        await textOf(page, "#problem"));
+    },
+    async () => {
+      const page = await newPlayerPage();
+      await signIn(page, "second-secret");
+      await delayReply(page, "/sign-out", 1, 1200);
+      await page.click("#players .sign-out");
+      await page.click("#players-back");
+      await start(page, "Zoe", "600");
+      await page.waitForSelector("#game:not([hidden])");
+      await wait(1400);
+      check("NG-Adm.7", "a late sign-out does not close a game that was started meanwhile", await visible(page, "#game"));
+      const list = await textOf(page, "#player-list");
+      check("NG-Adm.7", "but it removes the list of players", list === "", list);
+    },
+    async () => {
+      const page = await newPlayerPage();
+      await start(page, "Tom", "60");
+      await page.waitForSelector("#game:not([hidden])");
+      await page.click("#give-up");
+      await page.waitForSelector("#ending:not([hidden])");
+      await page.click("#play-again");
+      await signIn(page, "second-secret");
+      await openGamesOf(page, "Tom");
+      await delayReply(page, "/api/admin/players", 2, 1200); // the first one deletes, the second one loads the list
+      await page.click("#delete-player");
+      await page.click("#question-delete");
+      await wait(200);
+      await page.click("#history-back");
+      await page.waitForSelector("#players:not([hidden])");
+      await page.click("#players-back");
+      await type(page, "#name", "Nobody");
+      await page.click("#my-history");
+      await page.waitForSelector("#history:not([hidden])");
+      await wait(1400);
+      check("NG-Del.2", "a late reply after deleting does not close another page", await visible(page, "#history"));
+    },
+  ].map((part) => part()));
 
   // What stays behind after signing out, from review 1
   await boss.reload();

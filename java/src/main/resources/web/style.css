@@ -70,7 +70,7 @@ button.quiet { margin-left: auto; border-color: transparent; text-decoration: un
 button.delete { color: var(--red); border-color: var(--red); }
 button.danger { color: #fff; background: var(--red); border-color: var(--red); font-weight: 600; }
 button:disabled { opacity: 0.6; }
-:focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
+:focus-visible, .place.chosen { outline: 3px solid #e0a100; outline-offset: 2px; }
 
 .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 

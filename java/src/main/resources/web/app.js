@@ -102,6 +102,9 @@ async function startGame() {
   const seconds = $("time-limit").value.trim();
   const timeLimitSeconds = /^\d+$/.test(seconds) ? Number(seconds) : null;
   const reply = await send("POST", "/api/games", { name: $("name").value, timeLimitSeconds });
+  if (reply.late) {
+    return; // Nobody plays this game. Its time limit ends it.
+  }
   if (!reply.ok) {
     showProblem(reply);
     return;
@@ -110,7 +113,7 @@ async function startGame() {
     ...reply.data,        // id, player, yourBest, bestOfAll
     timeLimitSeconds,
     turns: [],
-    digits: ["", "", "", ""], // the four places of the next guess, see enterDigit()
+    digits: ["", "", "", ""], // the four places of the next guess, see enterDigits()
     place: 0,                 // the chosen place, from 0 to 3
     result: null,
     startedAt: performance.now(),
@@ -124,18 +127,31 @@ const placeFields = document.querySelectorAll(".place");
 
 function choosePlace(place) {
   state.game.place = place;
+  placeFields.forEach((field, index) => field.classList.toggle("chosen", index === place));
   placeFields[place].focus();
   placeFields[place].select(); // The next digit then replaces the one that is there.
 }
 
-/** Puts a digit into the chosen place and chooses the next empty one, so that filled places are skipped. */
-function enterDigit(digit) {
+/**
+ * Puts a digit into the chosen place and chooses the next empty one, so that filled places are skipped.
+ * Several digits, which come from pasting, go into neighboring places as far as there is room.
+ */
+function enterDigits(entered) {
   const { digits, place } = state.game;
-  digits[place] = digit;
-  const emptyOnTheRight = digits.findIndex((other, index) => index > place && !other);
+  const fitting = [...entered].slice(0, digits.length - place);
+  digits.splice(place, fitting.length, ...fitting);
+  const last = place + fitting.length - 1;
+  const emptyOnTheRight = digits.findIndex((other, index) => index > last && !other);
   const firstEmpty = digits.indexOf("");
   render();
-  choosePlace([emptyOnTheRight, firstEmpty].find((index) => index >= 0) ?? Math.min(place + 1, 3));
+  choosePlace([emptyOnTheRight, firstEmpty].find((index) => index >= 0) ?? Math.min(last + 1, 3));
+}
+
+/** The Delete key and Cut. The place stays chosen. */
+function emptyPlace(place) {
+  state.game.digits[place] = "";
+  render();
+  choosePlace(place);
 }
 
 /** The Backspace key. In a place that is already empty, it goes back to the place on the left. */
@@ -169,9 +185,13 @@ function listenToPlace(field, place) {
     }
   });
   field.addEventListener("input", (event) => {
-    const typed = (event.data ?? field.value).replace(/[^0-9]/g, "");
-    if (typed) {
-      enterDigit(typed.at(-1));
+    const entered = (event.data ?? field.value).replace(/[^0-9]/g, "");
+    if (event.inputType?.startsWith("delete")) {
+      emptyPlace(place);
+    } else if (entered) {
+      // Some keyboards report the digit that was there together with the new one. The last one is new.
+      const isWholeText = event.data === null || event.inputType === "insertCompositionText";
+      enterDigits(isWholeText ? entered.at(-1) : entered);
     } else {
       render(); // Not a digit: show again what was there.
       choosePlace(place);
@@ -186,13 +206,25 @@ function choosePlaceOnce(place) {
   }
 }
 
+/** After a click beside the places, a digit still goes into the chosen place. */
+function listenBesidePlaces(event) {
+  const playing = state.screen === "game" && !state.game.result;
+  const digit = /^[0-9]$/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey;
+  if (playing && digit && ![...placeFields].includes(document.activeElement)) {
+    choosePlace(state.game.place); // The browser then enters the digit there.
+  }
+}
+
 async function submitGuess() {
   const game = state.game;
   // An empty place is sent as "_", so that the other digits do not move.
   const guess = game.digits.map((digit) => digit || "_").join("");
   choosePlace(Math.max(game.digits.indexOf(""), 0));
   const reply = await send("POST", `/api/games/${game.id}/guesses`, { guess });
-  if (reply.late) {
+  if (reply.late || game.result) {
+    return;
+  }
+  if (reply.data.error === "SAME_AS_LAST_GUESS" && await receiveLostAnswer(game)) {
     return;
   }
   if (reply.status === 400) {
@@ -204,6 +236,17 @@ async function submitGuess() {
       $("play-again").focus();
     }
   }
+}
+
+/**
+ * If the connection broke after the last guess, the program knows its answer and the page does not.
+ * Returns true if the page has now received it, or if there is nothing more to say about this guess.
+ */
+async function receiveLostAnswer(game) {
+  const turnsBefore = game.turns.length;
+  const reply = await send("GET", `/api/games/${game.id}`);
+  updateGame(reply);
+  return reply.late || Boolean(game.result) || game.turns.length > turnsBefore;
 }
 
 async function giveUp() {
@@ -356,19 +399,31 @@ async function changePassword() {
 
 async function signOut() {
   const reply = await send("POST", "/api/admin/sign-out", {});
-  if (reply.ok) {
+  const onAdminsPage = state.screen === "players" || (state.screen === "history" && openedByAdmin(state.history));
+  if (!reply.ok) {
+    if (!reply.late) {
+      showProblem(reply);
+    }
+  } else if (onAdminsPage) {
     forgetGames();
     show("start");
+  } else if (state.screen === "history") {
+    forgetPlayers(); // Meanwhile somebody has opened "My history", which stays.
   } else {
-    showProblem(reply);
+    forgetGames();
   }
+}
+
+function forgetPlayers() {
+  state.players = [];
+  fillTable("player-list", []);
 }
 
 /** Removes the players and their games also from the hidden parts of the page. */
 function forgetGames() {
-  state.players = [];
+  forgetPlayers();
   state.history = null;
-  for (const id of ["player-list", "games", "details-turns"]) {
+  for (const id of ["games", "details-turns"]) {
     fillTable(id, []);
   }
   for (const id of ["history-title", "details-title", "question-title", "question-game"]) {
@@ -403,7 +458,7 @@ async function deleteAfterQuestion() {
     showProblem(reply);
   } else {
     await showHistory(player, "players");
-    if (state.screen === "history" && state.history.games.length === 0) {
+    if (state.screen === "history" && openedByAdmin(state.history) && state.history.games.length === 0) {
       await showPlayers();
     }
   }
@@ -569,6 +624,7 @@ async function open() {
   onSubmit("start-form", startGame);
   onSubmit("guess-form", submitGuess);
   placeFields.forEach(listenToPlace);
+  document.addEventListener("keydown", listenBesidePlaces);
   onSubmit("sign-in-form", signIn);
   onSubmit("password-form", changePassword);
   onClick("give-up", giveUp);
