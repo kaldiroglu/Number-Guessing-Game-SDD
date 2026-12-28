@@ -35,6 +35,19 @@ the git history shows what was decided and when.
 
 The locations of the files not yet started may change when their stage begins.
 
+### New files and updated files
+
+A new request goes through the stages again. The second one was `intent/intent-2-delete-games.md`.
+
+| File | What it describes | When a new request comes |
+|---|---|---|
+| Intent | one request: who wanted what, and why | a new file |
+| Spec | what the game must do now | the same file is updated |
+| Plan | how one request is built | a new file |
+| Diagrams | the design as it is now | the same files are updated |
+
+There is only one spec, because two could contradict each other. Git keeps every earlier version of it.
+
 ## Functional properties
 
 1. **Play the game:** enter a name, start the clock, and guess until the number is found.
@@ -86,11 +99,16 @@ mvn package                           # build the program
 java -jar target/number-game.jar      # start the game
 ```
 
-Then open http://localhost:8080 in a browser. Options for starting:
+The first start asks for a new admin password of at least 8 characters, twice. Nothing appears while
+you type. When you see `Number Guessing Game is running.`, open http://localhost:8080 in a browser.
+Press Ctrl+C in the terminal to stop the game.
+
+Options for starting:
 
 ```bash
 java -jar target/number-game.jar --port 9000 --data /path/to/a/folder
 java -jar target/number-game.jar --reset-admin-password
 ```
 
-`Test.md` explains all tests, including the one that plays in a real browser.
+`Test.md` explains all tests, including the one that plays in a real browser. It also has a list of
+things to try yourself. `slides/` holds the slide deck about this project.

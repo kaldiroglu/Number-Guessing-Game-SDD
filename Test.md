@@ -73,6 +73,34 @@ use `TestClock`, which moves only when a test tells it to.
 - Java: 119 tests, all passed.
 - Browser: 36 checks in Google Chrome, all passed.
 
+## Try the game yourself
+
+Automatic tests check only what somebody thought of. A person who plays also notices what nobody
+wrote down, so this check belongs to Stage 4 too.
+
+Build the program and start it:
+
+```bash
+cd java
+mvn package
+java -jar target/number-game.jar
+```
+
+1. At the first start, the program asks for a new admin password of at least 8 characters, twice.
+   Nothing appears while you type. This is intended.
+2. When you see `Number Guessing Game is running.`, open http://localhost:8080 in a browser. Leave the
+   terminal window open, because the game runs there.
+3. Type a name, press **Start game** and play until you win. Look at the records at the top.
+4. Start another game and press **Give up**. Start a third one and wait until the time limit is over.
+   A limit of 10 seconds makes this quick.
+5. Open **My history**. It must show all three games, with their details.
+6. Switch the language to Turkish and look at the same pages again.
+7. Open **Admin**, sign in with the password from point 1 and look at the games of all players.
+8. Press Ctrl+C in the terminal to stop the program.
+
+The games are saved in the folder `NumberGuessingGame` in your home folder. To try the game without
+using that folder, start it with `--data` and the path of another one.
+
 ## Run the tests
 
 Java tests. The last lines must contain `BUILD SUCCESS`:

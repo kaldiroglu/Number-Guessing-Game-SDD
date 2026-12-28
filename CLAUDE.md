@@ -8,8 +8,9 @@ first day, and nothing more.
 
 ## Where things are
 
-- `intent/intent.md`: what is wanted and why. `spec/spec.md`: exactly what the game must do.
-- `java/plan/plan.md`: how the Java version is built. `java/design/`: its class and sequence diagrams.
+- `intent/`: what is wanted and why, one file for each request. `spec/spec.md`: exactly what the game
+  must do now.
+- `java/plan/`: how the Java version is built, one file for each request. `java/design/`: its class and sequence diagrams.
   `java/`: its code and tests.
 - The intent and the spec name no programming language, so that other versions can share them.
 
@@ -17,6 +18,8 @@ first day, and nothing more.
 
 - Work on one stage at a time. A stage starts only after the author accepts the previous file.
 - Behavior that is not in the spec is a gap: ask the author, do not guess.
+- A new request gets a new intent file and a new plan file, for example `intent-2-delete-games.md`.
+  The spec and the diagrams describe the present, so they are updated and never copied.
 - When the code departs from the plan or a diagram, update that file in the same commit.
 - Write the test first and see it fail. Every test names its requirement ID in `@DisplayName`.
 
