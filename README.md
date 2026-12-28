@@ -32,7 +32,7 @@ digits of a guess in any order, and the host can show the secret to new learners
 | 1. Plan | What do we want, and why? | in `intent/` | accepted 2026-12-27 | accepted 2026-12-28 | two intents, accepted 2026-12-28 |
 | 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 | accepted 2026-12-28 |
 | 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 | two plans accepted and code built 2026-12-28 |
-| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 | all tests pass; waiting for the author's check |
+| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 | all tests pass; the author asked for one change after trying it; waiting for the author's second check |
 | 5. Deploy | Is it good enough to release? | `REVIEW.md`, then the findings in `review/` | reviewed together with version 2 | reviewed 2026-12-28, all findings corrected; accepted for release by the author 2026-12-28 | not started |
 | 6. Maintain | What did we learn from using it? | the next intent | playing it led to version 2 | playing it led to version 3 | not started |
 
@@ -53,7 +53,7 @@ There is only one spec, because two could contradict each other. Git keeps every
 ## Functional properties
 
 1. **Play the game:** enter a name, start the clock, and guess until the number is found. The digits of
-   a guess can be entered in any order, and they stay for the next guess.
+   a guess can be entered in any order. After the answer, the places are empty again.
 2. **See my history:** a player's own games, with the details of each.
 3. **See all history:** the admin sees the games of every player.
 4. **Delete saved games:** the admin deletes one game, or a player with all games. Players cannot

@@ -229,3 +229,12 @@ yup
 
 [16:49:57, about the failing tests of step 3]
 yup
+
+[17:06:14]
+I tried it, it is ok except one thing. As a player when I entered my guess and click Guess, I received the answer from the game and the button, my guess still stays there, the placeholders should be cleared
+
+[17:07:03]
+yup, agree
+
+[17:07:59]
+after the build, update the slide deck

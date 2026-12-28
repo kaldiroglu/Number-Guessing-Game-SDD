@@ -79,6 +79,10 @@ same guess twice in a row, and not saving the games of a lesson. The failing tes
 separate commits, and no accepted test was changed afterwards. Two older tests had to change, because they
 sent the same guess again and again. The author agreed to this first.
 
+All tests of version 3 passed, and the author still found something to change by playing: the digits stayed
+in their places after the answer, as the spec said, but this was not good to play with. Tests show whether
+the game does what the spec says. Only a person can notice that the spec should say something else.
+
 The review before the release of version 2 showed something else: a green test proves only what it checks. The
 reviewer made 14 mistakes in the program on purpose, and the tests noticed only 3 of them. The missing
 checks were added. `review/review-1.md` has the details.
@@ -96,6 +100,7 @@ use `TestClock`, which moves only when a test tells it to.
 | 2 | 2026-12-28 | 133, all passed | 50, all passed |
 | 2, after review 1 | 2026-12-28 | 154, all passed | 61, all passed |
 | 3 | 2026-12-28 | 168, all passed | 84, all passed |
+| 3, after the author's check | 2026-12-28 | 168, all passed | 86, all passed |
 
 ## Try the game yourself
 
@@ -128,8 +133,8 @@ java -jar target/number-game.jar
 New in version 3:
 
 1. Start a game, choose the third place and enter a digit there first. Fill the other places in any order.
-2. Send the guess. The digits must stay. Press Enter again: the game must refuse the same guess, and the
-   list must still show one guess.
+2. Send the guess. After the answer, the four places must be empty and the first one chosen. Enter the same
+   guess again: the game must refuse it, the digits must stay, and the list must still show one guess.
 3. Do the same on a real phone. The terminal shows the address for other devices. Look closely at the
    Backspace key: it must empty the chosen place and, in an empty place, go one place to the left. The
    browser test only simulates a phone, so this check is important.
@@ -152,6 +157,9 @@ no longer contains xxx. The author then accepted version 2.
 
 **The author's check after review 1, 2026-12-28.** The author tried the corrected game and accepted it
 for release.
+
+**The author's check of version 3, 2026-12-28.** The author tried version 3 and asked for one change: the
+places must be cleared after the answer. The change is built, and the author has not checked it yet.
 
 ## Run the tests
 

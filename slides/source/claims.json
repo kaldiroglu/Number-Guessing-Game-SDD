@@ -1064,70 +1064,70 @@
   "slide": 42,
   "text": "| starts a game | `_ _ _ _` | first |",
   "source": "spec/spec.md",
-  "at": "b5c857d",
+  "at": "7437516",
   "hidden": true
  },
  {
   "slide": 42,
   "text": "| chooses the third place and enters 7 | `_ _ 7 _` | fourth |",
   "source": "spec/spec.md",
-  "at": "b5c857d",
+  "at": "7437516",
   "hidden": true
  },
  {
   "slide": 42,
   "text": "| chooses the first place and enters 5 | `5 _ 7 _` | second |",
   "source": "spec/spec.md",
-  "at": "b5c857d",
+  "at": "7437516",
   "hidden": true
  },
  {
   "slide": 42,
   "text": "| enters 1 | `5 1 7 _` | fourth",
   "source": "spec/spec.md",
-  "at": "b5c857d",
+  "at": "7437516",
   "hidden": true
  },
  {
   "slide": 42,
-  "text": "| enters 6 | `5 1 7 6` | fourth |",
+  "text": "| sends the guess, which is invalid | `5 1 7 _` | fourth",
   "source": "spec/spec.md",
-  "at": "b5c857d",
+  "at": "7437516",
   "hidden": true
  },
  {
   "slide": 42,
-  "text": "| sends the guess and gets the answer | `5 1 7 6` | first |",
+  "text": "| enters 6, sends the guess and gets the answer | `_ _ _ _` | first |",
   "source": "spec/spec.md",
-  "at": "b5c857d",
+  "at": "7437516",
   "hidden": true
  },
  {
   "slide": 42,
   "text": "\"_ _ 7 _, 4\"",
   "source": "java/src/test/browser/check-pages.mjs",
-  "at": "b5c857d",
+  "at": "7437516",
   "hidden": true
  },
  {
   "slide": 42,
   "text": "\"5 _ 7 _, 2\"",
   "source": "java/src/test/browser/check-pages.mjs",
-  "at": "b5c857d",
+  "at": "7437516",
   "hidden": true
  },
  {
   "slide": 42,
   "text": "\"5 1 7 _, 4\"",
   "source": "java/src/test/browser/check-pages.mjs",
-  "at": "b5c857d",
+  "at": "7437516",
   "hidden": true
  },
  {
   "slide": 42,
-  "text": "\"5 1 7 6, 1\"",
+  "text": "\"_ _ _ _, 1\"",
   "source": "java/src/test/browser/check-pages.mjs",
-  "at": "b5c857d",
+  "at": "7437516",
   "hidden": true
  },
  {
@@ -1283,20 +1283,20 @@
  },
  {
   "slide": 45,
-  "text": "Version 3, step 4, with the pages: Tests run: 168, Failures: 0",
+  "text": "Java tests after the author's check: Tests run: 168, Failures: 0",
   "source": "slides/source/evidence/test-runs.txt",
   "hidden": true
  },
  {
   "slide": 45,
-  "text": "Browser checks of version 3: 84 ok, 0 failed",
+  "text": "Browser checks after the author's check, on the new page: 86 ok, 0 failed",
   "source": "slides/source/evidence/test-runs.txt",
   "hidden": true
  },
  {
   "slide": 45,
   "coverage": 70,
-  "at": "b5c857d"
+  "at": "7437516"
  },
  {
   "slide": 45,
@@ -1306,7 +1306,7 @@
  },
  {
   "slide": 45,
-  "text": "the digits do not stay after a guess => NOTICED by the browser test",
+  "text": "the places are not cleared after an answer => NOTICED by the browser test",
   "source": "slides/source/evidence/deliberate-mistakes.txt",
   "hidden": true
  },
@@ -1329,6 +1329,44 @@
  },
  {
   "slide": 46,
+  "text": "my guess still stays there, the placeholders should be cleared",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 46,
+  "text": "The digits stay in their places after a guess.",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 46,
+  "text": "After a guess gets an answer, the four places shall be empty and the first one chosen. After an invalid guess, the digits shall stay",
+  "source": "spec/spec.md",
+  "at": "7437516",
+  "hidden": true
+ },
+ {
+  "slide": 46,
+  "text": "The game shall treat a guess as invalid if it is the same as the last guess that got an answer.",
+  "source": "spec/spec.md",
+  "at": "7437516",
+  "hidden": true
+ },
+ {
+  "slide": 46,
+  "text": "Browser checks after the author's check, on the old page: 83 ok, 3 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 46,
+  "text": "Browser checks after the author's check, on the new page: 86 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 47,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -1336,7 +1374,7 @@
   }
  },
  {
-  "slide": 46,
+  "slide": 47,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -1344,7 +1382,7 @@
   }
  },
  {
-  "slide": 46,
+  "slide": 47,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -1352,7 +1390,7 @@
   }
  },
  {
-  "slide": 46,
+  "slide": 47,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -1360,7 +1398,7 @@
   }
  },
  {
-  "slide": 46,
+  "slide": 47,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -1368,7 +1406,7 @@
   }
  },
  {
-  "slide": 46,
+  "slide": 47,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -1376,7 +1414,7 @@
   }
  },
  {
-  "slide": 46,
+  "slide": 47,
   "commit": {
    "time": "12-28 12:15",
    "hash": "f00c403",
@@ -1384,7 +1422,7 @@
   }
  },
  {
-  "slide": 46,
+  "slide": 47,
   "commit": {
    "time": "12-28 12:49",
    "hash": "419c60d",
@@ -1392,7 +1430,7 @@
   }
  },
  {
-  "slide": 46,
+  "slide": 47,
   "commit": {
    "time": "12-28 14:12",
    "hash": "64410fd",
@@ -1400,7 +1438,7 @@
   }
  },
  {
-  "slide": 46,
+  "slide": 47,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -1408,68 +1446,68 @@
   }
  },
  {
-  "slide": 46,
+  "slide": 47,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 47,
+  "slide": 48,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 47,
+  "slide": 48,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 47,
-  "text": "all tests pass; waiting for the author's check |",
+  "slide": 48,
+  "text": "the author asked for one change after trying it; waiting for the author's second check |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 48,
+  "slide": 49,
   "exists": "README.md"
  },
  {
-  "slide": 48,
+  "slide": 49,
   "exists": "intent/"
  },
  {
-  "slide": 48,
+  "slide": 49,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 48,
+  "slide": 49,
   "exists": "java/plan/"
  },
  {
-  "slide": 48,
+  "slide": 49,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 48,
+  "slide": 49,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 48,
+  "slide": 49,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 48,
+  "slide": 49,
   "exists": "Test.md"
  },
  {
-  "slide": 48,
+  "slide": 49,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 48,
+  "slide": 49,
   "exists": "review/review-1.md"
  }
 ]

@@ -39,8 +39,12 @@ Host.1 no address for other devices => maven FAIL MainTest.showsTheAddressesForO
 
 VERSION 3, 2026-12-28: six more mistakes, made by the Claude session that built the game, on copies.
 a filled place is not skipped => NOTICED by the browser test: NG-Gue.9
-the digits do not stay after a guess => NOTICED by the browser test: NG-Lang.3
+the digits do not stay after a guess => NOTICED by the browser test: NG-Lang.3 (no longer a mistake since the author's check, see below)
 Backspace does not work on phones => NOTICED by the browser test: NG-Gue.8
 every earlier guess is refused, not only the last => NOTICED by GameTest.countsRepeatedGuesses
 the program always says that it shows secrets => NOTICED by StartMessageTest.saysThatSecretsAreShown
 secrets are always printed => NOTICED by MainTest.theFlagIsForOneStart
+
+After the author's check, two more mistakes. Together with the five above that are still mistakes: seven.
+the places are not cleared after an answer => NOTICED by the browser test: NG-Lang.3
+the digits do not stay after an invalid guess => NOTICED by the browser test: NG-Gue.10

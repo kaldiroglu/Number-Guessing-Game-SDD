@@ -45,7 +45,8 @@ const claims = [];
 let page = 0;
 const V1 = "5258178"; // the last commit of version 1; the pages about version 1 are checked against it
 const V2 = "3cf38f0"; // the commit with which the author accepted version 2
-const V3 = "b5c857d"; // the last commit with code of version 3
+const V3 = "b5c857d"; // version 3 before the author's check
+const V3B = "7437516"; // version 3 with the change that the author asked for
 /** Records that this text is on the current slide and must be found in the source file, now or in the commit "at". */
 function fact(text, source, at) {
   claims.push({ slide: page, text, source, at });
@@ -110,7 +111,7 @@ page++;
     { text: "following Anthropic's AI-native SDLC playbook", options: { breakLine: true, paraSpaceAfter: 14 } },
     { text: "Akin Kaldiroglu, 2026-12-28", options: { fontSize: 16 } },
   ], { placeholder: "body" });
-  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 45). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
+  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 46). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
 }
 {
   const s = slide(S0, S0, "Three terms used in this lesson", "The playbook itself does not use the term spec-driven development. It speaks of an AI-native SDLC. The two fit together: the playbook describes all stages of the life cycle, and the spec is the file that the later stages are checked against.");
@@ -667,15 +668,15 @@ page++;
   request(0.6, "Intent 3: digits in any order", fact("I should be able to put that digit in the third place so that I can think more clearly.", MSG));
   request(6.8, "Intent 4: a game for lessons", fact("the host should be able to launch the game such that the game prints out the secret number each time a player starts the game.", MSG));
   table(s, ["Open question", "The author's decision", "Reason"], [
-    [fact("What happens to the four digits after the answer to a guess?", INTENT3), "They stay.", "A digit that the player is sure about is not entered again."],
+    [fact("What happens to the four digits after the answer to a guess?", INTENT3), "They stay. (Changed later, page 46)", "A digit that the player is sure about is not entered again."],
     [fact("Are the games saved while the flag is used?", INTENT4), "They are not saved.", "Somebody who sees the secret can win with the first guess."],
   ], 0.6, 4.0, 12.1, [4.6, 2.7, 4.8], { fontSize: 16, rowH: [0.4, 0.75, 0.75], columns: { 1: { bold: true, color: GREEN } } });
   claims.push({ slide: page, text: "yup, the digits should stay", source: MSG, hidden: true }, { slide: page, text: "games should not be saved", source: MSG, hidden: true }, { slide: page, text: "Somebody who sees the secret can win with the first guess.", source: SPEC, at: V3 });
 }
 {
   const s = slide(SV3, "Version 3: Design", "spec.md, version 3: one decision led to another",
-    "Open spec/spec.md, section 5, and read D24 and D25. The author decided that the digits stay. Only then did a new problem appear: pressing Enter twice would send the same guess again, and since version 1 a repeated guess counts as a new try.\n\nClaude proposed D25, and the author accepted it with the spec. It also turned a change of the page into a change of the rules of the game. So this step became a risky one, and the author reviewed its tests (page 43).\n\nThe exception is as small as possible: only the same guess twice in a row is refused.\n\nThe one requirement with an exception is NG-His.1: every ended game is saved, except in a lesson.");
-  const chain = [["D24", "The digits stay in their places after a guess."], ["The problem", "Pressing Enter twice by mistake would cost a try."], ["D25", "The same guess twice in a row is refused, and does not count as a try."]];
+    "Open spec/spec.md, section 5, and read D24 and D25. This page shows the spec as it was first accepted; the author changed D24 later (page 46). The author decided that the digits stay. Only then did a new problem appear: pressing Enter twice would send the same guess again, and since version 1 a repeated guess counts as a new try.\n\nClaude proposed D25, and the author accepted it with the spec. It also turned a change of the page into a change of the rules of the game. So this step became a risky one, and the author reviewed its tests (page 43).\n\nThe exception is as small as possible: only the same guess twice in a row is refused.\n\nThe one requirement with an exception is NG-His.1: every ended game is saved, except in a lesson.");
+  const chain = [["D24 (changed later, page 46)", "The digits stay in their places after a guess."], ["The problem", "Pressing Enter twice by mistake would cost a try."], ["D25", "The same guess twice in a row is refused, and does not count as a try."]];
   chain.forEach(([name, what], i) => {
     const x = 0.6 + i * 4.15;
     panel(s, x, 1.7, 3.8, 1.55, i === 1 ? C.text2 : C.background2);
@@ -695,13 +696,13 @@ page++;
 }
 {
   const s = slide(SV3, "Version 3: Build", "Four places for the digits of a guess",
-    "Show it live: start a game, choose the third place and enter 7. Then choose the first place and enter 5 and 1. The 7 is skipped, so the digit that the player is sure about is not overwritten by mistake.\n\nThe table is from section 3 of the spec. Each row became a check in the browser test. The picture shows the moment after the second row and was taken by that test.\n\nThe form of the places was the author's idea. The spec says that a place looks like a digit of the number at the end of a game. This can be checked: the browser test compares color, size and font of both.\n\nCompare page 23: in version 1 there was one box for the whole guess.");
+    "Show it live: start a game, choose the third place and enter 7. Then choose the first place and enter 5 and 1. The 7 is skipped, so the digit that the player is sure about is not overwritten by mistake.\n\nThe table is from section 3 of the spec, a little shortened. Each row became a check in the browser test. The picture shows the moment after the second row and was taken by that test.\n\nThe form of the places was the author's idea. The spec says that a place looks like a digit of the number at the end of a game. This can be checked: the browser test compares color, size and font of both.\n\nCompare page 23: in version 1 there was one box for the whole guess.");
   table(s, ["What Ada does", "The places", "Chosen"], [
     ["starts a game", "_ _ _ _", "first"], ["chooses the third place and enters 7", "_ _ 7 _", "fourth"], ["chooses the first place and enters 5", "5 _ 7 _", "second"],
-    ["enters 1", "5 1 7 _", "fourth"], ["enters 6", "5 1 7 6", "fourth"], ["sends the guess and gets the answer", "5 1 7 6", "first"],
+    ["enters 1", "5 1 7 _", "fourth"], ["sends the guess, which is invalid", "5 1 7 _", "fourth"], ["enters 6, sends it, gets the answer", "_ _ _ _", "first"],
   ], 0.6, 1.65, 6.6, [3.8, 1.7, 1.1], { fontSize: 15, rowH: [0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], columns: { 1: { fontFace: CODE, bold: true, color: GREEN } } });
-  ["| starts a game | `_ _ _ _` | first |", "| chooses the third place and enters 7 | `_ _ 7 _` | fourth |", "| chooses the first place and enters 5 | `5 _ 7 _` | second |", "| enters 1 | `5 1 7 _` | fourth", "| enters 6 | `5 1 7 6` | fourth |", "| sends the guess and gets the answer | `5 1 7 6` | first |"].forEach((row) => claims.push({ slide: page, text: row, source: SPEC, at: V3, hidden: true }));
-  ["_ _ 7 _, 4", "5 _ 7 _, 2", "5 1 7 _, 4", "5 1 7 6, 1"].forEach((t) => claims.push({ slide: page, text: `"${t}"`, source: BROWSER, at: V3, hidden: true }));
+  ["| starts a game | `_ _ _ _` | first |", "| chooses the third place and enters 7 | `_ _ 7 _` | fourth |", "| chooses the first place and enters 5 | `5 _ 7 _` | second |", "| enters 1 | `5 1 7 _` | fourth", "| sends the guess, which is invalid | `5 1 7 _` | fourth", "| enters 6, sends the guess and gets the answer | `_ _ _ _` | first |"].forEach((row) => claims.push({ slide: page, text: row, source: SPEC, at: V3B, hidden: true }));
+  ["_ _ 7 _, 4", "5 _ 7 _, 2", "5 1 7 _, 4", "_ _ _ _, 1"].forEach((t) => claims.push({ slide: page, text: `"${t}"`, source: BROWSER, at: V3B, hidden: true }));
   const w = 5.1, h = w * 1010 / 1800;
   picture(s, "13-places.png", "The game page with four dark gray places. The third one shows 7, the others an underscore, and the fourth one is marked", 7.6, 1.7, w, h);
   s.addShape(pres.ShapeType.rect, { x: 7.6, y: 1.7, w, h, fill: { color: C.background1, transparency: 100 }, line: { color: LINE, width: 1 }, objectName: named("Frame") });
@@ -747,18 +748,40 @@ page++;
 }
 {
   const s = slide(SV3, "Version 3: Test", "Test results, and what only a real phone can show",
-    "All result lines are in slides/source/evidence/test-runs.txt, and the mistakes are at the end of deliberate-mistakes.txt.\n\nThis time the deliberate mistakes were made before the review, by the Claude session that built the game. Page 38 shows why. It is not the same as an independent review, because this session knows its own tests.\n\nA phone does not always say which key was pressed. The browser test can only imitate this. So the plan says that the author tries it on a real phone.\n\nAsk the class for other things that only a person can check.");
-  [["168", "Java tests passed"], ["84", "browser checks passed"], ["70", "of 70 requirements have a test"]].forEach(([n, label], i) => {
+    "The numbers include the change on page 46. All result lines are in slides/source/evidence/test-runs.txt, and the mistakes are at the end of deliberate-mistakes.txt.\n\nThis time the deliberate mistakes were made before the review, by the Claude session that built the game. Page 38 shows why. It is not the same as an independent review, because this session knows its own tests.\n\nA phone does not always say which key was pressed. The browser test can only imitate this. So the plan says that the author tries it on a real phone.\n\nAsk the class for other things that only a person can check.");
+  [["168", "Java tests passed"], ["86", "browser checks passed"], ["70", "of 70 requirements have a test"]].forEach(([n, label], i) => {
     text(s, n, 0.6 + i * 4.1, 1.6, 3.9, 0.95, { fontSize: 54, bold: true, color: C.text2, valign: "middle" });
     text(s, label, 0.6 + i * 4.1, 2.6, 3.9, 0.4, { fontSize: 16 });
   });
-  claims.push({ slide: page, text: "Version 3, step 4, with the pages: Tests run: 168, Failures: 0", source: RUNS3, hidden: true }, { slide: page, text: "Browser checks of version 3: 84 ok, 0 failed", source: RUNS3, hidden: true }, { slide: page, coverage: 70, at: V3 });
+  claims.push({ slide: page, text: "Java tests after the author's check: Tests run: 168, Failures: 0", source: RUNS3, hidden: true }, { slide: page, text: "Browser checks after the author's check, on the new page: 86 ok, 0 failed", source: RUNS3, hidden: true }, { slide: page, coverage: 70, at: V3B });
   const M = "slides/source/evidence/deliberate-mistakes.txt";
-  const made = [["A filled place is not skipped", "browser test", "a filled place is not skipped => NOTICED by the browser test"], ["The digits do not stay after a guess", "browser test", "the digits do not stay after a guess => NOTICED by the browser test"], ["Every earlier guess is refused, not only the last one", "GameTest", "every earlier guess is refused, not only the last => NOTICED by GameTest"], ["The secrets are printed without the flag", "MainTest", "secrets are always printed => NOTICED by MainTest"]];
-  table(s, ["Mistake made on purpose (4 of 6)", "Noticed by"], made.map(([m, by]) => [m, { text: by, options: { bold: true, color: GREEN } }]), 0.6, 3.3, 12.1, [9.0, 3.1], { fontSize: 16, rowH: [0.4, 0.45, 0.45, 0.45, 0.45] });
+  const made = [["A filled place is not skipped", "browser test", "a filled place is not skipped => NOTICED by the browser test"], ["The places are not cleared after an answer", "browser test", "the places are not cleared after an answer => NOTICED by the browser test"], ["Every earlier guess is refused, not only the last one", "GameTest", "every earlier guess is refused, not only the last => NOTICED by GameTest"], ["The secrets are printed without the flag", "MainTest", "secrets are always printed => NOTICED by MainTest"]];
+  table(s, ["Mistake made on purpose (4 of 7)", "Noticed by"], made.map(([m, by]) => [m, { text: by, options: { bold: true, color: GREEN } }]), 0.6, 3.3, 12.1, [9.0, 3.1], { fontSize: 16, rowH: [0.4, 0.45, 0.45, 0.45, 0.45] });
   made.forEach(([, , line]) => claims.push({ slide: page, text: line, source: M, hidden: true }));
   panel(s, 0.6, 5.8, 12.1, 0.95);
   text(s, [{ text: "Not shown by any test: ", options: { bold: true, color: RED } }, { text: "whether the places work on a real phone. " }, { text: "“" + fact("The browser test can only simulate a phone, so the author tries it on a real one.", PLAN3) + "”" }], 0.9, 5.8, 11.5, 0.95, { fontSize: 16, valign: "middle" });
+}
+
+{
+  const s = slide(SV3, "Version 3: Test", "The author's check changed one decision",
+    "Show both states live, if there is time: git show b5c857d is the last code commit before the change, and git show 7437516 is the change itself.\n\nNothing was broken. All tests passed, and the game did exactly what the spec said. The spec said something that was not good to play with. Only a person who played could notice it.\n\nThe spec was changed first, then the browser checks, which failed, and then the page. The intent keeps the first decision, with a note, because it describes a moment. The spec shows only the decision that is valid now.\n\nClaude proposed the two rows 'invalid guess' and 'the same guess again', because the author's message did not say anything about them. The author agreed to both.\n\nAsk the class: could a sketch or a quick prototype have shown this earlier? What would that have cost?");
+  panel(s, 0.6, 1.65, 12.1, 0.95);
+  text(s, [{ text: "The author, after playing: ", options: { bold: true, color: GREEN } }, { text: "“" + fact("my guess still stays there, the placeholders should be cleared", MSG) + "”" }], 0.9, 1.65, 11.5, 0.95, { fontSize: 18, valign: "middle" });
+  table(s, ["After", "First decision", "Now"], [
+    ["a guess that gets an answer", "the digits stay", { text: "the places are empty", options: { bold: true, color: GREEN } }],
+    ["an invalid guess, such as 1123", "the digits stay", "the digits stay, so one of them can be corrected"],
+    ["the same guess twice in a row", "refused, not a try", "refused, not a try"],
+  ], 0.6, 2.9, 12.1, [4.0, 3.2, 4.9], { fontSize: 16, rowH: [0.4, 0.5, 0.5, 0.5], columns: { 0: { bold: true } } });
+  claims.push({ slide: page, text: "The digits stay in their places after a guess.", source: SPEC, at: V3, hidden: true }, { slide: page, text: "After a guess gets an answer, the four places shall be empty and the first one chosen. After an invalid guess, the digits shall stay", source: SPEC, at: V3B, hidden: true }, { slide: page, text: "The game shall treat a guess as invalid if it is the same as the last guess that got an answer.", source: SPEC, at: V3B, hidden: true });
+  const order = [["1. Spec", "NG-Gue.10 and D24"], ["2. Browser checks", "3 checks failed"], ["3. Page", "all 86 checks passed"], ["4. Documents", "Test.md, README.md, slides"]];
+  order.forEach(([name, what], i) => {
+    const x = 0.6 + i * 3.1;
+    panel(s, x, 5.1, 2.8, 0.95);
+    text(s, [{ text: name, options: { bold: true, fontSize: 17, color: GREEN, breakLine: true } }, { text: what, options: { fontSize: 15 } }], x + 0.2, 5.1, 2.5, 0.95, { valign: "middle" });
+    if (i < 3) s.addShape(pres.ShapeType.rightArrow, { x: x + 2.83, y: 5.45, w: 0.24, h: 0.25, fill: { color: GREEN }, line: { color: GREEN, width: 0 }, objectName: named("Arrow") });
+  });
+  claims.push({ slide: page, text: "Browser checks after the author's check, on the old page: 83 ok, 3 failed", source: RUNS3, hidden: true }, { slide: page, text: "Browser checks after the author's check, on the new page: 86 ok, 0 failed", source: RUNS3, hidden: true });
+  text(s, "All tests had passed. They check the spec, not whether the spec is right.", 0.6, 6.3, 12.1, 0.45, { fontSize: 20, bold: true, color: C.text2 });
 }
 
 // ---- Summary
@@ -785,16 +808,16 @@ page++;
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: built, and all tests pass. The author has not checked it yet."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
-  claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "all tests pass; waiting for the author's check |", source: README, hidden: true });
+  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: the author tried it and asked for one change (page 46). It is built and waits for the second check."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
+  claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "the author asked for one change after trying it; waiting for the author's second check |", source: README, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
-  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "four requests, one file for each", "9, 26, 40"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30, 41"], ["java/plan/", "four plans: order of work, risks and proof", "16, 17, 31, 43"],
-    ["CLAUDE.md", "the rules for this project", "19, 27, 39"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"]];
+  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "four requests, one file for each", "9, 26, 40, 46"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30, 41, 46"], ["java/plan/", "four plans: order of work, risks and proof", "16, 17, 31, 43"],
+    ["CLAUDE.md", "the rules for this project", "19, 27, 39"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
-  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.8, 6.4, 1.9], { fontSize: 15, rowH: [0.4, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47] });
+  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.6, 6.2, 2.3], { fontSize: 15, rowH: [0.4, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47] });
 }
 
 (async () => {

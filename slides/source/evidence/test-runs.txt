@@ -27,3 +27,7 @@ Version 3, step 3, with the code: Tests run: 168, Failures: 1, Errors: 0, Skippe
 Version 3, step 4, the new browser test on the old page: it stopped at the first guess, because there were no places.
 Version 3, step 4, with the pages: Tests run: 168, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
 Browser checks of version 3: 84 ok, 0 failed / ALL BROWSER CHECKS PASSED
+
+Browser checks after the author's check, on the old page: 83 ok, 3 failed / 3 BROWSER CHECKS FAILED
+Browser checks after the author's check, on the new page: 86 ok, 0 failed / ALL BROWSER CHECKS PASSED
+Java tests after the author's check: Tests run: 168, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
