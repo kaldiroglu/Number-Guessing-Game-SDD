@@ -2,6 +2,7 @@ package dev.kaldiroglu.numbergame.history;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kaldiroglu.numbergame.game.Answer;
@@ -11,12 +12,14 @@ import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Result;
 import dev.kaldiroglu.numbergame.game.Turn;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +30,7 @@ import org.junit.jupiter.api.io.TempDir;
 class GameHistoryTest {
 
     private static final PlayerName ADA = new PlayerName("Ada");
+    private static final PlayerName GRACE = new PlayerName("Grace");
 
     @TempDir
     private Path folder;
@@ -150,6 +154,153 @@ class GameHistoryTest {
 
         assertEquals(50, open().gamesOf(ADA).size());
         assertEquals(List.of(), warnings);
+    }
+
+    // ---- Deleting. The games are those of the examples in section 3 of the spec.
+
+    private GameHistory openWithThreeGames() {
+        GameHistory history = open();
+        history.save(wonGame("ada-3", "Ada", 3));
+        history.save(wonGame("grace-4", "Grace", 4));
+        history.save(wonGame("ada-5", "Ada", 5));
+        return history;
+    }
+
+    @Test
+    @DisplayName("NG-Del.1, NG-Del.4: one game is deleted, also from the file, and the others stay")
+    void deletesOneGame() throws IOException {
+        openWithThreeGames().deleteGame("ada-5");
+
+        GameHistory reopened = open();
+        assertEquals(List.of("ada-3"), idsOf(reopened, ADA));
+        assertEquals(List.of("grace-4"), idsOf(reopened, GRACE));
+        assertFalse(Files.readString(file).contains("ada-5"));
+    }
+
+    @Test
+    @DisplayName("NG-Del.2, NG-Del.4: deleting a player deletes all of that player's games, also after a new start")
+    void deletesAPlayer() {
+        GameHistory history = openWithThreeGames();
+        history.deleteGamesOf(new PlayerName("ADA"));
+
+        for (GameHistory each : List.of(history, open())) {
+            assertEquals(List.of(GRACE), each.players());
+            assertEquals(List.of(), idsOf(each, ADA));
+            assertEquals(List.of("grace-4"), idsOf(each, GRACE));
+        }
+    }
+
+    @Test
+    @DisplayName("NG-Del.5: after a deletion the next best game takes the place of a deleted record")
+    void findsTheRecordsAgain() {
+        GameHistory history = openWithThreeGames();
+        assertEquals("ada-3", history.bestOfAll().orElseThrow().id());
+
+        history.deleteGame("ada-3");
+        assertEquals("ada-5", history.bestOf(ADA).orElseThrow().id());
+        assertEquals("grace-4", history.bestOfAll().orElseThrow().id());
+
+        history.deleteGame("ada-5");
+        history.deleteGame("grace-4");
+        assertEquals(Optional.empty(), history.bestOfAll());
+    }
+
+    @Test
+    @DisplayName("NG-Del.7: if the new file cannot be written, nothing is deleted")
+    void keepsEverythingIfWritingFails() throws IOException {
+        GameHistory history = openWithThreeGames();
+        String before = Files.readString(file);
+        // A folder with this name makes it impossible to write the file.
+        Files.createDirectories(newFile().resolve("in the way"));
+
+        assertThrows(UncheckedIOException.class, () -> history.deleteGamesOf(ADA));
+
+        assertEquals(before, Files.readString(file));
+        assertEquals(List.of("ada-5", "ada-3"), idsOf(history, ADA));
+    }
+
+    @Test
+    @DisplayName("NG-Del.7: a half-written new file from an interrupted deletion does no harm")
+    void ignoresAHalfWrittenNewFile() throws IOException {
+        openWithThreeGames();
+        Files.writeString(newFile(), "{\"id\":\"grace-4\",\"pla");
+
+        GameHistory reopened = open();
+        assertEquals(List.of("ada-5", "ada-3"), idsOf(reopened, ADA));
+        assertEquals(List.of("grace-4"), idsOf(reopened, GRACE));
+        assertEquals(List.of(), warnings);
+
+        reopened.deleteGame("ada-5");
+        assertEquals(List.of("ada-3"), idsOf(open(), ADA));
+        assertFalse(Files.exists(newFile()));
+    }
+
+    @Test
+    @DisplayName("NG-Del.7: a line that cannot be read is kept, and games can still be saved after it")
+    void keepsALineItCannotRead() throws IOException {
+        openWithThreeGames();
+        Files.writeString(file, "not a complete ga", StandardOpenOption.APPEND);
+
+        GameHistory history = open();
+        history.deleteGamesOf(ADA);
+        history.save(wonGame("grace-2", "Grace", 2));
+
+        assertTrue(Files.readString(file).contains("not a complete ga\n"));
+        assertEquals(List.of("grace-2", "grace-4"), idsOf(open(), GRACE));
+        assertEquals(List.of(), idsOf(open(), ADA));
+    }
+
+    @Test
+    @DisplayName("NG-Del.8: deleting what is already gone changes nothing")
+    void deletesNothingTwice() throws IOException {
+        GameHistory history = openWithThreeGames();
+        history.deleteGame("ada-5");
+        String before = Files.readString(file);
+
+        history.deleteGame("ada-5");
+        history.deleteGamesOf(new PlayerName("Eda"));
+
+        assertEquals(before, Files.readString(file));
+        assertEquals(List.of("ada-3"), idsOf(history, ADA));
+    }
+
+    @Test
+    @DisplayName("NG-Del.7, NG-Mul.1: games that end during a deletion are not lost")
+    void savesGamesDuringDeletions() throws InterruptedException {
+        GameHistory history = open();
+        for (int i = 0; i < 50; i++) {
+            history.save(wonGame("ada-" + i, "Ada", 3));
+        }
+        List<Thread> threads = new ArrayList<>();
+        for (int i = 0; i < 50; i++) {
+            String number = String.valueOf(i);
+            threads.add(Thread.startVirtualThread(() -> history.deleteGame("ada-" + number)));
+            threads.add(Thread.startVirtualThread(() -> history.save(wonGame("grace-" + number, "Grace", 4))));
+        }
+        for (Thread thread : threads) {
+            thread.join();
+        }
+
+        GameHistory reopened = open();
+        assertEquals(List.of(), idsOf(reopened, ADA));
+        assertEquals(50, reopened.gamesOf(GRACE).size());
+        assertEquals(List.of(), warnings);
+    }
+
+    private Path newFile() {
+        return file.resolveSibling("games.jsonl.new");
+    }
+
+    private static List<String> idsOf(GameHistory history, PlayerName player) {
+        return history.gamesOf(player).stream().map(FinishedGame::id).toList();
+    }
+
+    private static FinishedGame wonGame(String id, String player, int tries) {
+        List<Turn> turns = new ArrayList<>(Collections.nCopies(tries - 1,
+                new Turn(new GameNumber("1234"), new Answer(1, 1), Duration.ofSeconds(10))));
+        turns.add(new Turn(new GameNumber("5174"), new Answer(4, 0), Duration.ofSeconds(10)));
+        return new FinishedGame(id, new PlayerName(player), LocalDate.of(2026, 12, 28),
+                new GameNumber("5174"), Result.WON, Duration.ofSeconds(10L * tries), turns);
     }
 
     private static FinishedGame game(String id, String player, Result result, int seconds) {

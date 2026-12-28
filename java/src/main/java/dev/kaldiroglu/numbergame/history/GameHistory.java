@@ -7,11 +7,13 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -52,11 +54,21 @@ public final class GameHistory {
             if (line.isBlank()) {
                 continue;
             }
-            try {
-                games.add(json.readValue(line, SavedGame.class).toFinishedGame());
-            } catch (RuntimeException e) {
+            Optional<FinishedGame> game = gameIn(line);
+            if (game.isPresent()) {
+                games.add(game.get());
+            } else {
                 warnings.accept("Skipped line " + lineNumber + " of " + file + ": it is not a complete game.");
             }
+        }
+    }
+
+    /** The game in this line of the file, or nothing if the line is not a complete game. */
+    private Optional<FinishedGame> gameIn(String line) {
+        try {
+            return Optional.of(json.readValue(line, SavedGame.class).toFinishedGame());
+        } catch (RuntimeException e) {
+            return Optional.empty();
         }
     }
 
@@ -70,6 +82,42 @@ public final class GameHistory {
         }
         endsInsideALine = false;
         games.add(game);
+    }
+
+    /** Deletes one game for good. Does nothing if there is no such game. */
+    public synchronized void deleteGame(String id) {
+        delete(game -> game.id().equals(id));
+    }
+
+    /** Deletes all games of a player for good. The player is then no longer in the list of players. */
+    public synchronized void deleteGamesOf(PlayerName player) {
+        delete(game -> game.player().isSamePlayerAs(player));
+    }
+
+    /**
+     * Writes the lines that stay into a new file and then puts it in the place of the old one. The
+     * file is therefore always complete, even if the program stops in the middle.
+     */
+    private void delete(Predicate<FinishedGame> chosen) {
+        if (games.stream().noneMatch(chosen)) {
+            return;
+        }
+        Path newFile = file.resolveSibling(file.getFileName() + ".new");
+        try {
+            StringBuilder staying = new StringBuilder();
+            for (String line : Files.readString(file).lines().toList()) {
+                // A line that cannot be read stays, because nobody knows whose game it was.
+                if (gameIn(line).filter(chosen).isEmpty()) {
+                    staying.append(line).append('\n');
+                }
+            }
+            Files.writeString(newFile, staying);
+            Files.move(newFile, file, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot delete games in " + file, e);
+        }
+        endsInsideALine = false;
+        games.removeIf(chosen);
     }
 
     /** The games of one player, newest first. */
