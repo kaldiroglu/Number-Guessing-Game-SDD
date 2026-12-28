@@ -40,6 +40,10 @@ requirement changed.
 after the answer. The author tried this on 2026-12-28 and decided that the places are cleared. This
 changed NG-Gue.10, D24 and the reason for D25.
 
+**What the review of version 3 changed.** `review/review-2.md` led to one more condition in NG-Start.2, to
+one more sentence in NG-Gue.8 and in NG-Gue.12, to the new requirement NG-Gue.13, and to the decisions D30
+to D32. They follow from the author's decisions on 2026-12-28 about findings 1 and 4 and nits 2, 4 and 5.
+
 **What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
 every marked item.
 
@@ -47,7 +51,7 @@ every marked item.
 |---|---|---|---|---|
 | no mark | The author asked for it. | 13 | 2 | 2 |
 | `(*)` | The author asked for it, and Claude completed a missing detail. | 9 | 1 | 3 |
-| `*` | Claude noticed that something was missing and proposed it. | 26 | 7 | 7 |
+| `*` | Claude noticed that something was missing and proposed it. | 26 | 7 | 8 |
 
 The marks were added after version 1 was accepted. They did not change any requirement. Section 9
 explains the gaps behind them.
@@ -75,14 +79,14 @@ explains the gaps behind them.
 
 The *Origin* column says where each requirement comes from: *intent* means `intent/intent.md`,
 *intent 2*, *intent 3* and *intent 4* mean the files in `intent/` that begin with `intent-2`, `intent-3`
-and `intent-4`, and D1 to D29 are the decisions in section 5.
+and `intent-4`, and D1 to D32 are the decisions in section 5.
 
 ### Before the game
 
 | ID | Requirement | Origin |
 |---|---|---|
 | NG-Start.1 | The game shall ask for the player's name before anything else, and shall not ask for a password. | intent |
-| NG-Start.2 `*` | The game shall accept a name of 1 to 30 characters, after removing spaces at both ends. | D1 |
+| NG-Start.2 `*` | The game shall accept a name of 1 to 30 characters, after removing spaces at both ends. It shall refuse a name that contains a control character, such as a line break. | D1; D30 |
 | NG-Start.3 `*` | The game shall treat names that differ only in upper and lower case as the same player. | D2 |
 | NG-Start.4 `(*)` | The game shall offer a time limit of 60 seconds, which the player can change to any whole number from 10 to 600 before starting. | intent |
 | NG-Start.5 `*` | The game shall refuse any other time limit and explain the allowed range. | intent |
@@ -107,11 +111,12 @@ and `intent-4`, and D1 to D29 are the decisions in section 5.
 | NG-Gue.5 | The game shall keep all valid guesses of the current game, with their answers, visible to the player. | intent |
 | NG-Gue.6 `(*)` | The page shall show four places for a guess, one for each digit. Each place shall look like a digit of the number at the end of a game: a dark gray rectangle with a white digit. An empty place shall show an underscore, and the chosen place shall be marked. | intent 3; D27 |
 | NG-Gue.7 | The player shall be able to enter a digit in any place, in any order. | intent 3 |
-| NG-Gue.8 `*` | The player shall be able to change or remove the digit in one place. The digits in the other places shall not move. | intent 3 |
+| NG-Gue.8 `*` | The player shall be able to change or remove the digit in one place. The Backspace key, the Delete key and Cut shall remove it. The digits in the other places shall not move. | intent 3 |
 | NG-Gue.9 `*` | After a digit is entered, the next empty place on the right shall be chosen or, if there is none, the first empty place. If no place is empty, the next place on the right shall be chosen; after the fourth place, it stays the fourth. | intent 3; D26 |
 | NG-Gue.10 `(*)` | After a guess gets an answer, the four places shall be empty and the first one chosen. After an invalid guess, the digits shall stay, and the first empty place shall be chosen or, if there is none, the first place. A new game shall start with four empty places. | intent 3; D24 |
 | NG-Gue.11 `*` | The game shall treat a guess as invalid if it is the same as the last guess that got an answer. | D25 |
-| NG-Gue.12 `*` | The player shall be able to choose a place with the arrow keys, with the mouse, or by touching it. | intent 3 |
+| NG-Gue.12 `*` | The player shall be able to choose a place with the arrow keys, with the mouse, or by touching it. After a click beside the places, the same place shall stay chosen and marked, and the next digit shall go into it. | intent 3 |
+| NG-Gue.13 `*` | When the player pastes several digits at once, they shall fill the places from the chosen one to the right, and replace digits that are already there. Digits for which no place is left, and all other characters, shall be left out. | D31 |
 | NG-Ans.1 | The answer shall show `+` followed by the count of digits that are in the correct place. | intent |
 | NG-Ans.2 | The answer shall show `-` followed by the count of digits that are in the secret but in the wrong place. | intent |
 | NG-Ans.3 `(*)` | The answer shall leave out a part whose count is zero, and shall be `0` when both counts are zero. | intent (the `0` example); D6 |
@@ -226,7 +231,7 @@ An example shows a rule working on real values. Each one becomes an automated te
 | 5174 | 1745 | `-4` | all digits are right, all in the wrong place |
 | 4271 | 4129 | `+1 -2` | one digit in place, two in the wrong place |
 
-### Entering a guess (NG-Gue.6 to NG-Gue.10)
+### Entering a guess (NG-Gue.6 to NG-Gue.10, NG-Gue.13)
 
 Ada is sure that the third digit is 7.
 
@@ -243,6 +248,13 @@ Ada is sure that the third digit is 7.
 
 A player who enters `5`, `1`, `7`, `4` one after the other, without choosing a place, gets `5 1 7 4`. This
 is true when the places are empty, and also when the digits of an invalid guess are still there.
+
+Pasting (NG-Gue.13):
+
+| The places before | Chosen place | Pasted | The places afterwards | Chosen place |
+|---|---|---|---|---|
+| `_ _ _ _` | first | `5174` | `5 1 7 4` | fourth |
+| `9 _ _ _` | third | `5-1-7` | `9 _ 5 1` | second, because it is empty |
 
 ### Invalid guesses (NG-Gue.1, NG-Gue.2, NG-Gue.11)
 
@@ -486,7 +498,7 @@ accepted them together with this file. D18 to D21 belong to version 2, and
 D22 and D23 to review 1. The author accepted them on 2026-12-28. D24 to D27 belong to version 3. The
 author chose D24 with intent 3 and D28 with intent 4, asked for D27 while reviewing this file, and accepted
 D25, D26 and D29 together with version 3, on 2026-12-28. On the same day, after trying version 3, the author
-replaced D24 with the decision shown here.
+replaced D24 with the decision shown here. D30 to D32 follow from the author's decisions about review 2.
 
 | ID | Decision | Reason |
 |---|---|---|
@@ -519,6 +531,9 @@ replaced D24 with the decision shown here.
 | D27 | The places look like the number at the end of a game. | The author's request. A guess and the secret then look the same, digit by digit. |
 | D28 | Games played while the secrets are shown are not saved. They can also not become a best game. | Somebody who sees the secret can win with the first guess. A lesson must not change the real records. (Intent 4, open question) |
 | D29 | The secret is printed only in the host's window, and never on a page. | NG-Sec.3 stays true without an exception. The host decides who sees the window. |
+| D30 | A name cannot contain control characters, such as a line break or the beginning of a terminal command. | With `--show-secret`, names are printed in the host's window. Such a name could erase the lines of other players. (Review 2, finding 4) |
+| D31 | Pasted digits go into neighboring places and do not skip filled ones. | Somebody who pastes a number expects its digits to stay together. (Review 2, nit 2) |
+| D32 | With `--show-secret`, an ended game can still be shown for 10 minutes. It is not saved. | The page asks for the ending a moment after the end. The game is not in the history, so it must be found in memory. (Review 2, finding 1) |
 
 Times are shown in minutes and seconds, without fractions. Dates use the clock of the host's computer.
 
@@ -586,7 +601,7 @@ This table checks that nothing in the intent was lost, and shows what was added 
 
 | In intent 3 | Requirements |
 |---|---|
-| Use case 1: enter the digits in any order | NG-Gue.6 to NG-Gue.10; an empty place: NG-Gue.2 |
+| Use case 1: enter the digits in any order | NG-Gue.6 to NG-Gue.10; an empty place: NG-Gue.2; pasting: NG-Gue.13 |
 | Constraint: the rules of the game stay the same | NG-Gue.1, with the exception in NG-Gue.11 |
 | Constraint: filling the places is not a guess | NG-Time.4, and the meaning of *submit* in section 1 |
 | Constraint: no hint while the places are filled | NG-Sec.3 |
@@ -639,7 +654,7 @@ think of saying. These are the main kinds found in this project.
 | Language | Are "Işıl" and "IŞIL" the same player? What happens to a game when the language changes? | NG-Start.3, NG-Lang.2 to NG-Lang.5 |
 | Deleting (version 2) | What if the admin chooses the wrong game? What if it was the best game? What if the program stops halfway, the game is already gone, or the player is still playing? | NG-Del.3, NG-Del.5, NG-Del.7 to NG-Del.9 |
 | Security of deleting (version 2) | Is it enough to hide the button? What if the admin leaves the computer? | NG-Del.6, NG-Adm.7 |
-| Entering digits (version 3) | What if a filled place comes next? What if a player types quickly from left to right, as before? What if Enter is pressed twice? | NG-Gue.8, NG-Gue.9, NG-Gue.11, NG-Gue.12 |
+| Entering digits (version 3) | What if a filled place comes next? What if a player types quickly from left to right, as before? What if Enter is pressed twice? What if a whole number is pasted? | NG-Gue.8, NG-Gue.9, NG-Gue.11 to NG-Gue.13 |
 | Showing the secret (version 3) | Could a lesson change the real records? What if the host forgets that the flag is on? | NG-Show.3 to NG-Show.5 |
 
 **The author also corrected Claude.** Claude first proposed a fixed time limit of 5 minutes, and a new
