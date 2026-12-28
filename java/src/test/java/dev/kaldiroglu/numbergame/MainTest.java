@@ -35,6 +35,7 @@ class MainTest {
 
     private static final String PASSWORD = "first-secret";
     private static final String TYPED_TWICE = PASSWORD + "\n" + PASSWORD + "\n";
+    private static final String LESSON_WARNING = "Every secret is shown in this window, and games are not saved.";
 
     @TempDir
     private Path folder;
@@ -70,9 +71,25 @@ class MainTest {
         }
     }
 
+    /** The system may offer a port that another program already uses for this computer only. */
     private static int freePort() throws IOException {
-        try (ServerSocket socket = new ServerSocket(0)) {
-            return socket.getLocalPort();
+        while (true) {
+            int port;
+            try (ServerSocket socket = new ServerSocket(0)) {
+                port = socket.getLocalPort();
+            }
+            if (isFree("127.0.0.1", port) && isFree("::1", port)) {
+                return port;
+            }
+        }
+    }
+
+    private static boolean isFree(String address, int port) {
+        try (ServerSocket socket = new ServerSocket()) {
+            socket.bind(new InetSocketAddress(address, port));
+            return true;
+        } catch (IOException e) {
+            return false;
         }
     }
 
@@ -151,10 +168,11 @@ class MainTest {
     }
 
     @Test
-    @DisplayName("NG-Show.1, NG-Show.2: with the flag, the host's window shows each secret with the player's name")
+    @DisplayName("NG-Show.1, NG-Show.2, NG-Show.3: with the flag, the host's window warns and shows each secret with the name")
     void showsTheSecretsToTheHost() throws Exception {
         Program program = start(freePort(), TYPED_TWICE, "--show-secret");
         program.waitFor("is running");
+        assertTrue(program.text().contains(LESSON_WARNING), program.text());
         String ada = newGame(program, "Ada");
         String grace = newGame(program, "Grace");
         String shown = program.text();
@@ -170,7 +188,7 @@ class MainTest {
     void theFlagIsForOneStart() throws Exception {
         Path savedGames = folder.resolve("data").resolve("games.jsonl");
         Program before = startAndWait();
-        giveUp(before, newGame(before, "Ada"));
+        playWithoutANewLine(before);
         stop(before);
         byte[] saved = Files.readAllBytes(savedGames);
 
@@ -181,10 +199,17 @@ class MainTest {
         assertArrayEquals(saved, Files.readAllBytes(savedGames));
 
         Program after = start(freePort(), "");
-        after.waitFor("is running");
-        giveUp(after, newGame(after, "Ada"));
+        playWithoutANewLine(after);
         assertEquals(2, Files.readAllLines(savedGames).size());
-        assertFalse((before.text() + after.text()).contains("The secret is"));
+    }
+
+    /** Without the flag, the window shows nothing new during a game: no secret, in whatever words. */
+    private static void playWithoutANewLine(Program program) throws Exception {
+        program.waitFor("Press Ctrl+C");
+        String shown = program.text();
+        assertFalse(shown.contains(LESSON_WARNING), shown);
+        giveUp(program, newGame(program, "Ada"));
+        assertEquals(shown, program.text());
     }
 
     @Test
