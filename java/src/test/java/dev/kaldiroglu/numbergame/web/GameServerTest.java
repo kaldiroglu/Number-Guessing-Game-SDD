@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.kaldiroglu.numbergame.FreePort;
 import dev.kaldiroglu.numbergame.TestClock;
 import dev.kaldiroglu.numbergame.admin.AdminPassword;
 import dev.kaldiroglu.numbergame.game.GameNumber;
@@ -55,7 +56,7 @@ class GameServerTest {
     void start() throws Exception {
         history = new GameHistory(folder.resolve("games.jsonl"), warning -> { });
         password = new AdminPassword(folder.resolve("admin.json"));
-        server = new GameServer(0, history, password, clock, () -> new GameNumber("5174"), false);
+        server = new GameServer(FreePort.find(), history, password, clock, () -> new GameNumber("5174"), false);
         server.start();
     }
 
@@ -291,7 +292,7 @@ class GameServerTest {
     /** Starts the program again, now with the flag. The saved games stay. */
     private void startLesson() throws Exception {
         server.stop();
-        server = new GameServer(0, history, password, clock, () -> new GameNumber("5174"), true);
+        server = new GameServer(FreePort.find(), history, password, clock, () -> new GameNumber("5174"), true);
         server.start();
     }
 

@@ -71,28 +71,6 @@ class MainTest {
         }
     }
 
-    /** The system may offer a port that another program already uses for this computer only. */
-    private static int freePort() throws IOException {
-        while (true) {
-            int port;
-            try (ServerSocket socket = new ServerSocket(0)) {
-                port = socket.getLocalPort();
-            }
-            if (isFree("127.0.0.1", port) && isFree("::1", port)) {
-                return port;
-            }
-        }
-    }
-
-    private static boolean isFree(String address, int port) {
-        try (ServerSocket socket = new ServerSocket()) {
-            socket.bind(new InetSocketAddress(address, port));
-            return true;
-        } catch (IOException e) {
-            return false;
-        }
-    }
-
     /** Starts the program. It reads the typed text, and after that it waits for more. */
     private Program start(int port, String typed, String... options) throws IOException {
         List<String> command = new ArrayList<>(List.of(
@@ -108,7 +86,7 @@ class MainTest {
     }
 
     private Program startAndWait() throws Exception {
-        Program program = start(freePort(), TYPED_TWICE);
+        Program program = start(FreePort.find(), TYPED_TWICE);
         program.waitFor("is running");
         return program;
     }
@@ -142,7 +120,7 @@ class MainTest {
     @Test
     @DisplayName("NG-Adm.1: nobody can play before the admin password has been chosen")
     void waitsForThePassword() throws Exception {
-        Program program = start(freePort(), "");
+        Program program = start(FreePort.find(), "");
         program.waitFor("Admin password");
         String newGame = """
                 {"name": "Ada", "timeLimitSeconds": 60}""";
@@ -170,7 +148,7 @@ class MainTest {
     @Test
     @DisplayName("NG-Show.1, NG-Show.2, NG-Show.3: with the flag, the host's window warns and shows each secret with the name")
     void showsTheSecretsToTheHost() throws Exception {
-        Program program = start(freePort(), TYPED_TWICE, "--show-secret");
+        Program program = start(FreePort.find(), TYPED_TWICE, "--show-secret");
         program.waitFor("is running");
         assertTrue(program.text().contains(LESSON_WARNING), program.text());
         String ada = newGame(program, "Ada");
@@ -192,13 +170,13 @@ class MainTest {
         stop(before);
         byte[] saved = Files.readAllBytes(savedGames);
 
-        Program lesson = start(freePort(), "", "--show-secret");
+        Program lesson = start(FreePort.find(), "", "--show-secret");
         lesson.waitFor("is running");
         giveUp(lesson, newGame(lesson, "Ada"));
         stop(lesson);
         assertArrayEquals(saved, Files.readAllBytes(savedGames));
 
-        Program after = start(freePort(), "");
+        Program after = start(FreePort.find(), "");
         playWithoutANewLine(after);
         assertEquals(2, Files.readAllLines(savedGames).size());
     }
@@ -216,7 +194,7 @@ class MainTest {
     @DisplayName("NG-Adm.6: --reset-admin-password asks for a new password")
     void resetsThePassword() throws Exception {
         savedPassword().set("forgotten-secret");
-        start(freePort(), TYPED_TWICE, "--reset-admin-password").waitFor("is running");
+        start(FreePort.find(), TYPED_TWICE, "--reset-admin-password").waitFor("is running");
 
         assertTrue(savedPassword().matches(PASSWORD));
         assertFalse(savedPassword().matches("forgotten-secret"));
@@ -228,11 +206,11 @@ class MainTest {
         Files.createDirectories(folder.resolve("data"));
         Files.writeString(folder.resolve("data").resolve("admin.json"), "{\"iterations\":600");
 
-        String message = start(freePort(), TYPED_TWICE).textAfterStop();
+        String message = start(FreePort.find(), TYPED_TWICE).textAfterStop();
         assertTrue(message.contains("--reset-admin-password"), message);
         assertFalse(message.contains("Exception"), message);
 
-        start(freePort(), TYPED_TWICE, "--reset-admin-password").waitFor("is running");
+        start(FreePort.find(), TYPED_TWICE, "--reset-admin-password").waitFor("is running");
         assertTrue(savedPassword().matches(PASSWORD));
     }
 
@@ -276,7 +254,7 @@ class MainTest {
         for (String address : List.of("127.0.0.1", "::1")) {
             try (ServerSocket other = new ServerSocket()) {
                 // Port 0 is not used here: for one address, the system may choose a port that is in use.
-                other.bind(new InetSocketAddress(address, freePort()));
+                other.bind(new InetSocketAddress(address, FreePort.find()));
                 String message = start(other.getLocalPort(), TYPED_TWICE).textAfterStop();
                 assertTrue(message.contains("is already in use"), message);
             }
@@ -287,12 +265,12 @@ class MainTest {
     @DisplayName("NG-His.3: a second program with the same folder does not start")
     void refusesAFolderInUse() throws Exception {
         Program first = startAndWait();
-        String message = start(freePort(), TYPED_TWICE).textAfterStop();
+        String message = start(FreePort.find(), TYPED_TWICE).textAfterStop();
         assertTrue(message.contains("already used by a running game"), message);
         assertTrue(message.contains("--data"), message);
 
         first.process().destroy();
         first.process().waitFor();
-        start(freePort(), "").waitFor("is running");
+        start(FreePort.find(), "").waitFor("is running");
     }
 }

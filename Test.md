@@ -92,6 +92,11 @@ conditions: a reply that is lost, and a page that asks a moment too late. The br
 delay a reply on purpose. The reviewer's six deliberate mistakes are noticed too. `review/review-2.md` has the
 details.
 
+After the release of version 3, one test failed in a new copy of the project and passed when it was run
+again. The system had given the test server a port that another program already used on this computer, and
+that program answered the test. The class `FreePort` now finds a port that nobody else uses. The author agreed
+to this change, and no expected result was changed. A test that fails only sometimes has a cause too.
+
 No test uses the real saved games. Every test works in its own temporary folder.
 
 No test waits for a time limit of 60 seconds. The game receives its clock from outside, and the tests
