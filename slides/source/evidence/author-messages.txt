@@ -196,3 +196,36 @@ What if I wanted to review tests after you have written the unit test before wri
 
 [15:23:35]
 yup, add it and add this to the slide deck too
+
+[15:27:36]
+I want you to push it to my GitHub account as "Number Guessing Game - SDD" repo name
+
+[15:34:46]
+As a last improvement for today, as a player, I can think of being able to enter digits of a guess not starting from left going to right but anywhere in 4 digit number. Because I may be certain that a digit is in the third place. I should be able to put that digit in the third place so that I can think more clearly.
+
+[15:37:26]
+yup, the digits should stay, I accept the third intent only with maybe instead of using brackets we can use underscores such as _ _ _ _. How about that?
+
+[16:03:03]
+Before agreeing on it let me say something: Can you show the placeholders for four digits as you show the guess when the game ended as the player was too late to enter the guess. The placeholders are dark gray rectangles, they would look nicer. Did you get it?
+
+[16:04:48]
+yup, really nice placeholders. But wait for another thing.
+
+[16:05:56]
+One more thing can be added as another feature. To show new learners how to play the game the host should be able to launch the game such that the game prints out the secret number each time a player starts the game. We can use a flag for this purpose
+
+[16:08:13]
+yup, I accept the fourth intent, games should not be saved
+
+[16:43:04]
+yup, I accept version 3 of spec.md, write the plan
+
+[16:44:20]
+Start the plan
+
+[16:46:56, about the failing tests of step 2]
+yup
+
+[16:49:57, about the failing tests of step 3]
+yup

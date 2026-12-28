@@ -940,6 +940,395 @@
  },
  {
   "slide": 39,
+  "text": "What if I wanted to review tests after you have written the unit test before writing the production code",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 39,
+  "text": "\"5174, 1234, +1 -1\"",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/AnswerTest.java",
+  "hidden": true
+ },
+ {
+  "slide": 39,
+  "text": "\"4271, 4129, +1 -2\"",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/AnswerTest.java",
+  "hidden": true
+ },
+ {
+  "slide": 39,
+  "text": "In a risky step, the author reviews the tests before the code is written.",
+  "source": "CLAUDE.md",
+  "hidden": true
+ },
+ {
+  "slide": 39,
+  "text": "Commit only the failing tests, show the failures and wait.",
+  "source": "CLAUDE.md",
+  "hidden": true
+ },
+ {
+  "slide": 39,
+  "text": "An accepted test changes only when the author agrees.",
+  "source": "CLAUDE.md",
+  "hidden": true
+ },
+ {
+  "slide": 40,
+  "text": "I should be able to put that digit in the third place so that I can think more clearly.",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 40,
+  "text": "the host should be able to launch the game such that the game prints out the secret number each time a player starts the game.",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 40,
+  "text": "What happens to the four digits after the answer to a guess?",
+  "source": "intent/intent-3-enter-digits-in-any-order.md"
+ },
+ {
+  "slide": 40,
+  "text": "Are the games saved while the flag is used?",
+  "source": "intent/intent-4-show-the-secret-to-learners.md"
+ },
+ {
+  "slide": 40,
+  "text": "yup, the digits should stay",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 40,
+  "text": "games should not be saved",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 40,
+  "text": "Somebody who sees the secret can win with the first guess.",
+  "source": "spec/spec.md",
+  "at": "b5c857d"
+ },
+ {
+  "slide": 41,
+  "text": "The digits stay in their places after a guess.",
+  "source": "spec/spec.md",
+  "at": "b5c857d"
+ },
+ {
+  "slide": 41,
+  "text": "The same guess twice in a row is refused, and does not count as a try.",
+  "source": "spec/spec.md",
+  "at": "b5c857d"
+ },
+ {
+  "slide": 41,
+  "text": "pressing Enter twice by mistake would cost a try.",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 41,
+  "text": "This is the same as your last guess. Change at least one digit.",
+  "source": "spec/spec.md",
+  "at": "b5c857d"
+ },
+ {
+  "slide": 41,
+  "text": "after `5174` and `6890`, the guess `5174` is valid and counts as a new try",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 41,
+  "unchanged": 57,
+  "changed": 1,
+  "added": 12,
+  "from": "b5f74f8",
+  "to": "b5c857d"
+ },
+ {
+  "slide": 41,
+  "counts": {
+   "none": 17,
+   "(*)": 12,
+   "*": 41
+  },
+  "at": "b5c857d"
+ },
+ {
+  "slide": 42,
+  "text": "| starts a game | `_ _ _ _` | first |",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 42,
+  "text": "| chooses the third place and enters 7 | `_ _ 7 _` | fourth |",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 42,
+  "text": "| chooses the first place and enters 5 | `5 _ 7 _` | second |",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 42,
+  "text": "| enters 1 | `5 1 7 _` | fourth",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 42,
+  "text": "| enters 6 | `5 1 7 6` | fourth |",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 42,
+  "text": "| sends the guess and gets the answer | `5 1 7 6` | first |",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 42,
+  "text": "\"_ _ 7 _, 4\"",
+  "source": "java/src/test/browser/check-pages.mjs",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 42,
+  "text": "\"5 _ 7 _, 2\"",
+  "source": "java/src/test/browser/check-pages.mjs",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 42,
+  "text": "\"5 1 7 _, 4\"",
+  "source": "java/src/test/browser/check-pages.mjs",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 42,
+  "text": "\"5 1 7 6, 1\"",
+  "source": "java/src/test/browser/check-pages.mjs",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 42,
+  "text": "The placeholders are dark gray rectangles, they would look nicer.",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 42,
+  "text": "Each place shall look like a digit of the number at the end of a game: a dark gray rectangle with a white digit.",
+  "source": "spec/spec.md",
+  "at": "b5c857d"
+ },
+ {
+  "slide": 42,
+  "text": "a place looks like a digit of the number at the end of a game",
+  "source": "java/src/test/browser/check-pages.mjs",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 43,
+  "commit": {
+   "time": "12-28 16:45",
+   "hash": "22ef2b1",
+   "subject": "Version 3, step 2: failing tests for the same guess twice in a row, for the author's review"
+  }
+ },
+ {
+  "slide": 43,
+  "text": "Version 3, step 2, only the tests: Tests run: 161, Failures: 9",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 43,
+  "commit": {
+   "time": "12-28 16:47",
+   "hash": "3d130e2",
+   "subject": "Version 3, step 2: refuse the same guess twice in a row (NG-Gue.11)"
+  }
+ },
+ {
+  "slide": 43,
+  "text": "Version 3, step 2, with the code: Tests run: 161, Failures: 1",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 43,
+  "commit": {
+   "time": "12-28 16:49",
+   "hash": "ccee241",
+   "subject": "Version 3, step 3: failing tests for showing the secret, for the author's review"
+  }
+ },
+ {
+  "slide": 43,
+  "text": "Version 3, step 3, only the tests: Tests run: 168, Failures: 7",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 43,
+  "commit": {
+   "time": "12-28 16:53",
+   "hash": "c63d158",
+   "subject": "Version 3, step 3: show the secret to learners with --show-secret (NG-Show.1 to NG-Show.5)"
+  }
+ },
+ {
+  "slide": 43,
+  "text": "Version 3, step 3, with the code: Tests run: 168, Failures: 1",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 43,
+  "same_tests": [
+   "22ef2b1",
+   "3d130e2"
+  ]
+ },
+ {
+  "slide": 43,
+  "same_tests": [
+   "ccee241",
+   "c63d158"
+  ]
+ },
+ {
+  "slide": 43,
+  "text": "A guess, another guess, and the first one again: all three count, so 3 tries.",
+  "source": "java/plan/plan-3-enter-digits-in-any-order.md"
+ },
+ {
+  "slide": 43,
+  "text": "With the flag, a win with the first guess: no \"best game so far\", and the records stay as they were.",
+  "source": "java/plan/plan-4-show-the-secret-to-learners.md"
+ },
+ {
+  "slide": 44,
+  "text": "Every secret is shown in this window, and games are not saved.",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/StartMessage.java"
+ },
+ {
+  "slide": 44,
+  "text": "Ada started a game. The secret is 5174.",
+  "source": "spec/spec.md",
+  "at": "b5c857d"
+ },
+ {
+  "slide": 44,
+  "answer": {
+   "secret": "5174",
+   "guess": "1234",
+   "marks": "-00+",
+   "expected": "+1 -1"
+  }
+ },
+ {
+  "slide": 44,
+  "text": "java -jar target/number-game.jar --show-secret",
+  "source": "README.md"
+ },
+ {
+  "slide": 44,
+  "text": "| NG-Show.4 `*` | With the flag, the program shall not save games.",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 44,
+  "text": "| NG-Show.3 `*` | With the flag, the program shall say at the start that it shows the secrets and does not save games.",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 44,
+  "text": "| NG-Show.5 `*` | The flag shall apply only to the start at which it is given.",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 44,
+  "text": "| NG-Show.2 `(*)` | The program shall print the secret together with the player's name",
+  "source": "spec/spec.md",
+  "at": "b5c857d",
+  "hidden": true
+ },
+ {
+  "slide": 45,
+  "text": "Version 3, step 4, with the pages: Tests run: 168, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 45,
+  "text": "Browser checks of version 3: 84 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 45,
+  "coverage": 70,
+  "at": "b5c857d"
+ },
+ {
+  "slide": 45,
+  "text": "a filled place is not skipped => NOTICED by the browser test",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 45,
+  "text": "the digits do not stay after a guess => NOTICED by the browser test",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 45,
+  "text": "every earlier guess is refused, not only the last => NOTICED by GameTest",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 45,
+  "text": "secrets are always printed => NOTICED by MainTest",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 45,
+  "text": "The browser test can only simulate a phone, so the author tries it on a real one.",
+  "source": "java/plan/plan-3-enter-digits-in-any-order.md"
+ },
+ {
+  "slide": 46,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -947,7 +1336,7 @@
   }
  },
  {
-  "slide": 39,
+  "slide": 46,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -955,7 +1344,7 @@
   }
  },
  {
-  "slide": 39,
+  "slide": 46,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -963,7 +1352,7 @@
   }
  },
  {
-  "slide": 39,
+  "slide": 46,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -971,7 +1360,7 @@
   }
  },
  {
-  "slide": 39,
+  "slide": 46,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -979,7 +1368,7 @@
   }
  },
  {
-  "slide": 39,
+  "slide": 46,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -987,7 +1376,7 @@
   }
  },
  {
-  "slide": 39,
+  "slide": 46,
   "commit": {
    "time": "12-28 12:15",
    "hash": "f00c403",
@@ -995,7 +1384,7 @@
   }
  },
  {
-  "slide": 39,
+  "slide": 46,
   "commit": {
    "time": "12-28 12:49",
    "hash": "419c60d",
@@ -1003,7 +1392,7 @@
   }
  },
  {
-  "slide": 39,
+  "slide": 46,
   "commit": {
    "time": "12-28 14:12",
    "hash": "64410fd",
@@ -1011,7 +1400,7 @@
   }
  },
  {
-  "slide": 39,
+  "slide": 46,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -1019,97 +1408,68 @@
   }
  },
  {
-  "slide": 39,
+  "slide": 46,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 40,
+  "slide": 47,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 40,
+  "slide": 47,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 41,
-  "text": "What if I wanted to review tests after you have written the unit test before writing the production code",
-  "source": "slides/source/evidence/author-messages.txt"
- },
- {
-  "slide": 41,
-  "text": "\"5174, 1234, +1 -1\"",
-  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/AnswerTest.java",
+  "slide": 47,
+  "text": "all tests pass; waiting for the author's check |",
+  "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 41,
-  "text": "\"4271, 4129, +1 -2\"",
-  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/AnswerTest.java",
-  "hidden": true
- },
- {
-  "slide": 41,
-  "text": "In a risky step, the author reviews the tests before the code is written.",
-  "source": "CLAUDE.md",
-  "hidden": true
- },
- {
-  "slide": 41,
-  "text": "Commit only the failing tests, show the failures and wait.",
-  "source": "CLAUDE.md",
-  "hidden": true
- },
- {
-  "slide": 41,
-  "text": "An accepted test changes only when the author agrees.",
-  "source": "CLAUDE.md",
-  "hidden": true
- },
- {
-  "slide": 42,
+  "slide": 48,
   "exists": "README.md"
  },
  {
-  "slide": 42,
+  "slide": 48,
   "exists": "intent/"
  },
  {
-  "slide": 42,
+  "slide": 48,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 42,
+  "slide": 48,
   "exists": "java/plan/"
  },
  {
-  "slide": 42,
+  "slide": 48,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 42,
+  "slide": 48,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 42,
+  "slide": 48,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 42,
+  "slide": 48,
   "exists": "Test.md"
  },
  {
-  "slide": 42,
+  "slide": 48,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 42,
+  "slide": 48,
   "exists": "review/review-1.md"
  }
 ]

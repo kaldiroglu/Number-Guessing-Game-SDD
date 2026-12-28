@@ -33,9 +33,9 @@ parts work together.
 | `AdminPasswordTest` | unit | setting, checking and changing the password, and how it is saved |
 | `OptionsTest`, `PasswordPromptTest`, `StartMessageTest` | unit | starting the program |
 | `PagesTest` | unit | both languages are complete and match the tables of the spec |
-| `GamesInProgressTest` | unit | a game that cannot be saved at once |
-| `GameServerTest` | integration | all four use cases through the server, requests to delete without a sign-in, and broken input |
-| `MainTest` | end-to-end | starting the program: the password, the port, the folder, and different secrets |
+| `GamesInProgressTest` | unit | a game that cannot be saved at once, and a lesson, in which no game is saved |
+| `GameServerTest` | integration | use cases 1 to 4 through the server, requests to delete without a sign-in, broken input, and lessons |
+| `MainTest` | end-to-end | starting the program: the password, the port, the folder, different secrets, and `--show-secret` |
 | `RequirementCoverageTest` | unit | every requirement of the spec has a test |
 
 ## From a requirement to its test
@@ -51,8 +51,9 @@ the spec with the IDs in the tests. It fails if a requirement has no test, and a
 requirement that does not exist.
 
 Some requirements can be seen only on a page: the language switch (NG-Lang.1), a running game that is
-not affected by it (NG-Lang.3), the remembered language (NG-Lang.4), and the question before deleting
-(NG-Del.3). Only the browser test checks them.
+not affected by it (NG-Lang.3), the remembered language (NG-Lang.4), the question before deleting
+(NG-Del.3), and the four places for a guess (NG-Gue.6 to NG-Gue.10 and NG-Gue.12). Only the browser test
+checks them.
 
 ## How the tests were written
 
@@ -73,7 +74,12 @@ When version 2 of the spec was accepted, two tests failed at once, although nobo
 code. One found requirements without a test, and the other found texts that were not on the pages. They
 passed again when version 2 was built.
 
-The review before the release showed something else: a green test proves only what it checks. The
+In version 3, the author reviewed the tests of two risky steps before the code was written: refusing the
+same guess twice in a row, and not saving the games of a lesson. The failing tests and the code are
+separate commits, and no accepted test was changed afterwards. Two older tests had to change, because they
+sent the same guess again and again. The author agreed to this first.
+
+The review before the release of version 2 showed something else: a green test proves only what it checks. The
 reviewer made 14 mistakes in the program on purpose, and the tests noticed only 3 of them. The missing
 checks were added. `review/review-1.md` has the details.
 
@@ -89,6 +95,7 @@ use `TestClock`, which moves only when a test tells it to.
 | 1 | 2026-12-27 | 119, all passed | 36, all passed |
 | 2 | 2026-12-28 | 133, all passed | 50, all passed |
 | 2, after review 1 | 2026-12-28 | 154, all passed | 61, all passed |
+| 3 | 2026-12-28 | 168, all passed | 84, all passed |
 
 ## Try the game yourself
 
@@ -117,6 +124,24 @@ java -jar target/number-game.jar
    for this test. The other players' games must still be there.
 9. Press **Sign out**, then **Admin**. The page must ask for the password again.
 10. Press Ctrl+C in the terminal to stop the program.
+
+New in version 3:
+
+1. Start a game, choose the third place and enter a digit there first. Fill the other places in any order.
+2. Send the guess. The digits must stay. Press Enter again: the game must refuse the same guess, and the
+   list must still show one guess.
+3. Do the same on a real phone. The terminal shows the address for other devices. Look closely at the
+   Backspace key: it must empty the chosen place and, in an empty place, go one place to the left. The
+   browser test only simulates a phone, so this check is important.
+4. Stop the program and start it with the flag:
+
+   ```bash
+   java -jar target/number-game.jar --show-secret
+   ```
+
+   Start a game. The terminal must show the secret with the player's name, and the page must not. Finish
+   the game. It must not be in **My history**, and the records must be as before.
+5. Stop the program and start it without the flag. The terminal must not show a secret any more.
 
 The games are saved in the folder `NumberGuessingGame` in your home folder. To try the game without
 using that folder, start it with `--data` and the path of another one.

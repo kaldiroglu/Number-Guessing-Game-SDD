@@ -17,3 +17,13 @@ Result lines after the corrections of review 1 on 2026-12-28.
 New browser checks before the page was corrected: 54 ok, 7 failed / 7 BROWSER CHECKS FAILED
 After all corrections: Tests run: 154, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
 Browser checks after all corrections: 61 ok, 0 failed / ALL BROWSER CHECKS PASSED
+
+Result lines of version 3 on 2026-12-28.
+
+Version 3, step 2, only the tests: Tests run: 161, Failures: 9, Errors: 0, Skipped: 0
+Version 3, step 2, with the code: Tests run: 161, Failures: 1, Errors: 0, Skipped: 0
+Version 3, step 3, only the tests: Tests run: 168, Failures: 7, Errors: 0, Skipped: 0
+Version 3, step 3, with the code: Tests run: 168, Failures: 1, Errors: 0, Skipped: 0
+Version 3, step 4, the new browser test on the old page: it stopped at the first guess, because there were no places.
+Version 3, step 4, with the pages: Tests run: 168, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
+Browser checks of version 3: 84 ok, 0 failed / ALL BROWSER CHECKS PASSED

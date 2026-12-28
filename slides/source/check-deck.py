@@ -12,7 +12,7 @@ from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parents[2]
 playbook = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-PAGE_REFERENCES = {26: "second request", 27: "New files", 28: "only one spec.md", 30: "NG-Del.6", 31: "without losing", 33: "The tests failed first", 34: "REVIEW.md", 35: "independent reviewer", 36: "what the reviewer found", 37: "damaged letter", 38: "Deliberate mistakes", 41: "the author reviews the tests",
+PAGE_REFERENCES = {26: "second request", 27: "New files", 28: "only one spec.md", 30: "NG-Del.6", 31: "without losing", 33: "The tests failed first", 34: "REVIEW.md", 35: "independent reviewer", 36: "what the reviewer found", 37: "damaged letter", 38: "Deliberate mistakes", 39: "the author reviews the tests", 40: "Two requests", 41: "one decision led to another", 42: "Four places", 43: "tests reviewed before the code", 45: "Test results",
                    5: "Five questions", 12: "Four concerns", 8: "README.md", 9: "intent.md", 10: "spec.md", 14: "48 requirements",
                    16: "plan.md", 17: "Questions", 18: "without approval", 19: "CLAUDE.md", 20: "classes",
                    21: "One guess", 22: "Test-driven", 24: "Three kinds", 25: "One requirement"}
@@ -100,7 +100,13 @@ for claim in json.loads((ROOT / "slides/source/claims.json").read_text()):
     elif "unchanged" in claim:
         old, new = requirements(claim["from"]), requirements(claim.get("to"))
         same = sum(1 for row in old if row in new)
-        check((same, len(old), len(new) - same) == (claim["unchanged"], claim["unchanged"], claim["added"]), f"{where}{same} of {len(old)} unchanged, {len(new) - same} added")
+        changed = len(old) - same
+        added = len(new) - len(old)
+        check((same, changed, added) == (claim["unchanged"], claim.get("changed", 0), claim["added"]) and {i for i, _, _ in old} <= {i for i, _, _ in new},
+              f"{where}{same} of {len(old)} unchanged, {changed} changed, {added} added")
+    elif "same_tests" in claim:
+        before, after = claim["same_tests"]
+        check(git("diff", before, after, "--", "java/src/test") == "", f"{where}tests differ between {before} and {after}")
     elif "commit" in claim:
         c = claim["commit"]
         found = subprocess.run(["git", "log", "-1", "--date=format:%m-%d %H:%M", "--format=%ad|%s", c["hash"]], cwd=ROOT, capture_output=True, text=True).stdout.strip()

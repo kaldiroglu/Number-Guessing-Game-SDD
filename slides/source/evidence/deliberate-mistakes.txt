@@ -36,3 +36,11 @@ Start.6/Lang.1 no switch on admin pages => maven PASS | browser FAIL FAIL  NG-La
 The line "no address for other devices" failed for another reason, in a test that has nothing to do with it.
 The new test for it was too weak. It was corrected and tried again:
 Host.1 no address for other devices => maven FAIL MainTest.showsTheAddressesForOtherDevices
+
+VERSION 3, 2026-12-28: six more mistakes, made by the Claude session that built the game, on copies.
+a filled place is not skipped => NOTICED by the browser test: NG-Gue.9
+the digits do not stay after a guess => NOTICED by the browser test: NG-Lang.3
+Backspace does not work on phones => NOTICED by the browser test: NG-Gue.8
+every earlier guess is refused, not only the last => NOTICED by GameTest.countsRepeatedGuesses
+the program always says that it shows secrets => NOTICED by StartMessageTest.saysThatSecretsAreShown
+secrets are always printed => NOTICED by MainTest.theFlagIsForOneStart

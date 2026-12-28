@@ -31,8 +31,8 @@ digits of a guess in any order, and the host can show the secret to new learners
 |---|---|---|---|---|---|
 | 1. Plan | What do we want, and why? | in `intent/` | accepted 2026-12-27 | accepted 2026-12-28 | two intents, accepted 2026-12-28 |
 | 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 | accepted 2026-12-28 |
-| 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 | two plans, accepted 2026-12-28; being built |
-| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 | not started |
+| 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 | two plans accepted and code built 2026-12-28 |
+| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 | all tests pass; waiting for the author's check |
 | 5. Deploy | Is it good enough to release? | `REVIEW.md`, then the findings in `review/` | reviewed together with version 2 | reviewed 2026-12-28, all findings corrected; accepted for release by the author 2026-12-28 | not started |
 | 6. Maintain | What did we learn from using it? | the next intent | playing it led to version 2 | playing it led to version 3 | not started |
 
@@ -52,11 +52,14 @@ There is only one spec, because two could contradict each other. Git keeps every
 
 ## Functional properties
 
-1. **Play the game:** enter a name, start the clock, and guess until the number is found.
+1. **Play the game:** enter a name, start the clock, and guess until the number is found. The digits of
+   a guess can be entered in any order, and they stay for the next guess.
 2. **See my history:** a player's own games, with the details of each.
 3. **See all history:** the admin sees the games of every player.
 4. **Delete saved games:** the admin deletes one game, or a player with all games. Players cannot
    delete anything.
+5. **Show how to play:** for a lesson, the host starts the program so that it shows the secret of each
+   game in the host's window. These games are not saved.
 
 The pages are in English and Turkish. Several people on the same network can play at the same time.
 
@@ -97,6 +100,10 @@ browser. There is no framework and no database.
   `in-use.lock` in the folder serves this purpose. It is empty and needs no attention.
 - **If a game cannot be saved**, for example because the disk is full, the program says so in the
   terminal and tries again every second. Do not stop it before the problem is solved.
+- **Showing new learners how to play:** start the program with `--show-secret`. The terminal then shows
+  a line such as `Ada started a game. The secret is 5174.` for each game. The players' pages never show
+  the secret before the end. No game is saved, so a lesson does not change the records. The next start
+  without the flag is a normal one.
 - **Signing out:** the admin should press *Sign out* before leaving a computer that others use.
 - **Other devices** need to be on the same network. If they cannot open the address, the firewall of
   the host's computer may be blocking the program.
@@ -122,6 +129,7 @@ Options for starting:
 ```bash
 java -jar target/number-game.jar --port 9000 --data /path/to/a/folder
 java -jar target/number-game.jar --reset-admin-password
+java -jar target/number-game.jar --show-secret        # for lessons: shows secrets, saves no games
 ```
 
 `Test.md` explains all tests, including the one that plays in a real browser. It also has a list of

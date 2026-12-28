@@ -45,6 +45,7 @@ const claims = [];
 let page = 0;
 const V1 = "5258178"; // the last commit of version 1; the pages about version 1 are checked against it
 const V2 = "3cf38f0"; // the commit with which the author accepted version 2
+const V3 = "b5c857d"; // the last commit with code of version 3
 /** Records that this text is on the current slide and must be found in the source file, now or in the commit "at". */
 function fact(text, source, at) {
   claims.push({ slide: page, text, source, at });
@@ -94,8 +95,10 @@ const picture = (s, file, alt, x, y, w, h) =>
 const [INTENT, SPEC, PLAN, PLAN2, REVIEW, REVIEW1, README, MSG] = ["intent/intent.md", "spec/spec.md", "java/plan/plan.md", "java/plan/plan-2-delete-games.md", "REVIEW.md", "review/review-1.md", "README.md", "slides/source/evidence/author-messages.txt"];
 
 // ---- Starting point
-const [S0, S1, S2, S3, S4, SV, S6, S5] = ["Starting point", "Stage 1: Plan", "Stage 2: Design", "Stage 3: Build", "Stage 4: Test", "Version 2", "Stage 5: Deploy", "Summary"];
-[S0, S1, S2, S3, S4, SV, S6, S5].forEach((title) => pres.addSection({ title }));
+const [INTENT3, INTENT4, PLAN3, PLAN4, BROWSER, RUNS3] = ["intent/intent-3-enter-digits-in-any-order.md", "intent/intent-4-show-the-secret-to-learners.md", "java/plan/plan-3-enter-digits-in-any-order.md", "java/plan/plan-4-show-the-secret-to-learners.md", "java/src/test/browser/check-pages.mjs", "slides/source/evidence/test-runs.txt"];
+
+const [S0, S1, S2, S3, S4, SV, S6, SV3, S5] = ["Starting point", "Stage 1: Plan", "Stage 2: Design", "Stage 3: Build", "Stage 4: Test", "Version 2", "Stage 5: Deploy", "Version 3", "Summary"];
+[S0, S1, S2, S3, S4, SV, S6, SV3, S5].forEach((title) => pres.addSection({ title }));
 
 page++;
 {
@@ -107,7 +110,7 @@ page++;
     { text: "following Anthropic's AI-native SDLC playbook", options: { breakLine: true, paraSpaceAfter: 14 } },
     { text: "Akin Kaldiroglu, 2026-12-28", options: { fontSize: 16 } },
   ], { placeholder: "body" });
-  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). The last part is the review before release. Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
+  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 45). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
 }
 {
   const s = slide(S0, S0, "Three terms used in this lesson", "The playbook itself does not use the term spec-driven development. It speaks of an AI-native SDLC. The two fit together: the playbook describes all stages of the life cycle, and the spec is the file that the later stages are checked against.");
@@ -201,7 +204,7 @@ page++;
 }
 {
   const s = slide(S1, S1, "README.md: the entry to the project",
-    "Open README.md. It was created together with intent.md, at the end of the questions, and it is updated after every stage. A new reader starts here: what the project is, how the method works, which stage is done, and how to run the game.\n\nThe status column is short on purpose. It says only what the author has really accepted.\n\nThe table shows the file at the end of version 1. Today it has one more column, for version 2 (pages 26 to 33).");
+    "Open README.md. It was created together with intent.md, at the end of the questions, and it is updated after every stage. A new reader starts here: what the project is, how the method works, which stage is done, and how to run the game.\n\nThe status column is short on purpose. It says only what the author has really accepted.\n\nThe table shows the file at the end of version 1. Today it has one more column for each later version.");
   text(s, "Written at the same time as the intent, and updated after each stage. It tells a new reader:", 0.6, 1.7, 4.0, 1.0);
   text(s, bullets(["what the project is and who to ask", "how the method works", "which stage has been accepted", "what the host of a game must know", "how to run the game and its tests"]), 0.6, 2.85, 4.0, 3);
   table(s, ["Stage", "Question it answers", "Status"], [
@@ -398,7 +401,7 @@ page++;
 // ---- Stage 4
 {
   const s = slide(S4, S4, "The finished game",
-    "Start the game now and play a round, instead of explaining the pictures. In the folder java: mvn package, then java -jar target/number-game.jar, then open http://localhost:8080.\n\nShow three things live: change the language during a game and see that the clock goes on; enter 1123; let another person join from a second device.\n\nThe pictures were taken by the automated browser test.");
+    "Start the game now and play a round, instead of explaining the pictures. In the folder java: mvn package, then java -jar target/number-game.jar, then open http://localhost:8080.\n\nShow three things live: change the language during a game and see that the clock goes on; enter 1123; let another person join from a second device.\n\nThe pictures show version 1 and were taken by the automated browser test. Since version 3, a guess is entered in four places (page 42).");
   const w = 3.9, h = w * 1200 / 1420;
   [["1-start.png", "Start page with a box for the name and a time limit of 60 seconds", "Start: a name and a time limit"], ["3-game-turkish.png", "A running game in Turkish with two guesses and their answers", "During a game, switched to Turkish"], ["4-won.png", "A won game with the secret number in green, a congratulation and the best-game note", "Won: number, tries and time"]].forEach(([file, alt, caption], i) => {
     const x = 0.6 + i * 4.1;
@@ -626,43 +629,17 @@ page++;
     ["The sign-in page has no language switch", 0, "Start.6/Lang.1 no switch on admin pages"], ["A game can be deleted without signing in", 1, "Del.6 delete game without requireAdmin"]];
   table(s, ["Mistake made on purpose", "Before the review", "After the corrections"], mistakes.map(([m, before]) => [m, before ? yes() : { text: "not noticed", options: { bold: true, color: RED } }, yes()]), 0.6, 1.65, 12.1, [6.9, 2.5, 2.7], { fontSize: 17, rowH: [0.4, 0.52, 0.52, 0.52, 0.52, 0.52] });
   mistakes.forEach(([, before, line]) => claims.push({ slide: page, text: `${line} => maven ${before ? "FAIL" : "PASS | browser PASS"}`, source: M, hidden: true }));
-  [["3 of 14", "noticed before the review"], ["14 of 14", "noticed after the corrections"], ["154 + 61", "Java tests and browser checks now"]].forEach(([n, label], i) => {
+  [["3 of 14", "noticed before the review"], ["14 of 14", "noticed after the corrections"], ["154 + 61", "Java tests and browser checks after the review"]].forEach(([n, label], i) => {
     text(s, n, 0.6 + i * 4.1, 5.0, 3.9, 0.9, { fontSize: 44, bold: true, color: C.text2, valign: "middle" });
     text(s, label, 0.6 + i * 4.1, 5.95, 3.9, 0.4, { fontSize: 16 });
   });
   claims.push({ slide: page, mistakes: [3, 14] }, { slide: page, text: "After all corrections: Tests run: 154, Failures: 0", source: "slides/source/evidence/test-runs.txt", hidden: true }, { slide: page, text: "61 ok, 0 failed", source: "slides/source/evidence/test-runs.txt", hidden: true });
 }
 
-// ---- Summary
+// ---- Version 3
 {
-  const s = slide(S5, S5, "The git history shows who approved what, and when",
-    "Show it live: git log --reverse --oneline. Every accepted file and every build step is one commit.\n\nVersion 1 and version 2 have the same pattern: intent, spec, plan, steps. The long time before the first plan was the author's reading and questions, not Claude's work.\n\nThe mistakes on page 18 are not in this list, because those commits were removed.\n\nA tag is a name for one commit. Nobody remembers b5f74f8, but everybody can say v2.0. The tag marks not only the code, but also the intents, the spec, the plans, the tests and the review of that moment. Show it live: git show v2.0 --stat. This page was added to the deck after the tag, so the deck inside v2.0 does not have it in this form.");
-  const commits = [["12-27 01:05", "e752d94", "Stage 1: accept the intent for the Number Guessing Game"], ["12-27 01:24", "30482df", "Stage 2: accept the specification for the Number Guessing Game"], ["12-27 16:58", "4ddde13", "Stage 3: accept the plan and the design diagrams for the Java version"],
-   
-    ["12-28 11:20", "3129b9d", "Intent 2: accept that the admin can delete saved games"], ["12-28 12:04", "1d45964", "Stage 2, version 2: accept the requirements for deleting saved games"], ["12-28 12:09", "2a4f55b", "Stage 3, version 2: accept the plan and the diagrams for deleting saved games"], ["12-28 12:15", "f00c403", "Version 2, step 3: delete and sign out on the admin's pages, in both languages"],
-    ["12-28 12:49", "419c60d", "Stage 5: accept the rules for the review"], ["12-28 14:12", "64410fd", "Stage 5: the findings of review 1 and the author's decisions"], ["12-28 14:48", "b5f74f8", "Stage 5: the author accepts the game for release"]];
-  commits.forEach(([time, hash, subject]) => claims.push({ slide: page, commit: { time, hash, subject } }));
-  table(s, ["Time", "Commit", "Message"], commits.map(([t, h, m]) => [t, { text: h, options: { fontFace: CODE } }, m]), 0.6, 1.65, 12.1, [1.7, 1.6, 8.8], { fontSize: 15, rowH: [0.4, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44], columns: { 0: { bold: true, color: GREEN } } });
-  text(s, [{ text: "Tag v2.0", options: { bold: true, color: GREEN } }, { text: " is a name for the last commit in this list: the version accepted for release. Other commits are left out." }], 0.6, 6.5, 12.1, 0.32, { fontSize: 14 });
-  claims.push({ slide: page, tag: { name: "v2.0", hash: "b5f74f8" } });
-}
-{
-  const s = slide(S5, S5, "What the author did, and what Claude did",
-    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. After the review and its corrections, the author tried the game again and accepted it for release: 'yup, I tried it, I accept it including D22 and D23'. After that, using the game can lead to the next intent, as it did with version 2.");
-  const col = (x, title, items, dark) => {
-    panel(s, x, 1.7, 5.9, 3.0, dark ? C.text2 : C.background2);
-    text(s, title, x + 0.3, 1.9, 5.3, 0.4, { bold: true, fontSize: 20, color: dark ? C.background1 : GREEN });
-    text(s, bullets(items), x + 0.3, 2.5, 5.3, 2.5, { fontSize: 17, color: dark ? C.background1 : C.text1 });
-  };
-  col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
-  col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
-  text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Stage 5: the author accepted the game for release on 2026-12-28, tag v2.0.", "Stage 6: experience from use becomes the next intent."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
-  claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true });
-}
-{
-  const s = slide(S5, S5, "A new rule: the author reviews the tests before the code",
-    "The rule is in CLAUDE.md. It was added after version 2, so no step in this project has used it yet. The next request will be the first one, and then the class can compare both ways of working.\n\nUntil now, Claude wrote the tests first, but the author saw the tests and the code together, in one commit for each step. When Claude writes both, the same misunderstanding can be in both, and all tests pass.\n\nPage 37 shows why it helps: a person reading the test could have asked what happens when the line is cut inside the letter. Page 38 shows its limit: a missing test is harder to see than a wrong one.\n\nIt takes the author's time, so it applies only to risky steps. Nobody has to read all the Java code for it: the example at the bottom of the page can be checked by anybody who knows the rules of the game.\n\nAsk the class which steps of their own project they would review in this way.");
+  const s = slide(SV3, "Version 3: Working rule", "A new rule: the author reviews the tests before the code",
+    "The rule is in CLAUDE.md. It was added after version 2. Page 43 shows the first two steps that used it, so the class can compare both ways of working.\n\nIn versions 1 and 2, Claude wrote the tests first, but the author saw the tests and the code together, in one commit for each step. When Claude writes both, the same misunderstanding can be in both, and all tests pass.\n\nPage 37 shows why it helps: a person reading the test could have asked what happens when the line is cut inside the letter. Page 38 shows its limit: a missing test is harder to see than a wrong one.\n\nIt takes the author's time, so it applies only to risky steps. Nobody has to read all the Java code for it: the example at the bottom of the page can be checked by anybody who knows the rules of the game.\n\nAsk the class which steps of their own project they would review in this way.");
   panel(s, 0.6, 1.65, 12.1, 0.95);
   text(s, [{ text: "The author asked: ", options: { bold: true, color: GREEN } }, { text: "“" + fact("What if I wanted to review tests after you have written the unit test before writing the production code", MSG) + " …?”" }], 0.9, 1.65, 11.5, 0.95, { fontSize: 17, valign: "middle" });
   const steps = [["Claude", "writes the tests and sees them fail"], ["Claude", "commits only the tests and shows the failures"], ["The author", "accepts or corrects the tests, or adds cases"], ["Claude", "writes the code; accepted tests stay as they are"]];
@@ -681,10 +658,141 @@ page++;
   ["In a risky step, the author reviews the tests before the code is written.", "Commit only the failing tests, show the failures and wait.", "An accepted test changes only when the author agrees."].forEach((rule) => claims.push({ slide: page, text: rule, source: "CLAUDE.md", hidden: true }));
 }
 {
+  const s = slide(SV3, "Version 3: Plan", "Two requests, and one open question for each",
+    "Open intent/intent-3-enter-digits-in-any-order.md and intent/intent-4-show-the-secret-to-learners.md. The first idea came from playing, the second one from thinking about how to teach the game.\n\nEach request got its own intent, because each can be accepted or refused alone. Both went into one version of the spec.\n\nClaude wrote each open question with possible answers and a suggestion, and the author decided. The author also changed the drafts: first underscores instead of brackets, and later the dark gray rectangles (page 42).");
+  const request = (x, title, quote) => {
+    panel(s, x, 1.7, 5.9, 1.85);
+    text(s, [{ text: title, options: { bold: true, fontSize: 18, color: GREEN, breakLine: true, paraSpaceAfter: 8 } }, { text: "“" + quote + "”" }], x + 0.3, 1.9, 5.3, 1.5, { fontSize: 17 });
+  };
+  request(0.6, "Intent 3: digits in any order", fact("I should be able to put that digit in the third place so that I can think more clearly.", MSG));
+  request(6.8, "Intent 4: a game for lessons", fact("the host should be able to launch the game such that the game prints out the secret number each time a player starts the game.", MSG));
+  table(s, ["Open question", "The author's decision", "Reason"], [
+    [fact("What happens to the four digits after the answer to a guess?", INTENT3), "They stay.", "A digit that the player is sure about is not entered again."],
+    [fact("Are the games saved while the flag is used?", INTENT4), "They are not saved.", "Somebody who sees the secret can win with the first guess."],
+  ], 0.6, 4.0, 12.1, [4.6, 2.7, 4.8], { fontSize: 16, rowH: [0.4, 0.75, 0.75], columns: { 1: { bold: true, color: GREEN } } });
+  claims.push({ slide: page, text: "yup, the digits should stay", source: MSG, hidden: true }, { slide: page, text: "games should not be saved", source: MSG, hidden: true }, { slide: page, text: "Somebody who sees the secret can win with the first guess.", source: SPEC, at: V3 });
+}
+{
+  const s = slide(SV3, "Version 3: Design", "spec.md, version 3: one decision led to another",
+    "Open spec/spec.md, section 5, and read D24 and D25. The author decided that the digits stay. Only then did a new problem appear: pressing Enter twice would send the same guess again, and since version 1 a repeated guess counts as a new try.\n\nClaude proposed D25, and the author accepted it with the spec. It also turned a change of the page into a change of the rules of the game. So this step became a risky one, and the author reviewed its tests (page 43).\n\nThe exception is as small as possible: only the same guess twice in a row is refused.\n\nThe one requirement with an exception is NG-His.1: every ended game is saved, except in a lesson.");
+  const chain = [["D24", "The digits stay in their places after a guess."], ["The problem", "Pressing Enter twice by mistake would cost a try."], ["D25", "The same guess twice in a row is refused, and does not count as a try."]];
+  chain.forEach(([name, what], i) => {
+    const x = 0.6 + i * 4.15;
+    panel(s, x, 1.7, 3.8, 1.55, i === 1 ? C.text2 : C.background2);
+    text(s, [{ text: name, options: { bold: true, fontSize: 18, color: i === 1 ? C.background1 : GREEN, breakLine: true } }, { text: what, options: { fontSize: 16, color: i === 1 ? C.background1 : C.text1 } }], x + 0.2, 1.7, 3.4, 1.55, { valign: "middle" });
+    if (i < 2) s.addShape(pres.ShapeType.rightArrow, { x: x + 3.84, y: 2.35, w: 0.27, h: 0.25, fill: { color: GREEN }, line: { color: GREEN, width: 0 }, objectName: named("Arrow") });
+  });
+  [chain[0][1], chain[2][1]].forEach((t) => claims.push({ slide: page, text: t, source: SPEC, at: V3 }));
+  claims.push({ slide: page, text: "pressing Enter twice by mistake would cost a try.", source: SPEC, at: V3, hidden: true });
+  table(s, ["Guesses, one after the other", "What the game does", "Tries"], [["5174, 5174", "refuses the second one: “" + fact("This is the same as your last guess. Change at least one digit.", SPEC, V3) + "”", "1"], ["5174, 6890, 5174", "accepts all three", "3"]],
+    0.6, 3.6, 12.1, [3.4, 7.5, 1.2], { fontSize: 16, rowH: [0.4, 0.5, 0.5], columns: { 0: { bold: true } } });
+  claims.push({ slide: page, text: "after `5174` and `6890`, the guess `5174` is valid and counts as a new try", source: SPEC, at: V3, hidden: true });
+  [["57", "requirements unchanged"], ["1", "requirement with a new exception"], ["12", "requirements added"], ["70", "requirements in version 3"]].forEach(([n, label], i) => {
+    text(s, n, 0.6 + i * 3.05, 5.4, 1.1, 0.95, { fontSize: 44, bold: true, color: C.text2, valign: "middle" });
+    text(s, label, 1.7 + i * 3.05, 5.4, 1.8, 0.95, { fontSize: 15, valign: "middle" });
+  });
+  claims.push({ slide: page, unchanged: 57, changed: 1, added: 12, from: "b5f74f8", to: V3 }, { slide: page, counts: { none: 17, "(*)": 12, "*": 41 }, at: V3 });
+}
+{
+  const s = slide(SV3, "Version 3: Build", "Four places for the digits of a guess",
+    "Show it live: start a game, choose the third place and enter 7. Then choose the first place and enter 5 and 1. The 7 is skipped, so the digit that the player is sure about is not overwritten by mistake.\n\nThe table is from section 3 of the spec. Each row became a check in the browser test. The picture shows the moment after the second row and was taken by that test.\n\nThe form of the places was the author's idea. The spec says that a place looks like a digit of the number at the end of a game. This can be checked: the browser test compares color, size and font of both.\n\nCompare page 23: in version 1 there was one box for the whole guess.");
+  table(s, ["What Ada does", "The places", "Chosen"], [
+    ["starts a game", "_ _ _ _", "first"], ["chooses the third place and enters 7", "_ _ 7 _", "fourth"], ["chooses the first place and enters 5", "5 _ 7 _", "second"],
+    ["enters 1", "5 1 7 _", "fourth"], ["enters 6", "5 1 7 6", "fourth"], ["sends the guess and gets the answer", "5 1 7 6", "first"],
+  ], 0.6, 1.65, 6.6, [3.8, 1.7, 1.1], { fontSize: 15, rowH: [0.4, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], columns: { 1: { fontFace: CODE, bold: true, color: GREEN } } });
+  ["| starts a game | `_ _ _ _` | first |", "| chooses the third place and enters 7 | `_ _ 7 _` | fourth |", "| chooses the first place and enters 5 | `5 _ 7 _` | second |", "| enters 1 | `5 1 7 _` | fourth", "| enters 6 | `5 1 7 6` | fourth |", "| sends the guess and gets the answer | `5 1 7 6` | first |"].forEach((row) => claims.push({ slide: page, text: row, source: SPEC, at: V3, hidden: true }));
+  ["_ _ 7 _, 4", "5 _ 7 _, 2", "5 1 7 _, 4", "5 1 7 6, 1"].forEach((t) => claims.push({ slide: page, text: `"${t}"`, source: BROWSER, at: V3, hidden: true }));
+  const w = 5.1, h = w * 1010 / 1800;
+  picture(s, "13-places.png", "The game page with four dark gray places. The third one shows 7, the others an underscore, and the fourth one is marked", 7.6, 1.7, w, h);
+  s.addShape(pres.ShapeType.rect, { x: 7.6, y: 1.7, w, h, fill: { color: C.background1, transparency: 100 }, line: { color: LINE, width: 1 }, objectName: named("Frame") });
+  text(s, "After the second row", 7.6, 4.68, w, 0.35, { bold: true, fontSize: 15 });
+  panel(s, 0.6, 5.5, 12.1, 1.2);
+  text(s, [{ text: "The author, reviewing the spec: ", options: { bold: true, color: GREEN } }, { text: "“" + fact("The placeholders are dark gray rectangles, they would look nicer.", MSG) + "”", options: { breakLine: true, paraSpaceAfter: 4 } },
+    { text: "In the spec: ", options: { bold: true, color: GREEN } }, { text: "“" + fact("Each place shall look like a digit of the number at the end of a game: a dark gray rectangle with a white digit.", SPEC, V3) + "” (NG-Gue.6)" }], 0.9, 5.5, 11.5, 1.2, { fontSize: 16, valign: "middle" });
+  claims.push({ slide: page, text: "a place looks like a digit of the number at the end of a game", source: BROWSER, at: V3, hidden: true });
+}
+{
+  const s = slide(SV3, "Version 3: Build", "The first two steps with tests reviewed before the code",
+    "Show it live: git show 22ef2b1 contains only tests and one new, unused reason. git show 3d130e2 contains only the code. Both build steps use the rule from page 39.\n\nThe test cases stood in the plan in plain words, so the author could check them without reading Java. The full lists are in the two plan files of version 3.\n\nThe one test that still failed after each step was the check that every requirement has a test. The tests for the pages came in the last step.\n\nThe author agreed in advance that two older tests had to change: they sent the same guess again and again, which is not allowed any more.\n\nThe author accepted both groups of tests without a change. Ask the class: does this mean that the review was not necessary?");
+  const steps = [["16:45", "22ef2b1", "Version 3, step 2: failing tests for the same guess twice in a row, for the author's review", "step 2, only the tests", "161", "9"], ["16:47", "3d130e2", "Version 3, step 2: refuse the same guess twice in a row (NG-Gue.11)", "step 2, with the code", "161", "1"],
+    ["16:49", "ccee241", "Version 3, step 3: failing tests for showing the secret, for the author's review", "step 3, only the tests", "168", "7"], ["16:53", "c63d158", "Version 3, step 3: show the secret to learners with --show-secret (NG-Show.1 to NG-Show.5)", "step 3, with the code", "168", "1"]];
+  table(s, ["Time", "Commit", "Message", "Tests", "Failed"], steps.map(([t, h, m, , run, failed], i) => [t, { text: h, options: { fontFace: CODE } }, m.replace("Version 3, ", ""), run, { text: failed, options: { bold: true, color: i % 2 ? GRAY : RED } }]), 0.6, 1.65, 12.1, [0.9, 1.4, 8.1, 0.8, 0.9], { fontSize: 15, rowH: [0.4, 0.48, 0.48, 0.48, 0.48], columns: { 0: { bold: true, color: GREEN } } });
+  steps.forEach(([time, hash, subject, label, run, failed]) => claims.push({ slide: page, commit: { time: "12-28 " + time, hash, subject } }, { slide: page, text: `Version 3, ${label}: Tests run: ${run}, Failures: ${failed}`, source: RUNS3, hidden: true }));
+  claims.push({ slide: page, same_tests: ["22ef2b1", "3d130e2"] }, { slide: page, same_tests: ["ccee241", "c63d158"] });
+  text(s, "Two of the test cases that the author accepted", 0.6, 4.25, 12.1, 0.4, { bold: true, fontSize: 18 });
+  table(s, ["Step", "Test case, from the plan"], [
+    ["2", fact("A guess, another guess, and the first one again: all three count, so 3 tries.", PLAN3)],
+    ["3", fact("With the flag, a win with the first guess: no \"best game so far\", and the records stay as they were.", PLAN4)],
+  ], 0.6, 4.7, 12.1, [1.0, 11.1], { fontSize: 16, rowH: [0.4, 0.45, 0.45], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, "Between the tests and the code of a step, no test was changed.", 0.6, 6.1, 12.1, 0.4, { fontSize: 20, bold: true, color: C.text2 });
+  text(s, "The 1 failed test checks that every requirement has a test. The tests for the pages were still missing.", 0.6, 6.52, 12.1, 0.3, { fontSize: 14 });
+}
+{
+  const s = slide(SV3, "Version 3: Build", "--show-secret: the secret appears only in the host's window",
+    "Use this in the first minutes of a lesson about the game. Start the program with the flag, show the terminal to the class, and let one student play. The class can check each answer against the secret.\n\nThe most important rule stays true without an exception: the secret never goes to the browser before the game has ended (NG-Sec.3, page 10). A test looks for the secret in every reply.\n\nThe questions in the table were raised by Claude while writing the intent and the spec. The author asked only for the flag, and decided that the games are not saved.");
+  text(s, "The host's window", 0.6, 1.65, 7.2, 0.4, { bold: true, fontSize: 18 });
+  code(s, [{ text: "java -jar target/number-game.jar --show-secret", options: { bold: true, breakLine: true } }, { text: "...", options: { breakLine: true } }, { text: fact("Every secret is shown in this window, and games are not saved.", "java/src/main/java/dev/kaldiroglu/numbergame/StartMessage.java"), options: { breakLine: true } }, { text: "...", options: { breakLine: true } }, { text: fact("Ada started a game. The secret is 5174.", SPEC, V3), options: { bold: true, color: GREEN } }], 0.6, 2.1, 7.2, 1.85, 13);
+  text(s, "Ada's page", 8.2, 1.65, 4.5, 0.4, { bold: true, fontSize: 18 });
+  panel(s, 8.2, 2.1, 4.5, 1.85);
+  tiles(s, "1234", "-00+", 8.5, 2.4, 0.6);
+  text(s, "+1 -1", 11.45, 2.4, 1.1, 0.6, { bold: true, fontSize: 22, valign: "middle" });
+  text(s, "No secret before the end of the game", 8.5, 3.25, 4.0, 0.5, { fontSize: 15, valign: "middle" });
+  claims.push({ slide: page, answer: { secret: "5174", guess: "1234", marks: "-00+", expected: "+1 -1" } }, { slide: page, text: "java -jar target/number-game.jar --show-secret", source: README });
+  table(s, ["Question", "Answer", "Requirement"], [
+    ["Could a lesson change the real records?", "No game is saved, and the records stay as they were.", "NG-Show.4 *"],
+    ["What if the host forgets that the flag is on?", "The program says it at the start, and the flag is only for one start.", "NG-Show.3 *\nNG-Show.5 *"],
+    ["What if several people play at the same time?", "The player's name stands beside each secret.", "NG-Show.2 (*)"],
+  ], 0.6, 4.35, 12.1, [4.5, 5.3, 2.3], { fontSize: 15, rowH: [0.4, 0.6, 0.6, 0.6], columns: { 0: { bold: true }, 2: { color: GREEN } } });
+  ["| NG-Show.4 `*` | With the flag, the program shall not save games.", "| NG-Show.3 `*` | With the flag, the program shall say at the start that it shows the secrets and does not save games.", "| NG-Show.5 `*` | The flag shall apply only to the start at which it is given.", "| NG-Show.2 `(*)` | The program shall print the secret together with the player's name"].forEach((t) => claims.push({ slide: page, text: t, source: SPEC, at: V3, hidden: true }));
+}
+{
+  const s = slide(SV3, "Version 3: Test", "Test results, and what only a real phone can show",
+    "All result lines are in slides/source/evidence/test-runs.txt, and the mistakes are at the end of deliberate-mistakes.txt.\n\nThis time the deliberate mistakes were made before the review, by the Claude session that built the game. Page 38 shows why. It is not the same as an independent review, because this session knows its own tests.\n\nA phone does not always say which key was pressed. The browser test can only imitate this. So the plan says that the author tries it on a real phone.\n\nAsk the class for other things that only a person can check.");
+  [["168", "Java tests passed"], ["84", "browser checks passed"], ["70", "of 70 requirements have a test"]].forEach(([n, label], i) => {
+    text(s, n, 0.6 + i * 4.1, 1.6, 3.9, 0.95, { fontSize: 54, bold: true, color: C.text2, valign: "middle" });
+    text(s, label, 0.6 + i * 4.1, 2.6, 3.9, 0.4, { fontSize: 16 });
+  });
+  claims.push({ slide: page, text: "Version 3, step 4, with the pages: Tests run: 168, Failures: 0", source: RUNS3, hidden: true }, { slide: page, text: "Browser checks of version 3: 84 ok, 0 failed", source: RUNS3, hidden: true }, { slide: page, coverage: 70, at: V3 });
+  const M = "slides/source/evidence/deliberate-mistakes.txt";
+  const made = [["A filled place is not skipped", "browser test", "a filled place is not skipped => NOTICED by the browser test"], ["The digits do not stay after a guess", "browser test", "the digits do not stay after a guess => NOTICED by the browser test"], ["Every earlier guess is refused, not only the last one", "GameTest", "every earlier guess is refused, not only the last => NOTICED by GameTest"], ["The secrets are printed without the flag", "MainTest", "secrets are always printed => NOTICED by MainTest"]];
+  table(s, ["Mistake made on purpose (4 of 6)", "Noticed by"], made.map(([m, by]) => [m, { text: by, options: { bold: true, color: GREEN } }]), 0.6, 3.3, 12.1, [9.0, 3.1], { fontSize: 16, rowH: [0.4, 0.45, 0.45, 0.45, 0.45] });
+  made.forEach(([, , line]) => claims.push({ slide: page, text: line, source: M, hidden: true }));
+  panel(s, 0.6, 5.8, 12.1, 0.95);
+  text(s, [{ text: "Not shown by any test: ", options: { bold: true, color: RED } }, { text: "whether the places work on a real phone. " }, { text: "“" + fact("The browser test can only simulate a phone, so the author tries it on a real one.", PLAN3) + "”" }], 0.9, 5.8, 11.5, 0.95, { fontSize: 16, valign: "middle" });
+}
+
+// ---- Summary
+{
+  const s = slide(S5, S5, "The git history shows who approved what, and when",
+    "Show it live: git log --reverse --oneline. Every accepted file and every build step is one commit.\n\nVersion 1 and version 2 have the same pattern: intent, spec, plan, steps. The long time before the first plan was the author's reading and questions, not Claude's work.\n\nThe mistakes on page 18 are not in this list, because those commits were removed.\n\nA tag is a name for one commit. Nobody remembers b5f74f8, but everybody can say v2.0. The tag marks not only the code, but also the intents, the spec, the plans, the tests and the review of that moment. Show it live: git show v2.0 --stat. This page was added to the deck after the tag, so the deck inside v2.0 does not have it in this form.");
+  const commits = [["12-27 01:05", "e752d94", "Stage 1: accept the intent for the Number Guessing Game"], ["12-27 01:24", "30482df", "Stage 2: accept the specification for the Number Guessing Game"], ["12-27 16:58", "4ddde13", "Stage 3: accept the plan and the design diagrams for the Java version"],
+   
+    ["12-28 11:20", "3129b9d", "Intent 2: accept that the admin can delete saved games"], ["12-28 12:04", "1d45964", "Stage 2, version 2: accept the requirements for deleting saved games"], ["12-28 12:09", "2a4f55b", "Stage 3, version 2: accept the plan and the diagrams for deleting saved games"], ["12-28 12:15", "f00c403", "Version 2, step 3: delete and sign out on the admin's pages, in both languages"],
+    ["12-28 12:49", "419c60d", "Stage 5: accept the rules for the review"], ["12-28 14:12", "64410fd", "Stage 5: the findings of review 1 and the author's decisions"], ["12-28 14:48", "b5f74f8", "Stage 5: the author accepts the game for release"]];
+  commits.forEach(([time, hash, subject]) => claims.push({ slide: page, commit: { time, hash, subject } }));
+  table(s, ["Time", "Commit", "Message"], commits.map(([t, h, m]) => [t, { text: h, options: { fontFace: CODE } }, m]), 0.6, 1.65, 12.1, [1.7, 1.6, 8.8], { fontSize: 15, rowH: [0.4, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, [{ text: "Tag v2.0", options: { bold: true, color: GREEN } }, { text: " is a name for the last commit in this list: the version accepted for release. Other commits are left out." }], 0.6, 6.5, 12.1, 0.32, { fontSize: 14 });
+  claims.push({ slide: page, tag: { name: "v2.0", hash: "b5f74f8" } });
+}
+{
+  const s = slide(S5, S5, "What the author did, and what Claude did",
+    "Use this page to close the discussion. Ask the class which of the author's tasks could be given to Claude, and what would then be lost.\n\nThe author checked version 2 by deleting the test player in the real saved games, and then accepted it: 'yup, I deleted xxx, I accept version 2'. After the review and its corrections, the author tried the game again and accepted it for release: 'yup, I tried it, I accept it including D22 and D23'. Using the game then led to the next intents, as it did with version 2.");
+  const col = (x, title, items, dark) => {
+    panel(s, x, 1.7, 5.9, 3.0, dark ? C.text2 : C.background2);
+    text(s, title, x + 0.3, 1.9, 5.3, 0.4, { bold: true, fontSize: 20, color: dark ? C.background1 : GREEN });
+    text(s, bullets(items), x + 0.3, 2.5, 5.3, 2.5, { fontSize: 17, color: dark ? C.background1 : C.text1 });
+  };
+  col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
+  col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
+  text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
+  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: built, and all tests pass. The author has not checked it yet."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
+  claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "all tests pass; waiting for the author's check |", source: README, hidden: true });
+}
+{
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
-  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "two requests: the game, and deleting saved games", "9, 26"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30"], ["java/plan/", "two plans: order of work, risks and proof", "16, 17, 31"],
-    ["CLAUDE.md", "the rules for this project", "19, 27, 41"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"]];
+  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "four requests, one file for each", "9, 26, 40"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30, 41"], ["java/plan/", "four plans: order of work, risks and proof", "16, 17, 31, 43"],
+    ["CLAUDE.md", "the rules for this project", "19, 27, 39"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
   table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.8, 6.4, 1.9], { fontSize: 15, rowH: [0.4, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47, 0.47] });
 }
