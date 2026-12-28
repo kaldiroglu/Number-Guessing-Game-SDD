@@ -140,7 +140,7 @@ page++;
 }
 {
   const s = slide(S0, S0, "The prompt that started the project",
-    "The spelling is corrected on this page. The original message is in slides/source/evidence/author-messages.txt, at 00:08:05.\n\nAsk the class what is missing: the prompt does not contain a single rule of the game. The missing rules came out through the questions on the next pages.");
+    "The spelling and the punctuation are corrected on this page. The message is in slides/source/evidence/author-messages.txt, at 00:08:05.\n\nAsk the class what is missing: the prompt does not contain a single rule of the game. The missing rules came out through the questions on the next pages.");
   panel(s, 0.6, 1.75, 7.1, 4.3);
   text(s, "I want to develop a game, Number Game, with you by applying the methodology described in https://claude.com/resources/articles/the-ai-native-sdlc-playbook. It is offered by Claude, so you will direct me with your questions, and as a domain expert I'll answer them. Then you will create the necessary folders and artifacts according to that methodology. Please explain things in the artifacts you create plainly and clearly, because I am going to use them as course material.",
     0.9, 2.0, 6.5, 4.25, { fontSize: 19, lineSpacingMultiple: 1.12 });
@@ -275,7 +275,7 @@ page++;
 }
 {
   const s = slide(S2, "Stages 1 and 2", "Where the author corrected Claude",
-    "This page is as important as the page about gaps. Claude's proposals were reasonable, but the author knows how the game will be used.\n\nThe last row happened during Stage 3: Claude had promised the marks in the plan but had not put them in the files. The author looked for them and noticed. When Claude counted again, four more requirements needed the mark (*).\n\nOriginal words, uncorrected, are in slides/source/evidence/author-messages.txt at 00:36:30, 01:18:02 and 13:52:43.");
+    "This page is as important as the page about gaps. Claude's proposals were reasonable, but the author knows how the game will be used.\n\nThe last row happened during Stage 3: Claude had promised the marks in the plan but had not put them in the files. The author looked for them and noticed. When Claude counted again, four more requirements needed the mark (*).\n\nThe author's own words are in slides/source/evidence/author-messages.txt at 00:36:30, 01:18:02 and 13:52:43.");
   table(s, ["Claude proposed or did", "The author decided", "Now in the spec"], [
     ["A fixed time limit of 5 minutes", "Too much: 60 seconds, and the player can change it", "NG-Start.4"],
     ["A new admin password at every start", "It stays, and the admin can change it at any time", "D10, NG-Adm.1, NG-Adm.5"],
@@ -447,10 +447,10 @@ page++;
   const s = slide(SV, "Version 2: Plan", "Using the game led to a second request",
     "Open intent/intent-2-delete-games.md. In the playbook, experience from using the software becomes the next intent. Here it took only a few games.\n\nThe wish 'delete some game records' could mean many things. Claude asked which games and why. The test player XXX was the answer: the whole player had to go. Claude then asked whether one single game should also be possible, and the author wanted both.\n\nShow page 12 again: leaving out deletion was a decision in version 1, so nobody had to wonder whether it had been forgotten.");
   panel(s, 0.6, 1.7, 5.2, 3.7);
-  text(s, [{ text: "The author wrote (original spelling)", options: { fontSize: 14, bold: true, color: GRAY, breakLine: true, paraSpaceAfter: 8 } },
+  text(s, [{ text: "The author wrote", options: { fontSize: 14, bold: true, color: GRAY, breakLine: true, paraSpaceAfter: 8 } },
     { text: "“" + fact("Maybe we can add a delete functionality for admin. It may want to delete some game records.", MSG) + "”", options: { breakLine: true, paraSpaceAfter: 14 } },
     { text: "“" + fact("For example just to test, I played as a user XXX", MSG) + "”", options: { breakLine: true, paraSpaceAfter: 14 } },
-    { text: "“" + fact("Deleting onl one game or deleting a user which also deletes all its games", MSG) + "”" }], 0.9, 1.95, 4.6, 3.3, { fontSize: 18 });
+    { text: "“" + fact("Deleting only one game or deleting a user which also deletes all its games", MSG) + "”" }], 0.9, 1.95, 4.6, 3.3, { fontSize: 18 });
   table(s, ["Stage", "File in version 2"], [["1. Plan", "intent/intent-2-delete-games.md"], ["2. Design", "spec/spec.md"], ["3. Build", "java/plan/plan-2-delete-games.md, then the code in three steps"], ["4. Test", "the tests, and the results in Test.md"]],
     6.3, 1.65, 6.4, [1.4, 5.0], { fontSize: 16, rowH: [0.4, 0.8, 0.8, 0.8, 0.8], columns: { 0: { bold: true, color: GREEN } } });
   ["intent/intent-2-delete-games.md", "java/plan/plan-2-delete-games.md"].forEach((f) => claims.push({ slide: page, exists: f }));
@@ -502,7 +502,7 @@ page++;
 }
 {
   const s = slide(SV, "Version 2: Design", "The author's question about NG-Del.6",
-    "The draft said only that the game refuses the request. That players do not see the buttons was written beside a sketch of the screen, but not in a requirement. Only a requirement has an ID, and only an ID must have a test. The author's question closed this gap before the spec was accepted.\n\nThe second half is still necessary. A person who knows how web pages work can send the request without the button. Compare NG-Sec.3 on page 10: the secret is not hidden on the page, it is never sent.\n\nThe spelling of the question is corrected on this page. The original is in slides/source/evidence/author-messages.txt, at 12:02:36.");
+    "The draft said only that the game refuses the request. That players do not see the buttons was written beside a sketch of the screen, but not in a requirement. Only a requirement has an ID, and only an ID must have a test. The author's question closed this gap before the spec was accepted.\n\nThe second half is still necessary. A person who knows how web pages work can send the request without the button. Compare NG-Sec.3 on page 10: the secret is not hidden on the page, it is never sent.\n\nThe question is reworded a little on this page. The author's own words are in slides/source/evidence/author-messages.txt, at 12:02:36.");
   const row = (y, h, name, value, dark) => {
     panel(s, 3.1, y, 9.6, h, dark ? C.text2 : C.background2);
     text(s, name, 0.6, y, 2.3, h, { bold: true, color: GREEN, valign: "middle", fontSize: 18 });
