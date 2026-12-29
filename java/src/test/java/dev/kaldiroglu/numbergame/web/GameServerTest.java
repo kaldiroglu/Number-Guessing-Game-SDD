@@ -21,6 +21,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -468,6 +469,31 @@ class GameServerTest {
     }
 
     // ---- Admin
+
+    @Test
+    @DisplayName("NG-End.4, NG-His.4, NG-Del.1: a damaged line of Eve does not disturb a game of Ada")
+    void aDamagedLineDisturbsNobodyElse() throws Exception {
+        adminWithGamesOf("Eve", "Ada");
+        Path file = folder.resolve("games.jsonl");
+        Files.writeString(file, Files.readString(file).replaceFirst("\"id\"", "\"ix\""));
+        server.stop();
+        history = new GameHistory(file, warning -> { });
+        startServer(GameServerTest::secretWith);
+        String cookie = signIn(PASSWORD).cookie();
+
+        String won = idsOf("Ada").getFirst();
+        Reply details = get("/api/history/" + won);
+        assertEquals(200, details.status(), details.text());
+
+        String abandoned = startGame("Ada");
+        clock.advanceSeconds(60);
+        Thread.sleep(1500); // Once a second, the server ends the games whose time limit has passed.
+        Reply ending = get("/api/games/" + abandoned);
+        assertEquals("ABANDONED", ending.body().path("result").asString(""), ending.text());
+
+        assertEquals(200, send("DELETE", "/api/admin/games/" + won, null, cookie).status());
+        assertEquals(List.of(abandoned), idsOf("Ada"));
+    }
 
     @Test
     @DisplayName("NG-Adm.3: the admin sees all players")

@@ -2,6 +2,7 @@ package dev.kaldiroglu.numbergame.history;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -27,6 +28,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class GameHistoryTest {
 
@@ -151,6 +154,43 @@ class GameHistoryTest {
         reopened.deleteGamesOf(ADA);
         assertEquals(damagedLine, Files.readString(file, StandardCharsets.ISO_8859_1).lines().toList().getFirst());
         assertEquals(List.of(GRACE), open().players());
+    }
+
+    /** Eve's game is damaged: this word in its line has another last letter. Ada's game is not damaged. */
+    private GameHistory openWithDamagedWord(String word) throws IOException {
+        GameHistory history = open();
+        history.save(game("1", "Eve", Result.WON, 70));
+        history.save(game("2", "Ada", Result.WON, 80));
+        String saved = Files.readString(file);
+        String damaged = saved.replaceFirst("\"" + word + "\"", "\"" + word.substring(0, word.length() - 1) + "x\"");
+        assertNotEquals(saved, damaged, "The word is not in the file: " + word);
+        Files.writeString(file, damaged);
+        return open();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"id", "player", "date", "secret", "result", "totalMillis", "turns", "guess", "inPlace",
+        "misplaced", "millis"})
+    @DisplayName("NG-His.2: a line in which one word is damaged is skipped with a warning")
+    void skipsALineWithADamagedWord(String word) throws IOException {
+        GameHistory reopened = openWithDamagedWord(word);
+
+        assertEquals(1, warnings.size());
+        assertTrue(warnings.getFirst().contains("line 1"), warnings.getFirst());
+        assertEquals(List.of(ADA), reopened.players());
+        assertEquals("2", reopened.bestOfAll(4).orElseThrow().id());
+    }
+
+    @Test
+    @DisplayName("NG-His.4, NG-Del.1: a game without an id does not disturb the details and the deletion of another one")
+    void aDamagedIdCostsOnlyItsOwnGame() throws IOException {
+        GameHistory reopened = openWithDamagedWord("id");
+        assertEquals(ADA, reopened.find("2").orElseThrow().player());
+        assertEquals(Optional.empty(), reopened.find("1"));
+
+        String damagedLine = Files.readAllLines(file).getFirst();
+        reopened.deleteGame("2");
+        assertEquals(List.of(damagedLine), Files.readAllLines(file));
     }
 
     @Test
