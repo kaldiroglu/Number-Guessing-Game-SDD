@@ -4,7 +4,8 @@
 **Created:** 2026-12-28
 
 Status: **accepted by the author, 2026-12-28** ("I accept REVIEW.md, start the review"). Three points were
-added for version 3, and the author agreed to them on 2026-12-28. They are marked "version 3".
+added for version 3, and the author agreed to them on 2026-12-28. They are marked "version 3". Three changes
+for version 4 followed on 2026-12-29, also with the author's agreement. They are marked "version 4".
 
 > **About this file.** This is the first artifact of Stage 5, Deploy. It holds the rules for a review
 > before the game is released. Tests check what somebody thought of. A review looks for what nobody
@@ -33,7 +34,10 @@ Each finding is marked with the pass that found it.
 - games that end while the admin is deleting
 - the file of saved games: a full disk, a damaged line, a program that stops halfway
 - the page: a slow connection, two clicks in a row, two open windows
-- the four places for a guess (version 3): the keys of a phone, pasting, and pressing **Guess** twice quickly
+- the two to five places for a guess (versions 3 and 4): the keys of a phone, pasting, and pressing **Guess**
+  twice quickly
+- the number of digits (version 4): a fixed 4 that somebody forgot, and records that mix games with different
+  numbers of digits
 
 **2. Security:** what a curious student on the same network could do. Look closely at:
 - learning the secret before the game has ended (NG-Sec.3)
@@ -42,6 +46,7 @@ Each finding is marked with the pass that found it.
 - the password in the code, in the saved games or in the program's messages (NG-Adm.2)
 - the flag `--show-secret` (version 3): without it, no secret is ever printed (NG-Show.5); with it, no game
   is saved (NG-Show.4)
+- a request that asks for a wrong number of digits, sent without using the page (version 4; NG-Start.9)
 
 **3. Compliance:** does the program do what the files say?
 - every requirement in the spec, also the parts of its sentence that no test checks
@@ -77,6 +82,8 @@ described here.
 - Games in progress are lost when the host stops the program (D11).
 - During a game, a player sees the records as they were when the game started.
 - With `--show-secret`, the secrets are printed in the host's window (version 3; NG-Show.1, D29).
+- Version 3 of the program skips saved games with 2, 3 or 5 digits (version 4; concern 7).
+- The averages on the page *About the digits* are those of a computer program, not of people (version 4; D37).
 
 Also not reported: files made by tools, such as `java/target/` and the pictures in `java/design/`, and
 the slide deck in `slides/`, which has its own check.
