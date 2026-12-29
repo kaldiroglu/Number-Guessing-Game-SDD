@@ -32,6 +32,7 @@ parts work together.
 | `GameHistoryTest` | unit | saving, reading again, deleting, a damaged file, and a deletion that fails |
 | `AdminPasswordTest` | unit | setting, checking and changing the password, and how it is saved |
 | `OptionsTest`, `PasswordPromptTest`, `StartMessageTest` | unit | starting the program |
+| `AboutTheDigitsTest` | unit | the page about the digits: counts the possible secrets and plays the games for the averages again |
 | `PagesTest` | unit | both languages are complete and match the tables of the spec |
 | `GamesInProgressTest` | unit | a game that cannot be saved at once, and a lesson, in which no game is saved but the ending can still be shown |
 | `GameServerTest` | integration | use cases 1 to 4 through the server, the number of digits, requests to delete without a sign-in, broken input, and lessons |
@@ -52,8 +53,9 @@ requirement that does not exist.
 
 Some requirements can be seen only on a page: the language switch (NG-Lang.1), a running game that is
 not affected by it (NG-Lang.3), the remembered language (NG-Lang.4), the question before deleting
-(NG-Del.3), the places for a guess (NG-Gue.6 to NG-Gue.10 and NG-Gue.12 to NG-Gue.14), and the number of
-digits that is still chosen for the next game (NG-Start.8). Only the browser test checks them.
+(NG-Del.3), the places for a guess (NG-Gue.6 to NG-Gue.10 and NG-Gue.12 to NG-Gue.14), the number of
+digits that is still chosen for the next game (NG-Start.8), and the page about the digits (NG-Info.1 and
+NG-Info.3 to NG-Info.6). Only the browser test checks them.
 
 ## How the tests were written
 
@@ -109,6 +111,11 @@ them at once. Two tests were added for the other two:
 
 The tests that the author had accepted were not changed.
 
+The page about the digits shows eight numbers. `AboutTheDigitsTest` does not only compare them with the spec: it
+counts the possible secrets and plays 365,000 games, which takes about one second. The games always use the same
+random numbers. Without this, the test could fail by chance. For this page, 14 more mistakes were made on
+purpose, and the tests noticed all of them.
+
 No test uses the real saved games. Every test works in its own temporary folder.
 
 No test waits for a time limit of 60 seconds. The game receives its clock from outside, and the tests
@@ -125,6 +132,7 @@ use `TestClock`, which moves only when a test tells it to.
 | 3, after the author's check | 2026-12-28 | 168, all passed | 86, all passed |
 | 3, after review 2 | 2026-12-28 | 182, all passed | 104, all passed |
 | 4 | 2026-12-29 | 255, all passed | 128, all passed |
+| 4, with the page about the digits | 2026-12-29 | 257, all passed | 140, all passed |
 
 ## Try the game yourself
 
@@ -184,7 +192,9 @@ New in version 4:
 4. Load the page again. The 4 must be chosen.
 5. Start a game with 5 digits on a real phone. All five places must be next to each other. The browser test
    only simulates a screen that is 360 pixels wide.
-6. If you know a child who can read numbers: let the child play with 2 digits. No test can show whether
+6. On the start page, enter a name, choose 2 digits and press **About the digits**. Read the page in English and
+   in Turkish, and go back. The name and the 2 digits must still be there.
+7. If you know a child who can read numbers: let the child play with 2 digits. No test can show whether
    this is fun.
 
 The games are saved in the folder `NumberGuessingGame` in your home folder. To try the game without

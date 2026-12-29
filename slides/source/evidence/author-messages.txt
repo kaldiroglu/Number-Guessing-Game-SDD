@@ -276,3 +276,15 @@ yup
 
 [21:22:29, about the failing tests of step 2 of version 4]
 yup
+
+[22:39:04]
+Can you make an info page to show how many numbers available for each case of secret number and average number of tries to find the number?
+
+[22:41:23, about intent 6]
+yup
+
+[22:48:56, about the addition to version 4 of spec.md]
+yup
+
+[22:53:05, about plan 6 and its diagram]
+yup

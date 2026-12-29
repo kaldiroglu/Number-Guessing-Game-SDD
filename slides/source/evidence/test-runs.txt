@@ -53,3 +53,8 @@ Version 4, step 4, with the pages: Tests run: 255, Failures: 0, Errors: 0, Skipp
 Browser checks of version 4: 128 ok, 0 failed / ALL BROWSER CHECKS PASSED
 
 A copy of the author's 5 real saved games, read with version 4: games 5, equal 5, warnings 0; all count for 4 digits.
+
+The page about the digits, only the tests: AboutTheDigitsTest: Tests run: 2, Failures: 2, because the page had no numbers.
+The page about the digits, the new browser test on the old page: it stopped at the button "About the digits", because there was no button.
+The page about the digits, with the page: Tests run: 257, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
+Browser checks with the page about the digits: 140 ok, 0 failed / ALL BROWSER CHECKS PASSED

@@ -99,3 +99,19 @@ the browser's Back button brings back an old choice => NOT NOTICED at first; now
 nothing is chosen when the page is opened => NOTICED by the browser test: NG-Start.7
 five digits do not fit into the ending on a phone => NOTICED by the browser test: NG-Gue.14
 five places do not fit on a phone => NOTICED by the browser test: NG-Gue.14
+
+INTENT 6, 2026-12-29: 14 mistakes in the page about the digits, made by the Claude session that built it, on copies.
+the average for 4 digits is 5.3 => NOTICED by AboutTheDigitsTest.averagesAreMeasured
+the average for 3 digits is 5.1 => NOTICED by AboutTheDigitsTest.averagesAreMeasured
+the average for 5 digits is 6.0 => NOTICED by AboutTheDigitsTest.averagesAreMeasured
+4,563 numbers instead of 4,536 => NOTICED by AboutTheDigitsTest.possibleSecretsAreCounted
+the row for 3 digits is missing => NOTICED by AboutTheDigitsTest.possibleSecretsAreCounted and others
+a Turkish text differs from the spec => NOTICED by PagesTest.textsAreThoseOfTheSpec
+numbers are always written as in English => NOTICED by the browser test: NG-Info.5
+a game that starts late closes the page => NOTICED by the browser test: NG-Info.1
+going back empties the start page => NOTICED by the browser test: NG-Info.4
+the explanation of the averages is missing => NOTICED by the browser test: NG-Info.3
+the page can be opened during a game => NOTICED by the browser test: NG-Info.1
+the button does not fit on a phone => NOTICED by the browser test: NG-Info.6
+the table does not fit on a phone => NOTICED by the browser test: NG-Info.6
+changing the language closes the page => NOTICED by the browser test: NG-Info.5

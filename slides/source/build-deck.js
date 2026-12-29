@@ -49,6 +49,7 @@ const V3 = "b5c857d"; // version 3 before the author's check
 const V3B = "7437516"; // version 3 with the change that the author asked for
 const V3C = "0cec1ef"; // version 3 after the corrections of review 2
 const V4 = "11d30d8"; // version 4 before the author's check
+const V4B = "5cff77a"; // version 4 with the page about the digits
 /** Records that this text is on the current slide and must be found in the source file, now or in the commit "at". */
 function fact(text, source, at) {
   claims.push({ slide: page, text, source, at });
@@ -868,7 +869,7 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
     ["The file with the saved games", "does not name the number of digits", "the same format: the saved secret shows it", "D35 *"],
   ], 0.6, 1.65, 12.1, [3.4, 3.4, 3.7, 1.6], { fontSize: 15, rowH: [0.4, 0.58, 0.58, 0.58, 0.58, 0.58], columns: { 0: { bold: true }, 2: { bold: true, color: GREEN } } });
   ["the player shall be able to choose the number of digits: 2, 3, 4 or 5.", "Each number of digits shall have its own records.", "The number of digits is not saved separately. The saved secret shows it."].forEach((q) => claims.push({ slide: page, text: q, source: SPEC, at: V4, hidden: true }));
-  [["63", "requirements unchanged"], ["8", "requirements changed"], ["5", "requirements added"], ["76", "requirements in version 4"]].forEach(([n, label], i) => {
+  [["63", "requirements unchanged"], ["8", "requirements changed"], ["5", "requirements added"], ["76", "requirements after intent 5"]].forEach(([n, label], i) => {
     text(s, n, 0.6 + i * 3.05, 5.5, 1.1, 0.95, { fontSize: 44, bold: true, color: C.text2, valign: "middle" });
     text(s, label, 1.7 + i * 3.05, 5.5, 1.8, 0.95, { fontSize: 15, valign: "middle" });
   });
@@ -911,8 +912,8 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
 }
 {
   const s = slide(SV4, "Version 4: Test", "Deliberate mistakes: 35 of 37 noticed, two tests added",
-    "All 37 mistakes are at the end of slides/source/evidence/deliberate-mistakes.txt. Most of them leave a fixed 4 in one place. This was the main risk in the plan.\n\nThe second one is worth a discussion. The spec says that 4 is chosen when the page is opened. The first check loaded the page again and found 4, so it passed. But Chrome never brings back an old choice in that case. The check would have passed with the mistake too. Chrome does bring the choice back when the player uses the Back button. The new check does this.\n\nThe first one: with 0 digits, no number is ever valid, so the search goes on forever. The page and the server never ask for this. The check stays in the rules, because another programmer could.\n\nThe author's five saved games were copied and read with version 4. Every guess, answer and time is the same as before.\n\nThree things are still open: the author has not tried version 4 yet, nobody has tried it on a real phone, and no child has played it.");
-  [["255", "Java tests passed"], ["128", "browser checks passed"], ["76", "of 76 requirements have a test"]].forEach(([n, label], i) => {
+    "All 37 mistakes are at the end of slides/source/evidence/deliberate-mistakes.txt. Most of them leave a fixed 4 in one place. This was the main risk in the plan.\n\nThe second one is worth a discussion. The spec says that 4 is chosen when the page is opened. The first check loaded the page again and found 4, so it passed. But Chrome never brings back an old choice in that case. The check would have passed with the mistake too. Chrome does bring the choice back when the player uses the Back button. The new check does this.\n\nThe first one: with 0 digits, no number is ever valid, so the search goes on forever. The page and the server never ask for this. The check stays in the rules, because another programmer could.\n\nThe author's five saved games were copied and read with version 4. Every guess, answer and time is the same as before.\n\nThe numbers at the top are those of this moment. Page 55 adds a few more tests.\n\nThree things are still open: the author has not accepted version 4 yet, nobody has reported a try on a real phone, and no child has played it.");
+  [["255", "Java tests passed"], ["128", "browser checks passed"], ["76", "of 76 requirements had a test"]].forEach(([n, label], i) => {
     text(s, n, 0.6 + i * 4.1, 1.6, 3.9, 0.95, { fontSize: 54, bold: true, color: C.text2, valign: "middle" });
     text(s, label, 0.6 + i * 4.1, 2.6, 3.9, 0.4, { fontSize: 16 });
   });
@@ -928,6 +929,30 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   panel(s, 0.6, 5.98, 12.1, 0.8);
   text(s, [{ text: "The saved games: ", options: { bold: true, color: GREEN } }, { text: "version 4 read a copy of the author's 5 saved games. All 5 are unchanged and count for 4 digits." }], 0.9, 5.98, 11.5, 0.8, { fontSize: 16, valign: "middle" });
   claims.push({ slide: page, text: "A copy of the author's 5 real saved games, read with version 4: games 5, equal 5, warnings 0; all count for 4 digits.", source: RUNS3, hidden: true });
+}
+
+{
+  const [INTENT6, PLAN6] = ["intent/intent-6-information-about-the-digits.md", "java/plan/plan-6-information-about-the-digits.md"];
+  const s = slide(SV4, "Version 4: all stages of a small request", "The sixth intent: a page about the digits",
+    "Show it live: open the page on the start page of the game, and switch to Turkish. 4,536 becomes 4.536.\n\nThis request came after version 4 was built. It is small, and it still got an intent, requirements, a plan and tests. Each file is short, and the author accepted each one with one word.\n\nPage 50 said 'about 5'. That was enough for a decision, but not for a page that players read. So Claude measured again, with one decimal.\n\nThe question in the intent was: whose average? The page shows the average of a computer program, and says so. The author's own games are not enough for an average yet.\n\nThe test does not compare the numbers with a list. It counts the secrets, plays 365,000 games and compares the results with the page. The games always use the same random numbers, so the test gives the same result every time.\n\nNo step was risky in the sense of page 39, because the rules, the saved games and the admin's access did not change. So the author did not review the tests first.");
+  panel(s, 0.6, 1.65, 12.1, 0.95);
+  text(s, [{ text: "The author asked: ", options: { bold: true, color: GREEN } }, { text: "“" + fact("Can you make an info page to show how many numbers available for each case of secret number and average number of tries to find the number?", MSG) + "”" }], 0.9, 1.65, 11.5, 0.95, { fontSize: 16, valign: "middle" });
+  table(s, ["Stage", "What it added"], [
+    ["Plan", "one question: whose average does the page show?"],
+    ["Design", "6 requirements, for example that Turkish writes 4.536 and 5,4"],
+    ["Build", "only the page changed, not the rules or the server"],
+    ["Test", "2 Java tests and 12 browser checks"],
+  ], 0.6, 2.85, 6.4, [1.1, 5.3], { fontSize: 15, rowH: [0.4, 0.55, 0.55, 0.55, 0.55], columns: { 0: { bold: true, color: GREEN } } });
+  picture(s, "19-about-the-digits.png", "The page About the digits: 81, 648, 4,536 and 27,216 possible numbers, and 5.2, 5.2, 5.4 and 5.9 average tries", 7.5, 2.85, 5.2, 5.2 * 906 / 1344);
+  s.addShape(pres.ShapeType.rect, { x: 7.5, y: 2.85, w: 5.2, h: 5.2 * 906 / 1344, fill: { color: C.background1, transparency: 100 }, line: { color: LINE, width: 1 }, objectName: named("Frame") });
+  text(s, [{ text: "Now in total: ", options: { bold: true } }, { text: "82 requirements, 257 Java tests, 140 browser checks" }], 0.6, 5.7, 6.4, 0.4, { fontSize: 15 });
+  text(s, "A test counts the numbers and plays the games again. It fails if the page shows another number.", 0.6, 6.5, 12.1, 0.4, { fontSize: 18, bold: true, color: C.text2 });
+  claims.push({ slide: page, unchanged: 76, changed: 0, added: 6, from: V4, to: V4B }, { slide: page, coverage: 82, at: V4B }, { slide: page, counts: { none: 18, "(*)": 15, "*": 49 }, at: V4B }, { slide: page, mistakes6: [14, 0] }, { slide: page, browser_checks_added: ["243084a", V4B], added: 12 });
+  ["Whose average does the page show?", "A test counts the possible numbers again, and another one measures the averages again, so that the page\n  cannot show a wrong number."].forEach((q) => claims.push({ slide: page, text: q, source: INTENT6, hidden: true }));
+  claims.push({ slide: page, text: "4.536 and 5,4 in Turkish", source: SPEC, hidden: true }, { slide: page, text: "**Only the page changes.**", source: PLAN6, hidden: true }, { slide: page, text: "No step is risky in the sense of `CLAUDE.md`", source: PLAN6, hidden: true });
+  [["2", "81", "5.2"], ["3", "648", "5.2"], ["4", "4,536", "5.4"], ["5", "27,216", "5.9"]].forEach((row) => claims.push({ slide: page, text: `| ${row.join(" | ")} |`, source: SPEC, hidden: true }));
+  ["with the page: Tests run: 257, Failures: 0", "AboutTheDigitsTest: Tests run: 2, Failures: 2", "Browser checks with the page about the digits: 140 ok, 0 failed"].forEach((q) => claims.push({ slide: page, text: q, source: RUNS3, hidden: true }));
+  claims.push({ slide: page, text: "plays 365,000 games", source: "Test.md", hidden: true });
 }
 
 // ---- Summary
@@ -954,17 +979,17 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: built and tested by Claude on 2026-12-29 (pages 50 to 54). The author has not tried it yet."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
-  claims.push({ slide: page, text: "all tests pass; the author has not tried it yet", source: README, hidden: true });
+  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: built and tested by Claude on 2026-12-29 (pages 50 to 55). The author has not accepted it yet."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
+  claims.push({ slide: page, text: "all tests pass; the author has not accepted it yet", source: README, hidden: true });
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "the author asked for one change after trying it; accepted by the author 2026-12-28 |", source: README, hidden: true }, { slide: page, text: "yup, I tried it, I accept version 3", source: MSG, hidden: true }, { slide: page, text: "about the release of version 3 with the tag v3.0", source: MSG, hidden: true }, { slide: page, text: "all findings corrected or accepted; accepted for release by the author 2026-12-28", source: README, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
-  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "five requests, one file for each", "9, 26, 40, 46, 50"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30, 41, 46, 49, 51"], ["java/plan/", "five plans: order of work, risks and proof", "16, 17, 31, 43, 52"],
-    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"], ["review/review-2.md", "the same for version 3", "47-49"]];
+  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "six requests, one file for each", "9, 26, 40, 46, 50, 55"], ["spec/spec.md", "requirements, examples, concerns and gaps", "10-15, 28-30, 41, 46, 49, 51, 55"], ["java/plan/", "six plans: order of work, risks and proof", "16, 17, 31, 43, 52, 55"],
+    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48"], ["java/design/README.md", "all eleven diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"], ["review/review-2.md", "the same for version 3", "47-49"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
-  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.3, 6.0, 2.8], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42] });
+  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.2, 5.4, 3.5], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42] });
 }
 
 (async () => {

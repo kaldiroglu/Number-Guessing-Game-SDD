@@ -1840,6 +1840,126 @@
  },
  {
   "slide": 55,
+  "text": "Can you make an info page to show how many numbers available for each case of secret number and average number of tries to find the number?",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 55,
+  "unchanged": 76,
+  "changed": 0,
+  "added": 6,
+  "from": "11d30d8",
+  "to": "5cff77a"
+ },
+ {
+  "slide": 55,
+  "coverage": 82,
+  "at": "5cff77a"
+ },
+ {
+  "slide": 55,
+  "counts": {
+   "none": 18,
+   "(*)": 15,
+   "*": 49
+  },
+  "at": "5cff77a"
+ },
+ {
+  "slide": 55,
+  "mistakes6": [
+   14,
+   0
+  ]
+ },
+ {
+  "slide": 55,
+  "browser_checks_added": [
+   "243084a",
+   "5cff77a"
+  ],
+  "added": 12
+ },
+ {
+  "slide": 55,
+  "text": "Whose average does the page show?",
+  "source": "intent/intent-6-information-about-the-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "A test counts the possible numbers again, and another one measures the averages again, so that the page\n  cannot show a wrong number.",
+  "source": "intent/intent-6-information-about-the-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "4.536 and 5,4 in Turkish",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "**Only the page changes.**",
+  "source": "java/plan/plan-6-information-about-the-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "No step is risky in the sense of `CLAUDE.md`",
+  "source": "java/plan/plan-6-information-about-the-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "| 2 | 81 | 5.2 |",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "| 3 | 648 | 5.2 |",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "| 4 | 4,536 | 5.4 |",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "| 5 | 27,216 | 5.9 |",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "with the page: Tests run: 257, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "AboutTheDigitsTest: Tests run: 2, Failures: 2",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "Browser checks with the page about the digits: 140 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 55,
+  "text": "plays 365,000 games",
+  "source": "Test.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -1847,7 +1967,7 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -1855,7 +1975,7 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -1863,7 +1983,7 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -1871,7 +1991,7 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -1879,7 +1999,7 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -1887,7 +2007,7 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -1895,7 +2015,7 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "commit": {
    "time": "12-28 16:45",
    "hash": "6b807ce",
@@ -1903,7 +2023,7 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "commit": {
    "time": "12-28 19:17",
    "hash": "009d190",
@@ -1911,7 +2031,7 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "commit": {
    "time": "12-28 23:28",
    "hash": "59f86c1",
@@ -1919,7 +2039,7 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "commit": {
    "time": "12-29 19:32",
    "hash": "d28b674",
@@ -1927,103 +2047,103 @@
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 55,
+  "slide": 56,
   "tag": {
    "name": "v3.0",
    "hash": "59f86c1"
   }
  },
  {
-  "slide": 56,
-  "text": "all tests pass; the author has not tried it yet",
+  "slide": 57,
+  "text": "all tests pass; the author has not accepted it yet",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 56,
+  "slide": 57,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 56,
+  "slide": 57,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 56,
+  "slide": 57,
   "text": "the author asked for one change after trying it; accepted by the author 2026-12-28 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 56,
+  "slide": 57,
   "text": "yup, I tried it, I accept version 3",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 56,
+  "slide": 57,
   "text": "about the release of version 3 with the tag v3.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 56,
+  "slide": 57,
   "text": "all findings corrected or accepted; accepted for release by the author 2026-12-28",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "README.md"
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "intent/"
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "java/plan/"
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "Test.md"
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "review/review-1.md"
  },
  {
-  "slide": 57,
+  "slide": 58,
   "exists": "review/review-2.md"
  }
 ]

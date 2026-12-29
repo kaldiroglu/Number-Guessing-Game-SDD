@@ -27,14 +27,14 @@ the git history shows what was decided and when.
 
 Version 1 is the game. Version 2 lets the admin delete saved games. In version 3, the player enters the
 digits of a guess in any order, and the host can show the secret to new learners. In version 4, the player
-chooses how many digits the secret has.
+chooses how many digits the secret has, and a page tells how difficult each choice is.
 
 | Stage | Question it answers | File | Version 1 | Version 2 | Version 3 | Version 4 |
 |---|---|---|---|---|---|---|
 | 1. Plan | What do we want, and why? | in `intent/` | accepted 2026-12-27 | accepted 2026-12-28 | two intents, accepted 2026-12-28 | two intents, accepted 2026-12-29 |
-| 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 | accepted 2026-12-28 | accepted 2026-12-29 |
-| 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 | two plans accepted and code built 2026-12-28 | plan accepted and code built 2026-12-29 |
-| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 | all tests pass; the author asked for one change after trying it; accepted by the author 2026-12-28 | all tests pass; the author has not tried it yet |
+| 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 | accepted 2026-12-28 | accepted 2026-12-29, with an addition on the same day |
+| 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 | two plans accepted and code built 2026-12-28 | two plans accepted and code built 2026-12-29 |
+| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 | all tests pass; the author asked for one change after trying it; accepted by the author 2026-12-28 | all tests pass; the author has not accepted it yet |
 | 5. Deploy | Is it good enough to release? | `REVIEW.md`, then the findings in `review/` | reviewed together with version 2 | reviewed 2026-12-28, all findings corrected; accepted for release by the author 2026-12-28 | reviewed 2026-12-28, all findings corrected or accepted; accepted for release by the author 2026-12-28 | not started |
 | 6. Maintain | What did we learn from using it? | the next intent | playing it led to version 2 | playing it led to version 3 | a question from the author led to version 4 | not started |
 
@@ -63,6 +63,8 @@ There is only one spec, because two could contradict each other. Git keeps every
    delete anything.
 5. **Show how to play:** for a lesson, the host starts the program so that it shows the secret of each
    game in the host's window. These games are not saved.
+6. **Read about the digits:** a page tells how many numbers are possible with 2, 3, 4 and 5 digits, and how
+   many tries a computer program needs on average.
 
 The pages are in English and Turkish. Several people on the same network can play at the same time.
 
@@ -113,6 +115,8 @@ browser. There is no framework and no database.
 - **Other devices** need to be on the same network. If they cannot open the address, the firewall of
   the host's computer may be blocking the program.
 - **Stopping the program** with Ctrl+C loses the games that are being played at that moment.
+- **Building the program again:** stop it first. `mvn package` replaces the file from which the program is
+  running, and the pages then stop answering. Finished games are already saved.
 
 ## Run it with
 
