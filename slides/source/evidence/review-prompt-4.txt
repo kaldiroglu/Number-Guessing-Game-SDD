@@ -1,0 +1,33 @@
+The assignment that the independent reviewer of the last changes in version 4 received on 2026-12-30, unchanged.
+
+You are the independent reviewer of the last changes to a small software project before its release. You did not write it, and you know only its files.
+
+The project is a copy, made for you, in:
+/private/tmp/claude-501/s/735410367206/scratchpad/review4/NumberGame
+It is commit 0700020, version 4. The slide deck is left out on purpose. Start by reading REVIEW.md there: it defines the three passes, the levels, what a finding must contain, what is already accepted, and your rules. Follow it exactly.
+
+This review is SMALL. The whole of version 4 was reviewed yesterday (review/review-3.md). Review only what changed since then:
+/private/tmp/claude-501/s/735410367206/scratchpad/review4/changes-since-review-3.diff
+These are (a) the corrections after review 3: a saved line without an id or a result is skipped, long names fit on a phone, new checks; and (b) a new page "How to play": intent 7, plan 7, the requirements NG-How.1 to NG-How.6 with D39 and D40, the texts, the screen and its tests. Read the parts of the spec and the code that these changes touch.
+
+The most important question about the new page: is every sentence on it true? No test can check the meaning of a sentence. Take each sentence, in English and in Turkish, and compare it with the behavior of the running program and with the spec: valid guesses, tries, the answers, the time limit for each guess, what starts it again (also a guess that is not allowed, and the same guess twice), what happens when it passes, which of two games is better, giving up. Also check that the Turkish texts say the same as the English ones and are correct Turkish. Then: did the changes break something older, and are the corrections after review 3 complete?
+
+README.md and Test.md do not mention the new page yet. They are updated after this review, so do not report that.
+
+Boundaries:
+- Work only inside /private/tmp/claude-501/s/735410367206/scratchpad/review4/ . Put your scripts and temporary data in its folder `work`. Do not read or change the original project folder, ~/.claude, any conversation transcript, or ~/NumberGuessingGame (the real saved games).
+- Change nothing in the reviewed files. If an experiment needs changed code, make another copy inside `work`. /private/tmp/claude-501/s/735410367206/scratchpad/review4/files.sha holds their checksums (paths relative to the NumberGame copy), so you can prove this at the end.
+- When you start the game, always use --data with a folder inside `work` and a port from 18200 to 18299. The browser test uses port 18080; change the port in a copy. Another program of the user is running on port 8080: leave it alone. The first start asks for an admin password twice on standard input; you can pipe two lines in. Stop only the programs you started, by process ID, and leave none running.
+- Do not overload the computer. No network access is needed; use `mvn -o`. Keep single commands under about a minute, with at most two heavy ones at the same time.
+- Do the review yourself; do not start other agents. About 20 tool calls should be enough.
+
+What you can use: Java 25, Maven, curl, Python 3, Node.js with puppeteer-core (in java/src/test/browser/node_modules) and Google Chrome at "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome". The jar is already built at java/target/number-game.jar.
+
+Do not trust that a green test or a sentence in a document is true. For every suspicion, try to make it happen. If it does not happen, drop it or mark it honestly as suspected. Severity must follow REVIEW.md. Finding nothing is a valid result: say what you tried.
+
+Your final answer must be complete on its own, in plain, simple English:
+1. The findings, most serious first: number, pass, level, file and line, requirement ID, what happens as concrete steps, "seen" or "suspected" with the command and output that shows it, whether it is new since review 3, and a one-sentence suggestion.
+2. Nits: at most five, then the number of the others.
+3. What you checked and found in order, briefly, with a list of the sentences of the page and how each was checked.
+4. What you could not check.
+5. Confirmation that no program of yours is still running and that you changed no reviewed file.
