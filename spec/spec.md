@@ -5,13 +5,15 @@
 
 Status: **version 1 accepted by the author, 2026-12-27; versions 2 and 3 accepted by the author,
 2026-12-28; version 4 accepted by the author, 2026-12-29; the addition to version 4 from
-intent 6 accepted by the author, 2026-12-29**.
+intent 6 accepted by the author, 2026-12-29; the addition to version 4
+from intent 7 accepted by the author, 2026-12-30**.
 Input: `intent/intent.md`, accepted 2026-12-27 (commit e752d94), and for version 2
 `intent/intent-2-delete-games.md`, accepted 2026-12-28 (commit 3129b9d), and for version 3
 `intent/intent-3-enter-digits-in-any-order.md` and `intent/intent-4-show-the-secret-to-learners.md`,
 accepted 2026-12-28 (commits d195c81 and fded18a), and for version 4
 `intent/intent-5-choose-the-number-of-digits.md` and `intent/intent-6-information-about-the-digits.md`,
-accepted 2026-12-29 (commits a06ced1 and 2b882b9).
+accepted 2026-12-29 (commits a06ced1 and 2b882b9), and `intent/intent-7-how-to-play.md`, accepted 2026-12-30
+(commit 071c7f6).
 Prompt that started this stage: "I accept intent.md, commit it and start Stage 2".
 Policy skills applied: none, because this project has none.
 
@@ -58,14 +60,18 @@ before.
 digits: NG-Info.1 to NG-Info.6, decisions D37 and D38, and the examples and the screen under the title *About
 the digits*. No other requirement changed.
 
+**What was added after the review of version 4.** The author asked for a page that explains how to play:
+NG-How.1 to NG-How.6, decisions D39 and D40, and the examples and the screen under the title *How to play*. No
+other requirement changed. The review itself changed no requirement.
+
 **What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
 every marked item.
 
 | Mark | Meaning | Version 1 | Added in version 2 | Added in version 3 | Added in version 4 |
 |---|---|---|---|---|---|
 | no mark | The author asked for it. | 13 | 2 | 2 | 1 |
-| `(*)` | The author asked for it, and Claude completed a missing detail. | 9 | 1 | 3 | 2 |
-| `*` | Claude noticed that something was missing and proposed it. | 26 | 7 | 8 | 8 |
+| `(*)` | The author asked for it, and Claude completed a missing detail. | 9 | 1 | 3 | 5 |
+| `*` | Claude noticed that something was missing and proposed it. | 26 | 7 | 8 | 11 |
 
 The marks were added after version 1 was accepted. They did not change any requirement. Section 9
 explains the gaps behind them.
@@ -93,7 +99,7 @@ explains the gaps behind them.
 ## 2. Requirements
 
 The *Origin* column says where each requirement comes from: *intent* means `intent/intent.md`,
-*intent 2* to *intent 6* mean the files in `intent/` that begin with `intent-2` to `intent-6`, and D1 to D38
+*intent 2* to *intent 7* mean the files in `intent/` that begin with `intent-2` to `intent-7`, and D1 to D40
 are the decisions in section 5.
 
 ### Before the game
@@ -120,6 +126,17 @@ are the decisions in section 5.
 | NG-Info.4 `*` | When the player goes back to the start page, the name, the number of digits and the time limit shall be as they were before. | intent 6 |
 | NG-Info.5 `*` | The page shall write numbers as usual in the chosen language: 4,536 and 5.4 in English, 4.536 and 5,4 in Turkish. | intent 6 |
 | NG-Info.6 `*` | On a screen that is 360 pixels wide, nothing on the page shall be wider than the screen. | intent 6 |
+
+### How to play
+
+| ID | Requirement | Origin |
+|---|---|---|
+| NG-How.1 `(*)` | The player shall be able to open a page that explains how to play from the start page. It shall not be possible to open it during a game. | intent 7; D39 |
+| NG-How.2 `(*)` | The page shall explain the goal, which guesses are valid, what the answers mean, and that the player can give up. | intent 7 |
+| NG-How.3 `(*)` | The page shall explain the time: that the time limit is for each guess, that it is 60 seconds and can be changed to 10 to 600 seconds before a game, what starts it again, what happens when it passes, and when the total time decides which game is better. | intent 7 |
+| NG-How.4 `*` | The page shall show an example with one secret and four guesses: an answer with 0, one with both parts, one with only misplaced digits, and the winning one. | intent 7; D40 |
+| NG-How.5 `*` | When the player goes back to the start page, the name, the number of digits and the time limit shall be as they were before. | intent 7 |
+| NG-How.6 `*` | On a screen that is 360 pixels wide, nothing on the page shall be wider than the screen. | intent 7 |
 
 ### The secret
 
@@ -300,6 +317,16 @@ An example shows a rule working on real values. Each one becomes an automated te
    stays open, and `4,536` becomes `4.536`.
 3. **Given** a game is in progress, **then** its page has no button that opens *About the digits*.
 
+### How to play (NG-How.1 to NG-How.5)
+
+1. **Given** the secret of the example on the page is 5174, **then** the page shows for 6890 the answer `0`, for
+   1234 `+1 -1`, for 1745 `-4` and for 5174 `+4`. These are the answers that the game gives too.
+2. **Given** Ada entered her name, chose 3 digits and changed the time limit to 120, **when** she opens *How to
+   play* and goes back, **then** her name, the 3 digits and the 120 seconds are still there.
+3. **Given** the page *How to play* is open in English, **when** Ada switches to Turkish, **then** the page stays
+   open, and all its texts are in Turkish.
+4. **Given** a game is in progress, **then** its page has no button that opens *How to play*.
+
 ### Entering a guess (NG-Gue.6 to NG-Gue.10, NG-Gue.13)
 
 Ada plays with 4 digits and is sure that the third digit is 7.
@@ -446,7 +473,7 @@ Your name                       [ Ada          ]  You can use a nickname
 Number of digits                2   3  [4]  5     [About the digits]
 Time limit per guess (seconds)  [ 60           ]
 
-[Start game]   [My history]                      Admin
+[Start game]   [My history]   [How to play]      Admin
 ```
 
 **About the digits**
@@ -462,6 +489,45 @@ Digits   Possible numbers   Average tries
 
 A computer program played many games to find these averages. It remembers every
 answer and guesses only numbers that are still possible.
+
+[Back]
+```
+
+**How to play**
+
+```
+How to play
+
+The goal
+The game chooses a secret number with 2, 3, 4 or 5 digits. Find it with as few
+tries as you can. There is no limit on the number of tries.
+
+Your guess
+All digits are different, and the first digit is not 0. The secret follows the
+same rules. If a guess is not allowed, the game says why. It does not count as a
+try.
+
+The answer
++ counts the digits that are in the correct place.
+- counts the digits that are in the secret, but in another place.
+
+If the secret is 5174:
+
+Guess   Answer   Meaning
+6890    0        No digit is in the secret.
+1234    +1 -1    4 is in the correct place. 1 is in another place.
+1745    -4       All digits are in the secret, but none is in the correct place.
+5174    +4       You win.
+
+The time
+- The time limit is for each guess, not for the whole game.
+- It is 60 seconds. Before the game, you can choose from 10 to 600 seconds.
+- Every guess that you send starts it again, even if the guess is not allowed.
+- If you send no guess in this time, the game ends and shows the secret.
+- The clock shows the time of the whole game. If two games have the same number
+  of tries, the faster one is better.
+
+You can give up at any time. Then the game shows the secret.
 
 [Back]
 ```
@@ -562,6 +628,27 @@ player is deleted, the admin sees the list of players.
 | Average tries | Ortalama deneme |
 | A computer program played many games to find these averages. It remembers every answer and guesses only numbers that are still possible. | Bu ortalamaları bulmak için bir bilgisayar programı çok sayıda oyun oynadı. Program her yanıtı hatırlar ve yalnızca hâlâ olası olan sayıları tahmin eder. |
 | Back | Geri |
+| How to play | Nasıl oynanır? |
+| The goal | Amaç |
+| The game chooses a secret number with 2, 3, 4 or 5 digits. Find it with as few tries as you can. There is no limit on the number of tries. | Oyun 2, 3, 4 veya 5 rakamlı gizli bir sayı seçer. Bu sayıyı olabildiğince az denemede bulun. Deneme sayısında sınır yoktur. |
+| Your guess | Tahmininiz |
+| All digits are different, and the first digit is not 0. The secret follows the same rules. If a guess is not allowed, the game says why. It does not count as a try. | Bütün rakamlar birbirinden farklıdır ve ilk rakam 0 olamaz. Gizli sayı da aynı kurallara uyar. Tahmin geçersizse oyun nedenini söyler ve bu tahmin deneme sayılmaz. |
+| The answer | Yanıt |
+| + counts the digits that are in the correct place. | + doğru yerde olan rakamların sayısını gösterir. |
+| - counts the digits that are in the secret, but in another place. | - gizli sayıda olan, ama başka bir yerde bulunan rakamların sayısını gösterir. |
+| If the secret is 5174: | Gizli sayı 5174 ise: |
+| Meaning | Anlamı |
+| No digit is in the secret. | Hiçbir rakam gizli sayıda yok. |
+| 4 is in the correct place. 1 is in another place. | 4 doğru yerde. 1 başka bir yerde. |
+| All digits are in the secret, but none is in the correct place. | Bütün rakamlar gizli sayıda var, ama hiçbiri doğru yerde değil. |
+| You win. | Kazandınız. |
+| The time | Süre |
+| The time limit is for each guess, not for the whole game. | Süre sınırı oyunun tamamı için değil, her tahmin içindir. |
+| It is 60 seconds. Before the game, you can choose from 10 to 600 seconds. | Bu sınır 60 saniyedir. Oyundan önce 10 ile 600 saniye arasında bir süre seçebilirsiniz. |
+| Every guess that you send starts it again, even if the guess is not allowed. | Gönderdiğiniz her tahmin, geçersiz olsa bile, bu süreyi yeniden başlatır. |
+| If you send no guess in this time, the game ends and shows the secret. | Bu sürede tahmin göndermezseniz oyun sona erer ve gizli sayıyı gösterir. |
+| The clock shows the time of the whole game. If two games have the same number of tries, the faster one is better. | Saat, oyunun toplam süresini gösterir. İki oyunun deneme sayısı aynıysa daha kısa süren daha iyidir. |
+| You can give up at any time. Then the game shows the secret. | İstediğiniz zaman pes edebilirsiniz. O zaman oyun gizli sayıyı gösterir. |
 | Start game | Oyunu başlat |
 | My history | Geçmişim |
 | Admin | Yönetici |
@@ -605,7 +692,8 @@ D25, D26 and D29 together with version 3, on 2026-12-28. On the same day, after 
 replaced D24 with the decision shown here. D30 to D32 follow from the author's decisions about review 2.
 D33 to D36 belong to version 4. The author accepted D33 and the choice in NG-Start.8 with intent 5. The author
 accepted D34, D35 and D36 together with version 4, on 2026-12-29. D37 and D38 belong to the addition from
-intent 6. The author chose D37 with intent 6, and accepted D38 together with the addition, on the same day.
+intent 6. The author chose D37 with intent 6, and accepted D38 together with the addition, on the same day. D39
+and D40 belong to the addition from intent 7. The author accepted them together with the addition, on 2026-12-30.
 
 | ID | Decision | Reason |
 |---|---|---|
@@ -647,6 +735,8 @@ intent 6. The author chose D37 with intent 6, and accepted D38 together with the
 | D36 | The start page shows 2, 3, 4 and 5 next to each other, and the player chooses one of them. | The player sees all choices at once and cannot enter a wrong one. A child can choose without typing. |
 | D37 | The page shows the average of a computer program, not of the real players. | It is there from the first day and does not change. An average of the saved games would be empty or misleading until many games were won. (Intent 6, open question) |
 | D38 | For the average, the computer program chooses every guess at random from the numbers that still fit all answers. The averages are measured before a release, shown with one decimal, and are the same for everybody. | Somebody else can measure them again and gets the same decimal. Measuring takes many games, so the player should not wait for it. |
+| D39 | The button "How to play" is next to "My history" on the start page, and it is always there. | A new player finds it before the first game, and nobody has to read it. |
+| D40 | The example on the page always has 4 digits, whatever number of digits is chosen. | One example is enough to explain + and -, and the rules are the same for every number of digits. |
 
 Times are shown in minutes and seconds, without fractions. Dates use the clock of the host's computer.
 
@@ -697,6 +787,9 @@ As in intent 5: a page for children who cannot read yet, fewer than 2 or more th
 limit for each number of digits, and one list of records for all numbers of digits.
 
 As in intent 6: advice on how to guess well, and showing during a game how many secrets are still possible.
+
+As in intent 7: pictures, sounds, a game for practice, and instructions for the admin and the host on the page
+*How to play*.
 
 ## 8. From the intent to the requirements
 
@@ -764,6 +857,15 @@ This table checks that nothing in the intent was lost, and shows what was added 
 | Constraint: only before a game | NG-Info.1 |
 | Open question | NG-Info.3, D37 |
 
+| In intent 7 | Requirements |
+|---|---|
+| Use case 7: read how to play | NG-How.1 to NG-How.5 |
+| Constraint: English and Turkish | NG-Lang.2 |
+| Constraint: the page fits the width of a phone | NG-How.6 |
+| Constraint: a test compares the page with the real game | the examples in section 3, NG-How.3, NG-How.4 |
+| Open question | NG-How.1 |
+| Not in intent 7: proposed by Claude during this stage | D39, D40 |
+
 ## 9. The gaps Claude noticed
 
 A request describes what its author has in mind. The gaps are usually in what the author did not
@@ -787,6 +889,9 @@ think of saying. These are the main kinds found in this project.
 | NG-Show.2 | the player's name, because several people can play at the same time, and the place where the secret is printed |
 | NG-Start.7 | 4 is chosen when the page is opened, and the number of digits stays the same during a game |
 | NG-Info.1 | where the page is opened, and that it cannot be opened during a game, because the clock keeps running |
+| NG-How.1 | where the page is opened, and that it cannot be opened during a game |
+| NG-How.2 | which rules the page explains, and that the player can give up |
+| NG-How.3 | the five facts about the time that a new player cannot see on the start page |
 
 **Requirements proposed by Claude, `*`**
 
@@ -807,6 +912,7 @@ think of saying. These are the main kinds found in this project.
 | Showing the secret (version 3) | Could a lesson change the real records? What if the host forgets that the flag is on? | NG-Show.3 to NG-Show.5 |
 | The number of digits (version 4) | Can an easy game take the record of a difficult one? What happens to the games saved until now? Must a child choose again before every game? Do five places fit on a phone? What if a request asks for 6 digits? | NG-Start.8, NG-Start.9, NG-Gue.14, NG-Rec.4 |
 | About the digits (version 4) | Whose average is it? Does the player have to enter everything again after reading? Is `4.536` four and a half or four thousand? | NG-Info.3 to NG-Info.6 |
+| How to play (version 4) | What does +1 -1 mean? Does a player have to enter everything again after reading? | NG-How.4 to NG-How.6 |
 
 **The author also corrected Claude.** Claude first proposed a fixed time limit of 5 minutes, and a new
 admin password at every start. The author replaced both: the limit is 60 seconds and can be changed,

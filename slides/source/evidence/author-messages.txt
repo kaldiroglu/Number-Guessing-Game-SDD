@@ -314,3 +314,6 @@ ok, build the program but just a little addition: info page regarding how to pla
 
 [about the seventh intent, with the page opening only before a game]
 yup
+
+[about the addition to spec.md for the page "How to play", with the Turkish text]
+yes
