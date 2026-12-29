@@ -308,3 +308,9 @@ yup, it should work alone on an iPhone.
 
 [after 00:38, about the failing tests for finding 1 of review 3]
 yup
+
+[after 00:50, a new request: the page "How to play"]
+ok, build the program but just a little addition: info page regarding how to play the game including timing restrictions
+
+[about the seventh intent, with the page opening only before a game]
+yup
