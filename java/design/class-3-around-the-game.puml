@@ -33,7 +33,7 @@ package "web" {
     - unsaved : Map<String, FinishedGame>
     - notSaved : Map<String, Instant>
     - showSecret : boolean
-    + start(player : PlayerName, timeLimit : Duration) : Game
+    + start(player : PlayerName, numberOfDigits : int, timeLimit : Duration) : Game
     + find(id : String) : Optional<Game>
     + endExpiredGames() : void
     - save(game : FinishedGame) : void
@@ -56,8 +56,8 @@ package "history" {
     + find(id : String) : Optional<FinishedGame>
     + players() : List<PlayerName>
     + knownAs(player : PlayerName) : PlayerName
-    + bestOf(player : PlayerName) : Optional<FinishedGame>
-    + bestOfAll() : Optional<FinishedGame>
+    + bestOf(player : PlayerName, numberOfDigits : int) : Optional<FinishedGame>
+    + bestOfAll(numberOfDigits : int) : Optional<FinishedGame>
   }
 }
 

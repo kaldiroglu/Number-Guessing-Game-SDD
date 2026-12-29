@@ -21,13 +21,15 @@ class Game {
 
 class GameNumber <<record>> {
   + digits : String
-  + {static} problemIn(input : String) : Optional<NumberProblem>
-  + {static} random(random : RandomGenerator) : GameNumber
+  + numberOfDigits() : int
+  + {static} isAllowedNumberOfDigits(number : int) : boolean
+  + {static} problemIn(input : String, numberOfDigits : int) : Optional<NumberProblem>
+  + {static} random(random : RandomGenerator, numberOfDigits : int) : GameNumber
   + answerTo(guess : GameNumber) : Answer
 }
 
 enum NumberProblem {
-  NOT_FOUR_DIGITS
+  WRONG_NUMBER_OF_DIGITS
   STARTS_WITH_ZERO
   REPEATED_DIGIT
   SAME_AS_LAST_GUESS
@@ -36,7 +38,6 @@ enum NumberProblem {
 class Answer <<record>> {
   + inPlace : int
   + misplaced : int
-  + isWin() : boolean
   + toString() : String
 }
 
@@ -61,6 +62,7 @@ class FinishedGame <<record>> {
   + totalTime : Duration
   + turns : List<Turn>
   + tries() : int
+  + numberOfDigits() : int
 }
 
 enum Result {
@@ -70,7 +72,7 @@ enum Result {
 }
 
 class BestGame {
-  + {static} of(games : List<FinishedGame>) : Optional<FinishedGame>
+  + {static} of(games : List<FinishedGame>, numberOfDigits : int) : Optional<FinishedGame>
 }
 
 interface GuessOutcome <<sealed>>

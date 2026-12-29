@@ -16,7 +16,7 @@ GameServer -> Game : giveUp()
 Game -> Game : stop the clock, result = GIVEN_UP
 Game -> GamesInProgress : whenEnded: save(finishedGame)
 GamesInProgress -> GameHistory : save(finishedGame)
-GameServer -> GameHistory : bestOf(player), bestOfAll()
+GameServer -> GameHistory : bestOf(player, numberOfDigits),\nbestOfAll(numberOfDigits)
 GameHistory --> GameServer : the records for the top of the page
 GameServer --> Page : 200 {result, secret, tries, ...}
 Page --> Player : shows the number and the tries

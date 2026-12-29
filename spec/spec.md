@@ -4,8 +4,7 @@
 **Created:** 2026-12-27
 
 Status: **version 1 accepted by the author, 2026-12-27; versions 2 and 3 accepted by the author,
-2026-12-28; version 4 accepted by the author,
-2026-12-29**.
+2026-12-28; version 4 accepted by the author, 2026-12-29**.
 Input: `intent/intent.md`, accepted 2026-12-27 (commit e752d94), and for version 2
 `intent/intent-2-delete-games.md`, accepted 2026-12-28 (commit 3129b9d), and for version 3
 `intent/intent-3-enter-digits-in-any-order.md` and `intent/intent-4-show-the-secret-to-learners.md`,
@@ -103,7 +102,7 @@ are the decisions in section 5.
 | NG-Start.6 `*` | The game shall show the note "You can use a nickname" next to the name box. | concern 2 |
 | NG-Start.7 `(*)` | Before the game starts, the player shall be able to choose the number of digits: 2, 3, 4 or 5. When the page is opened, 4 shall be chosen. The number of digits shall not change during a game. | intent 5; D36 |
 | NG-Start.8 `*` | When the player starts another game and the page was not opened again in between, the last number of digits shall still be chosen. | intent 5, open question |
-| NG-Start.9 `*` | The game program shall refuse every request for another number of digits, and shall then start no game. | intent 5 |
+| NG-Start.9 `*` | The game program shall refuse every request that asks for another number of digits, or that names no number of digits, and shall then start no game. | intent 5; the author's answer to plan 5 |
 
 ### The secret
 
@@ -266,8 +265,8 @@ An example shows a rule working on real values. Each one becomes an automated te
    "No record yet" for her and for all players.
 6. **Given** Ada plays with 2 digits, **when** Grace starts a game with 5 digits in her own browser, **then**
    both games go on, each with its own number of digits.
-7. **When** somebody sends a request for a game with 1, 6 or "many" digits without using the page, **then** it is
-   refused, and no game starts.
+7. **When** somebody sends a request for a game with 1, 6 or "many" digits, or without a number of digits,
+   without using the page, **then** it is refused, and no game starts.
 
 ### Entering a guess (NG-Gue.6 to NG-Gue.10, NG-Gue.13)
 
