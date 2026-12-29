@@ -119,7 +119,7 @@ for claim in json.loads((ROOT / "slides/source/claims.json").read_text()):
         found = [len(lines), sum("NOT NOTICED at first" in line for line in lines)]
         check(found == claim["mistakes4"], f"{where}mistakes, not noticed at first: {found}")
     elif "mistakes6" in claim:
-        lines = [line for line in read("slides/source/evidence/deliberate-mistakes.txt").split("INTENT 6,")[1].splitlines() if " => " in line]
+        lines = [line for line in read("slides/source/evidence/deliberate-mistakes.txt").split("INTENT 6,")[1].split("REVIEW 3,")[0].splitlines() if " => " in line]
         found = [len(lines), sum("NOT NOTICED" in line for line in lines)]
         check(found == claim["mistakes6"], f"{where}mistakes for intent 6, not noticed: {found}")
     elif "browser_checks_added" in claim:
