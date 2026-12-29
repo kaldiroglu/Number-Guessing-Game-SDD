@@ -813,11 +813,28 @@ try {
       await chooseDigits(page, 2);
       await type(page, "#time-limit", "90");
       check("NG-Info.1", "the start page has one button that opens the page", (await openers()) === 1, await openers());
+      check("NG-Info.1", "the button is next to the choice", await page.evaluate(() => {
+        const choice = document.querySelector("#start label:has([value='5'])").getBoundingClientRect();
+        const opener = document.querySelector("#to-about-the-digits").getBoundingClientRect();
+        return opener.left > choice.right && opener.top < choice.bottom && opener.bottom > choice.top;
+      }));
+      /** The numbers of digits that have another color than most of the others. */
+      const colored = () => page.$$eval("#start fieldset label span", (all) => {
+        const colors = all.map((e) => getComputedStyle(e).backgroundColor);
+        return all.filter((e, i) => colors.filter((color) => color === colors[i]).length === 1).map((e) => e.textContent).join();
+      });
+      seen = await colored();
+      await chooseDigits(page, 5);
+      seen += " " + await colored();
+      await chooseDigits(page, 2);
+      check("NG-Start.7", "only the chosen number of digits has another color", seen === "2 5", seen);
       await page.click("#to-about-the-digits");
       check("NG-Info.1", "the page opens, and the start page is hidden",
         (await visible(page, digitsPage)) && !(await visible(page, "#start")));
       check("NG-Info.2, NG-Info.5", "it shows the numbers of the spec, written as in English", (seen = await facts())
         === '[["2","81","5.2"],["3","648","5.2"],["4","4,536","5.4"],["5","27,216","5.9"]]', seen);
+      check("NG-Info.2", "the headings say what the numbers are", (seen = await page.$$eval(`${digitsPage} th`, (all) =>
+        all.map((e) => e.textContent).join())) === "Digits,Possible numbers,Average tries", seen);
       check("NG-Info.3", "it says who found the averages, and how", (seen = await textOf(page, digitsPage))
         .includes("A computer program played many games to find these averages.")
           && seen.includes("guesses only numbers that are still possible."), seen);
@@ -859,6 +876,49 @@ try {
       }
     },
   ].map((part) => part()));
+
+  // The longest and widest name, on a phone, from review 3
+  {
+    const longName = "W".repeat(30);
+    const page = await newPlayerPage();
+    await page.setViewport({ width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const width = () => page.evaluate(() => document.documentElement.scrollWidth);
+    const widths = [];
+    /** The clock is on one line and completely on the screen. */
+    const clockIsVisible = () => page.$eval("#clock", (e) => {
+      const { left, right, height } = e.getBoundingClientRect();
+      return left >= 0 && right <= innerWidth && height < 50;
+    });
+    await chooseDigits(page, 5);
+    await start(page, longName, "600");
+    await page.waitForSelector("#game:not([hidden])");
+    widths.push(await width());
+    check("NG-Gue.14, NG-Time.1", "with a long name, the clock is completely on the screen", await clockIsVisible());
+    await shot(page, "22-long-name-phone");
+    await solve(page);
+    widths.push(await width());
+    await shot(page, "23-long-name-won-phone");
+    await page.click("#play-again");
+    await page.click("#my-history");
+    await page.waitForSelector("#history:not([hidden])");
+    widths.push(await width());
+    await page.click("#history-back");
+    // Whether this player holds a record depends on luck, so the reply to the page says so here.
+    await page.evaluate((name) => {
+      const realFetch = window.fetch;
+      window.fetch = async (address, options) => {
+        const data = await (await realFetch(address, options)).json();
+        return Response.json({ ...data, bestOfAll: { player: name, tries: 12, totalMillis: 754000 } });
+      };
+    }, longName);
+    await start(page, "Ada", "600");
+    await page.waitForSelector("#guess-form:not([hidden])");
+    check("NG-Rec.1", "the long name is shown completely as the best of all",
+      (await textOf(page, "#best-of-all")) === longName + ", 12 tries, 12:34", await textOf(page, "#best-of-all"));
+    widths.push(await width());
+    await shot(page, "24-long-record-phone");
+    check("NG-Gue.14", "a long name makes no page wider than the screen", widths.every((w) => w === 360), widths.join());
+  }
 
   // What stays behind after signing out, from review 1
   await boss.reload();

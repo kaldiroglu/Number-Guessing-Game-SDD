@@ -3,6 +3,7 @@ package dev.kaldiroglu.numbergame;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -151,6 +152,37 @@ class MainTest {
     }
 
     @Test
+    @DisplayName("NG-Sec.2: after a new start, the program chooses other secrets than before")
+    void choosesOtherSecretsAfterANewStart() throws Exception {
+        List<List<String>> secrets = new ArrayList<>();
+        for (String typed : List.of(TYPED_TWICE, "")) {
+            Program program = start(FreePort.find(), typed);
+            program.waitFor("is running");
+            List<String> ofThisStart = new ArrayList<>();
+            for (int i = 0; i < 3; i++) {
+                ofThisStart.add(giveUp(program, newGame(program, "Ada", 5)));
+            }
+            secrets.add(ofThisStart);
+            stop(program);
+        }
+        assertNotEquals(secrets.getFirst(), secrets.getLast());
+    }
+
+    @Test
+    @DisplayName("NG-Adm.2: the host's window shows no password, also not a wrong one")
+    void showsNoPassword() throws Exception {
+        Program program = startAndWait();
+        program.waitFor("Press Ctrl+C");
+        String shown = program.text();
+        assertFalse(shown.contains(PASSWORD), shown);
+
+        assertEquals("WRONG_PASSWORD", post(program, "/api/admin/sign-in", """
+                {"password": "first-secre"}""").get("error").asString());
+        assertTrue(post(program, "/api/admin/sign-in", "{\"password\": \"" + PASSWORD + "\"}").has("done"));
+        assertEquals(shown, program.text());
+    }
+
+    @Test
     @DisplayName("NG-Start.7, NG-Sec.1: the program chooses a secret with 2, 3, 4 or 5 digits, as the player asked")
     void choosesASecretWithTheChosenNumberOfDigits() throws Exception {
         Program program = startAndWait();
@@ -173,6 +205,19 @@ class MainTest {
 
         for (String line : List.of("Ada started a game. The secret is " + giveUp(program, ada) + ".",
                 "Grace started a game. The secret is " + giveUp(program, grace) + ".")) {
+            assertTrue(shown.contains(line), "Not shown: " + line + "\n" + shown);
+        }
+    }
+
+    @Test
+    @DisplayName("NG-Show.1: with the flag, secrets with 2, 3 and 5 digits are shown too")
+    void showsSecretsWithEveryNumberOfDigits() throws Exception {
+        Program program = start(FreePort.find(), TYPED_TWICE, "--show-secret");
+        program.waitFor("is running");
+        for (int numberOfDigits : List.of(2, 3, 5)) {
+            String id = newGame(program, "Ada", numberOfDigits);
+            String shown = program.text();
+            String line = "Ada started a game. The secret is " + giveUp(program, id) + ".";
             assertTrue(shown.contains(line), "Not shown: " + line + "\n" + shown);
         }
     }
