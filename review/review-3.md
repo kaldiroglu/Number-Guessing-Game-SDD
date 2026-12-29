@@ -3,7 +3,7 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-30
 
-Status: **decided by the author, 2026-12-30** ("yup", to all proposals). The corrections are in progress.
+Status: **decided by the author, 2026-12-30** ("yup", to all proposals). All are corrected.
 
 > **About this file.** It holds what the reviewer of version 4 found and what the author decides about
 > each finding. The rules are in `REVIEW.md`. The earlier reviews are in `review-1.md` and `review-2.md`.
@@ -80,6 +80,28 @@ Proposed: add the missing checks, and then make the same mistakes again.
    wrong password is often almost the right one.
 
 The reviewer had four more nits and gave only their number, as `REVIEW.md` asks.
+
+## How the findings were corrected
+
+| # | Correction | Commit | Tests |
+|---|---|---|---|
+| 1 | A game without an id, a result or another value cannot be created anymore. The program skips such a line with a warning, and the line stays in the file. | `c5f91c5` | `GameHistoryTest`, `GameServerTest` |
+| 2 | A long name continues on the next line, and the clock stays on one line. | `4f12584` | browser |
+| nits 1 and 2 | The missing checks of the pages were added. | `4f12584` | browser |
+| nits 3, 4 and 5 | The missing tests of the program were added. | `4f12584` | `MainTest` |
+
+**Tests first.** For finding 1, the author reviewed the failing tests before the code was written (commit
+`94d0ef3`). The accepted tests were not changed afterwards.
+
+**The reviewer's experiments were repeated** with the corrected program. Of 788 small changes in one saved line,
+none disturbs another game anymore. Before the correction, changes at 8 positions of the line did.
+
+**The deliberate mistakes were repeated too,** together with three new ones for finding 2. The tests notice all
+nine.
+
+**A test that failed by chance.** During this work, one test in `MainTest` failed once: the started program did
+not accept a connection within one second. The computer was very busy at that moment. The test then passed in
+four repetitions with the corrected program and in three without the correction. It was not changed.
 
 ## What was in order
 

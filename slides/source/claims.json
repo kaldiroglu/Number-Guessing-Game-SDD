@@ -2048,6 +2048,110 @@
  },
  {
   "slide": 57,
+  "text": "A line of the saved games is read completely or skipped. Every value that a game needs is checked when the line is read, so that a damaged line costs only itself.",
+  "source": "CLAUDE.md"
+ },
+ {
+  "slide": 57,
+  "text": "One damaged byte in the saved games stops the whole program from starting.",
+  "source": "review/review-1.md",
+  "hidden": true
+ },
+ {
+  "slide": 57,
+  "text": "One damaged letter in a saved game can break the games of other players.",
+  "source": "review/review-3.md",
+  "hidden": true
+ },
+ {
+  "slide": 57,
+  "text": "788 small changes in one saved line, before the correction: trouble at 8 positions",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 57,
+  "text": "788 small changes in one saved line, after the correction: trouble at 0 positions",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 57,
+  "text": "Finding 1 is the second mistake of the same kind, after finding 2 of review 1.",
+  "source": "review/review-3.md",
+  "hidden": true
+ },
+ {
+  "slide": 58,
+  "commit": {
+   "time": "12-30 00:29",
+   "hash": "fe58659",
+   "subject": "Stage 5, version 4: the author's decisions about review 3, and a new rule"
+  }
+ },
+ {
+  "slide": 58,
+  "commit": {
+   "time": "12-30 00:31",
+   "hash": "4f12584",
+   "subject": "Review 3, finding 2 and the nits: long names fit on a phone, and the missing checks"
+  }
+ },
+ {
+  "slide": 58,
+  "commit": {
+   "time": "12-30 00:38",
+   "hash": "94d0ef3",
+   "subject": "Review 3, finding 1: failing tests for the author to review"
+  }
+ },
+ {
+  "slide": 58,
+  "commit": {
+   "time": "12-30 00:47",
+   "hash": "c5f91c5",
+   "subject": "Review 3, finding 1: a line without an id or a result is skipped"
+  }
+ },
+ {
+  "slide": 58,
+  "same_tests": [
+   "94d0ef3",
+   "c5f91c5"
+  ]
+ },
+ {
+  "slide": 58,
+  "text": "Finding 1, only the tests: Tests run: 273, Failures: 3, Errors: 1",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 58,
+  "text": "Finding 1, with the code, again: Tests run: 273, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 58,
+  "text": "Browser checks after review 3: 146 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 58,
+  "coverage": 82,
+  "at": "c5f91c5"
+ },
+ {
+  "slide": 58,
+  "mistakes7": [
+   9,
+   9
+  ]
+ },
+ {
+  "slide": 59,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -2055,7 +2159,7 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -2063,7 +2167,7 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -2071,7 +2175,7 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -2079,7 +2183,7 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -2087,7 +2191,7 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -2095,7 +2199,7 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -2103,7 +2207,7 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "commit": {
    "time": "12-28 16:45",
    "hash": "6b807ce",
@@ -2111,7 +2215,7 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "commit": {
    "time": "12-28 19:17",
    "hash": "009d190",
@@ -2119,7 +2223,7 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "commit": {
    "time": "12-28 23:28",
    "hash": "59f86c1",
@@ -2127,7 +2231,7 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "commit": {
    "time": "12-29 19:32",
    "hash": "d28b674",
@@ -2135,105 +2239,105 @@
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 57,
+  "slide": 59,
   "tag": {
    "name": "v3.0",
    "hash": "59f86c1"
   }
  },
  {
-  "slide": 58,
+  "slide": 60,
   "text": "the author asked for one more page; accepted by the author 2026-12-29 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 58,
+  "slide": 60,
   "text": "[23:03:11, about version 4 with the page about the digits] yup, it is ok",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 58,
+  "slide": 60,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 58,
+  "slide": 60,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 58,
+  "slide": 60,
   "text": "the author asked for one change after trying it; accepted by the author 2026-12-28 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 58,
+  "slide": 60,
   "text": "yup, I tried it, I accept version 3",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 58,
+  "slide": 60,
   "text": "about the release of version 3 with the tag v3.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 58,
+  "slide": 60,
   "text": "all findings corrected or accepted; accepted for release by the author 2026-12-28",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 59,
+  "slide": 61,
   "exists": "README.md"
  },
  {
-  "slide": 59,
+  "slide": 61,
   "exists": "intent/"
  },
  {
-  "slide": 59,
+  "slide": 61,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 59,
+  "slide": 61,
   "exists": "java/plan/"
  },
  {
-  "slide": 59,
+  "slide": 61,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 59,
+  "slide": 61,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 59,
+  "slide": 61,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 59,
+  "slide": 61,
   "exists": "Test.md"
  },
  {
-  "slide": 59,
+  "slide": 61,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 59,
+  "slide": 61,
   "exists": "review/"
  }
 ]

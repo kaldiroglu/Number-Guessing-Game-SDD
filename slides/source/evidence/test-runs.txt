@@ -61,4 +61,8 @@ Browser checks with the page about the digits: 140 ok, 0 failed / ALL BROWSER CH
 
 REVIEW 3 (2026-12-30)
 Finding 1, only the tests: Tests run: 273, Failures: 3, Errors: 1
-Finding 2 and the nits, with the style sheet: Browser checks: 146 ok, 0 failed
+Finding 1, with the code: Tests run: 273, Failures: 1, because MainTest got no connection within one second on a busy computer
+Finding 1, with the code, again: Tests run: 273, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
+788 small changes in one saved line, before the correction: trouble at 8 positions (2, 3 and 64 to 69)
+788 small changes in one saved line, after the correction: trouble at 0 positions
+Finding 2 and the nits, with the style sheet: Browser checks after review 3: 146 ok, 0 failed

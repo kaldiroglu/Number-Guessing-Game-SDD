@@ -116,7 +116,7 @@ page++;
     { text: "following Anthropic's AI-native SDLC playbook", options: { breakLine: true, paraSpaceAfter: 14 } },
     { text: "Akin Kaldiroglu, 2026-12-29", options: { fontSize: 16 } },
   ], { placeholder: "body" });
-  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 49), which was reviewed too. In version 4, the player chooses the number of digits (pages 50 to 54). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
+  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 49), which was reviewed too. In version 4, the player chooses the number of digits, and there is a page about them (pages 50 to 58, with the review). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
 }
 {
   const s = slide(S0, S0, "Three terms used in this lesson", "The playbook itself does not use the term spec-driven development. It speaks of an AI-native SDLC. The two fit together: the playbook describes all stages of the life cycle, and the spec is the file that the later stages are checked against.");
@@ -958,7 +958,7 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
 
 {
   const s = slide(SV4, "Version 4: Deploy", "review-3.md: what the reviewer found in version 4",
-    "Open review/review-3.md and REVIEW.md. The reviewer was again a separate Claude session that knew only the files. Its assignment is in slides/source/evidence/review-prompt-3.txt.\n\nREVIEW.md is not finished once and for all. It still named the four places of version 3. A reviewer who follows such a line could miss the games with 2 or 5 digits. The author agreed to the changes before the review started.\n\nFinding 1: each line of the file with the saved games is one game. If one letter is damaged, only that line should be lost. After review 1, this was corrected for damaged letters that cannot be read at all. A damaged word 'id' can still be read, so the program accepted a game without an id.\n\nFinding 2: the browser test checks a phone, but only with the short name Lea.\n\nThe nits are about the tests, not about the game. The reviewer made mistakes on purpose, and all tests still passed.\n\nBefore the findings were shown to the author, both experiments were repeated. Both problems happened again.");
+    "Open review/review-3.md and REVIEW.md. The reviewer was again a separate Claude session that knew only the files. Its assignment is in slides/source/evidence/review-prompt-3.txt.\n\nREVIEW.md is not finished once and for all. It still named the four places of version 3. A reviewer who follows such a line could miss the games with 2 or 5 digits. The author agreed to the changes before the review started.\n\nFinding 1: each line of the file with the saved games is one game. If one letter is damaged, only that line should be lost. After review 1, this was corrected for damaged letters that cannot be read at all. A damaged word 'id' can still be read, so the program accepted a game without an id.\n\nFinding 2: the browser test checks a phone, but only with the short name Lea.\n\nThe nits are about the tests, not about the game. The reviewer made mistakes on purpose, and all tests still passed.\n\nBefore the findings were shown to the author, both experiments were repeated. Both problems happened again. The author agreed to all proposals.");
   text(s, "REVIEW.md was updated first", 0.6, 1.6, 12.1, 0.4, { bold: true, fontSize: 18 });
   table(s, ["Pass", "Changed for version 4"], [
     ["Bugs", "two to five places instead of four; a fixed 4 that somebody forgot; records that mix games"],
@@ -969,12 +969,48 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   table(s, ["#", "What happens", "New?", "Proposed"], [
     ["1", fact("One damaged letter in a saved game can break the games of other players.", REVIEW3), "no", "correct"],
     ["2", fact("A long name without spaces makes the page of a game wider than a phone.", REVIEW3), "no", "correct"],
-    ["5 nits", "Tests do not notice some deliberate mistakes. The game itself is correct.", "", "add checks"],
+    ["nits", "Tests do not notice some deliberate mistakes. The game itself is correct.", "", "add checks"],
   ], 0.6, 4.4, 12.1, [1.0, 8.4, 1.0, 1.7], { fontSize: 16, rowH: [0.38, 0.5, 0.5, 0.5], columns: { 0: { bold: true, color: GREEN } } });
   text(s, "New means: not in version 3. Both findings are older, and the earlier reviews had missed them.", 0.6, 6.45, 12.1, 0.4, { fontSize: 17 });
   ["Neither Important finding is new in the program: version 3 behaves in the same way.", "Both happened again.", "The game itself is correct in all five.", "| 1 | Bugs |", "| 2 | Compliance |"].forEach((q) => claims.push({ slide: page, text: q, source: REVIEW3, hidden: true }));
   ["the two to five places for a guess (versions 3 and 4)", "a fixed 4 that somebody forgot, and records that mix games with different numbers of digits", "a request that asks for a wrong number of digits, sent without using the page", "(version 4; concern 7)", "(version 4; D37)"].forEach((q) => claims.push({ slide: page, text: q, source: REVIEW, hidden: true }));
   claims.push({ slide: page, exists: "slides/source/evidence/review-prompt-3.txt" }, { slide: page, text: "damaged letter costs only its line", source: REVIEW1, hidden: true });
+}
+
+{
+  const s = slide(SV4, "Version 4: Deploy", "A second rule in CLAUDE.md, for damaged lines",
+    "The first rule of this kind is on page 48. The reason is the same: REVIEW.md asks for a rule if the same kind of mistake is found a second time.\n\nThe saved games are lines of text in one file. After review 1, the program skipped every line that it could not read. A line in which the word 'id' is damaged can still be read. It is a game without an id, and the program accepted it. Later, when it searched for the game of another player, it compared the ids and failed.\n\nShow the correction live: git show c5f91c5. The check is in FinishedGame, so no part of the program can create a game that is not complete.\n\nThe experiment is the reviewer's: a small program damages one character of a saved line, opens the file and tries everything with the other game. Then it damages the next character.\n\nAsk the class: where does their own program accept data that can be read but is not complete?");
+  const box = (x, title, lines, color) => {
+    panel(s, x, 1.65, 3.85, 2.15);
+    text(s, [{ text: title, options: { bold: true, fontSize: 18, color, breakLine: true, paraSpaceAfter: 6 } }, { text: lines }], x + 0.25, 1.85, 3.35, 1.8, { fontSize: 16 });
+  };
+  box(0.6, "Review 1, finding 2", "One damaged byte in the saved games stops the whole program from starting.", RED);
+  box(4.72, "Review 3, finding 1", "One damaged letter in a saved game can break the games of other players.", RED);
+  box(8.85, "Experiment", "788 small changes in one saved line. Positions that disturb another game: 8 before the correction, 0 after it.", GREEN);
+  [4.47, 8.6].forEach((x) => s.addShape(pres.ShapeType.rightArrow, { x, y: 2.6, w: 0.23, h: 0.25, fill: { color: GREEN }, line: { color: GREEN, width: 0 }, objectName: named("Arrow") }));
+  text(s, "The rule in CLAUDE.md", 0.6, 4.15, 12.1, 0.4, { bold: true, fontSize: 18 });
+  panel(s, 0.6, 4.6, 12.1, 1.05, C.text2);
+  text(s, fact("A line of the saved games is read completely or skipped. Every value that a game needs is checked when the line is read, so that a damaged line costs only itself.", "CLAUDE.md"), 0.9, 4.6, 11.5, 1.05, { fontSize: 18, color: C.background1, valign: "middle" });
+  text(s, "A line that can be read is not always complete.", 0.6, 6.05, 12.1, 0.45, { fontSize: 20, bold: true, color: C.text2 });
+  claims.push({ slide: page, text: "One damaged byte in the saved games stops the whole program from starting.", source: REVIEW1, hidden: true }, { slide: page, text: "One damaged letter in a saved game can break the games of other players.", source: REVIEW3, hidden: true },
+    { slide: page, text: "788 small changes in one saved line, before the correction: trouble at 8 positions", source: RUNS3, hidden: true }, { slide: page, text: "788 small changes in one saved line, after the correction: trouble at 0 positions", source: RUNS3, hidden: true },
+    { slide: page, text: "Finding 1 is the second mistake of the same kind, after finding 2 of review 1.", source: REVIEW3, hidden: true });
+}
+{
+  const s = slide(SV4, "Version 4: Deploy", "The corrections, and the tests after review 3",
+    "The author agreed to all proposals. For finding 1, the author reviewed the failing tests before the code (the rule from page 39), because saving games is a risky step.\n\nOf the 13 new test cases for finding 1, 4 failed at first. The other 9 passed from the beginning. They damage the words that the program already checked, and they stay useful if somebody adds a value to the saved games later.\n\nThe nine deliberate mistakes: six are from the nits, and three are new, for the long names. The first attempt to repeat them did not count, because the copies of the program did not compile. A test must fail for the expected reason.\n\nOne other test failed once while the computer was very busy. It was repeated with and without the correction before anybody called it a coincidence. This is written in review/review-3.md.");
+  const commits = [["00:29", "fe58659", "Stage 5, version 4: the author's decisions about review 3, and a new rule"], ["00:31", "4f12584", "Review 3, finding 2 and the nits: long names fit on a phone, and the missing checks"],
+    ["00:38", "94d0ef3", "Review 3, finding 1: failing tests for the author to review"], ["00:47", "c5f91c5", "Review 3, finding 1: a line without an id or a result is skipped"]];
+  table(s, ["Time", "Commit", "Message"], commits.map(([t, h, m]) => [t, { text: h, options: { fontFace: CODE } }, m]), 0.6, 1.65, 12.1, [0.9, 1.4, 9.8], { fontSize: 15, rowH: [0.4, 0.5, 0.5, 0.5, 0.5], columns: { 0: { bold: true, color: GREEN } } });
+  commits.forEach(([time, hash, subject]) => claims.push({ slide: page, commit: { time: "12-30 " + time, hash, subject } }));
+  claims.push({ slide: page, same_tests: ["94d0ef3", "c5f91c5"] });
+  [["273", "Java tests passed"], ["146", "browser checks passed"], ["82", "of 82 requirements have a test"], ["9 of 9", "deliberate mistakes noticed"]].forEach(([n, label], i) => {
+    text(s, n, 0.6 + i * 3.1, 4.5, 2.9, 0.9, { fontSize: 44, bold: true, color: C.text2, valign: "middle" });
+    text(s, label, 0.6 + i * 3.1, 5.45, 2.9, 0.4, { fontSize: 15 });
+  });
+  text(s, "Between the author's review of the tests and the code, no test was changed.", 0.6, 6.2, 12.1, 0.45, { fontSize: 20, bold: true, color: C.text2 });
+  ["Finding 1, only the tests: Tests run: 273, Failures: 3, Errors: 1", "Finding 1, with the code, again: Tests run: 273, Failures: 0", "Browser checks after review 3: 146 ok, 0 failed"].forEach((t) => claims.push({ slide: page, text: t, source: RUNS3, hidden: true }));
+  claims.push({ slide: page, coverage: 82, at: "c5f91c5" }, { slide: page, mistakes7: [9, 9] });
 }
 
 // ---- Summary
@@ -1001,7 +1037,7 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: accepted by the author on 2026-12-29 (pages 50 to 55), then reviewed (page 56). Decisions are open."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
+  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: accepted by the author on 2026-12-29 (pages 50 to 55), reviewed and corrected (pages 56 to 58)."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
   claims.push({ slide: page, text: "the author asked for one more page; accepted by the author 2026-12-29 |", source: README, hidden: true }, { slide: page, text: "[23:03:11, about version 4 with the page about the digits] yup, it is ok", source: MSG, hidden: true });
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "the author asked for one change after trying it; accepted by the author 2026-12-28 |", source: README, hidden: true }, { slide: page, text: "yup, I tried it, I accept version 3", source: MSG, hidden: true }, { slide: page, text: "about the release of version 3 with the tag v3.0", source: MSG, hidden: true }, { slide: page, text: "all findings corrected or accepted; accepted for release by the author 2026-12-28", source: README, hidden: true });
 }
@@ -1009,7 +1045,7 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
   const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "six requests, one file for each", "9, 26, 40, 46, 50, 55"], ["spec/spec.md", "requirements, examples, concerns and gaps", "10-15, 28-30, 41, 46, 49, 51, 55"], ["java/plan/", "six plans: order of work, risks and proof", "16, 17, 31, 43, 52, 55"],
-    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48"], ["java/design/README.md", "all eleven diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48, 56"], ["review/", "three reviews: findings, decisions and corrections", "36-38, 47-49, 56"]];
+    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48, 57"], ["java/design/README.md", "all eleven diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55, 58"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48, 56"], ["review/", "three reviews: findings, decisions and corrections", "36-38, 47-49, 56-58"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
   table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.2, 5.4, 3.5], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42] });
 }

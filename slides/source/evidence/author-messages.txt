@@ -305,3 +305,6 @@ yup
 
 [00:31:09, about the iPhone app, a later request]
 yup, it should work alone on an iPhone.
+
+[after 00:38, about the failing tests for finding 1 of review 3]
+yup

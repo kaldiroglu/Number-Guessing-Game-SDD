@@ -133,6 +133,7 @@ use `TestClock`, which moves only when a test tells it to.
 | 3, after review 2 | 2026-12-28 | 182, all passed | 104, all passed |
 | 4 | 2026-12-29 | 255, all passed | 128, all passed |
 | 4, with the page about the digits | 2026-12-29 | 257, all passed | 140, all passed |
+| 4, after review 3 | 2026-12-30 | 273, all passed | 146, all passed |
 
 ## Try the game yourself
 
