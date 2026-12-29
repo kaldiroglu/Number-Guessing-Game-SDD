@@ -4,11 +4,13 @@
 **Created:** 2026-12-27
 
 Status: **version 1 accepted by the author, 2026-12-27; versions 2 and 3 accepted by the author,
-2026-12-28**.
+2026-12-28; version 4 accepted by the author,
+2026-12-29**.
 Input: `intent/intent.md`, accepted 2026-12-27 (commit e752d94), and for version 2
 `intent/intent-2-delete-games.md`, accepted 2026-12-28 (commit 3129b9d), and for version 3
 `intent/intent-3-enter-digits-in-any-order.md` and `intent/intent-4-show-the-secret-to-learners.md`,
-accepted 2026-12-28 (commits d195c81 and fded18a).
+accepted 2026-12-28 (commits d195c81 and fded18a), and for version 4
+`intent/intent-5-choose-the-number-of-digits.md`, accepted 2026-12-29 (commit a06ced1).
 Prompt that started this stage: "I accept intent.md, commit it and start Stage 2".
 Policy skills applied: none, because this project has none.
 
@@ -44,14 +46,21 @@ changed NG-Gue.10, D24 and the reason for D25.
 one more sentence in NG-Gue.8 and in NG-Gue.12, to the new requirement NG-Gue.13, and to the decisions D30
 to D32. They follow from the author's decisions on 2026-12-28 about findings 1 and 4 and nits 2, 4 and 5.
 
+**What is new in version 4.** The player chooses how many digits the secret has, from 2 to 5: NG-Start.7 to
+NG-Start.9, NG-Gue.14, NG-Rec.4, decisions D33 to D36, concern 7, and the examples under the title *The
+number of digits*. Requirements that named four digits or four places now follow the player's choice:
+NG-Sec.1, NG-Sec.2, NG-Gue.6, NG-Gue.9, NG-Gue.10, NG-End.1, NG-End.2 and NG-Rec.1, and the words *secret*,
+*valid guess* and *place* in section 1. One message is shorter (D34). With 4 digits, the rules are the same as
+before.
+
 **What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
 every marked item.
 
-| Mark | Meaning | Version 1 | Added in version 2 | Added in version 3 |
-|---|---|---|---|---|
-| no mark | The author asked for it. | 13 | 2 | 2 |
-| `(*)` | The author asked for it, and Claude completed a missing detail. | 9 | 1 | 3 |
-| `*` | Claude noticed that something was missing and proposed it. | 26 | 7 | 8 |
+| Mark | Meaning | Version 1 | Added in version 2 | Added in version 3 | Added in version 4 |
+|---|---|---|---|---|---|
+| no mark | The author asked for it. | 13 | 2 | 2 | 0 |
+| `(*)` | The author asked for it, and Claude completed a missing detail. | 9 | 1 | 3 | 1 |
+| `*` | Claude noticed that something was missing and proposed it. | 26 | 7 | 8 | 4 |
 
 The marks were added after version 1 was accepted. They did not change any requirement. Section 9
 explains the gaps behind them.
@@ -60,8 +69,9 @@ explains the gaps behind them.
 
 | Word | Meaning in this file |
 |---|---|
-| Secret | the 4-digit number the game holds |
-| Valid guess | 4 digits, all different, not starting with 0, and not the same as the last guess that got an answer |
+| Number of digits | how many digits the secret of a game has: 2, 3, 4 or 5 |
+| Secret | the number the game holds |
+| Valid guess | as many digits as the secret has, all different, not starting with 0, and not the same as the last guess that got an answer |
 | Invalid guess | any other input submitted as a guess |
 | Answer | what the game says about a valid guess, for example `+1 -1` |
 | Tries | the count of valid guesses in a game |
@@ -69,7 +79,7 @@ explains the gaps behind them.
 | Time taken | how long the player needed for one valid guess |
 | Total time | from the start of the game to its end |
 | Result | Won, Given up or Abandoned |
-| Place | where one digit of the guess goes: the first, second, third or fourth |
+| Place | where one digit of the guess goes: the first, the second and so on, one for each digit of the secret |
 | Chosen place | the place that gets the next digit the player enters |
 | Host | the person who starts the game program on a computer |
 
@@ -78,8 +88,8 @@ explains the gaps behind them.
 ## 2. Requirements
 
 The *Origin* column says where each requirement comes from: *intent* means `intent/intent.md`,
-*intent 2*, *intent 3* and *intent 4* mean the files in `intent/` that begin with `intent-2`, `intent-3`
-and `intent-4`, and D1 to D32 are the decisions in section 5.
+*intent 2* to *intent 5* mean the files in `intent/` that begin with `intent-2` to `intent-5`, and D1 to D36
+are the decisions in section 5.
 
 ### Before the game
 
@@ -91,13 +101,16 @@ and `intent-4`, and D1 to D32 are the decisions in section 5.
 | NG-Start.4 `(*)` | The game shall offer a time limit of 60 seconds, which the player can change to any whole number from 10 to 600 before starting. | intent |
 | NG-Start.5 `*` | The game shall refuse any other time limit and explain the allowed range. | intent |
 | NG-Start.6 `*` | The game shall show the note "You can use a nickname" next to the name box. | concern 2 |
+| NG-Start.7 `(*)` | Before the game starts, the player shall be able to choose the number of digits: 2, 3, 4 or 5. When the page is opened, 4 shall be chosen. The number of digits shall not change during a game. | intent 5; D36 |
+| NG-Start.8 `*` | When the player starts another game and the page was not opened again in between, the last number of digits shall still be chosen. | intent 5, open question |
+| NG-Start.9 `*` | The game program shall refuse every request for another number of digits, and shall then start no game. | intent 5 |
 
 ### The secret
 
 | ID | Requirement | Origin |
 |---|---|---|
-| NG-Sec.1 | The game shall choose a secret of 4 different digits that does not start with 0. | intent |
-| NG-Sec.2 `*` | The game shall choose at random, with each of the 4,536 possible secrets equally likely. | D3 |
+| NG-Sec.1 | The game shall choose a secret with the chosen number of digits. All digits shall be different, and the first one shall not be 0. | intent; intent 5 |
+| NG-Sec.2 `*` | The game shall choose at random, with every possible secret of the chosen number of digits equally likely. There are 81 with 2 digits, 648 with 3, 4,536 with 4 and 27,216 with 5. | D3 |
 | NG-Sec.3 `*` | The game shall not send the secret to the player's browser before the game has ended. | D4 |
 
 ### Guesses and answers
@@ -109,14 +122,15 @@ and `intent-4`, and D1 to D32 are the decisions in section 5.
 | NG-Gue.3 `*` | The game shall count a repeated valid guess as a new try. | D5 |
 | NG-Gue.4 | The game shall not limit the number of tries. | intent |
 | NG-Gue.5 | The game shall keep all valid guesses of the current game, with their answers, visible to the player. | intent |
-| NG-Gue.6 `(*)` | The page shall show four places for a guess, one for each digit. Each place shall look like a digit of the number at the end of a game: a dark gray rectangle with a white digit. An empty place shall show an underscore, and the chosen place shall be marked. | intent 3; D27 |
+| NG-Gue.6 `(*)` | The page shall show one place for each digit of the secret. Each place shall look like a digit of the number at the end of a game: a dark gray rectangle with a white digit. An empty place shall show an underscore, and the chosen place shall be marked. | intent 3; D27; intent 5 |
 | NG-Gue.7 | The player shall be able to enter a digit in any place, in any order. | intent 3 |
 | NG-Gue.8 `*` | The player shall be able to change or remove the digit in one place. The Backspace key, the Delete key and Cut shall remove it. The digits in the other places shall not move. | intent 3 |
-| NG-Gue.9 `*` | After a digit is entered, the next empty place on the right shall be chosen or, if there is none, the first empty place. If no place is empty, the next place on the right shall be chosen; after the fourth place, it stays the fourth. | intent 3; D26 |
-| NG-Gue.10 `(*)` | After a guess gets an answer, the four places shall be empty and the first one chosen. After an invalid guess, the digits shall stay, and the first empty place shall be chosen or, if there is none, the first place. A new game shall start with four empty places. | intent 3; D24 |
+| NG-Gue.9 `*` | After a digit is entered, the next empty place on the right shall be chosen or, if there is none, the first empty place. If no place is empty, the next place on the right shall be chosen; after the last place, it stays the last. | intent 3; D26 |
+| NG-Gue.10 `(*)` | After a guess gets an answer, all places shall be empty and the first one chosen. After an invalid guess, the digits shall stay, and the first empty place shall be chosen or, if there is none, the first place. A new game shall start with empty places. | intent 3; D24 |
 | NG-Gue.11 `*` | The game shall treat a guess as invalid if it is the same as the last guess that got an answer. | D25 |
 | NG-Gue.12 `*` | The player shall be able to choose a place with the arrow keys, with the mouse, or by touching it. After a click beside the places, the same place shall stay chosen and marked, and the next digit shall go into it. | intent 3 |
 | NG-Gue.13 `*` | When the player pastes several digits at once, they shall fill the places from the chosen one to the right, and replace digits that are already there. Digits for which no place is left, and all other characters, shall be left out. | D31 |
+| NG-Gue.14 `*` | On a screen that is 360 pixels wide, as on many phones, all places shall be next to each other, and nothing shall be wider than the screen. | intent 5 |
 | NG-Ans.1 | The answer shall show `+` followed by the count of digits that are in the correct place. | intent |
 | NG-Ans.2 | The answer shall show `-` followed by the count of digits that are in the secret but in the wrong place. | intent |
 | NG-Ans.3 `(*)` | The answer shall leave out a part whose count is zero, and shall be `0` when both counts are zero. | intent (the `0` example); D6 |
@@ -135,8 +149,8 @@ and `intent-4`, and D1 to D32 are the decisions in section 5.
 
 | ID | Requirement | Origin |
 |---|---|---|
-| NG-End.1 | When the answer is `+4`, the game shall end with the result Won and show a congratulation, the player's name, the secret, the tries and the total time. | intent |
-| NG-End.2 `*` | The game shall add "This is your best game so far!" to the congratulation only when that is true, which includes the player's first win. | intent; D7 |
+| NG-End.1 | When every digit of the guess is in the correct place, the game shall end with the result Won and show a congratulation, the player's name, the secret, the tries and the total time. | intent |
+| NG-End.2 `*` | The game shall add "This is your best game with 4 digits so far!", with the number of digits of this game, to the congratulation only when that is true. This includes the player's first win with this number of digits. | intent; D7; D33 |
 | NG-End.3 `(*)` | The game shall let the player give up at any time. It shall then end with the result Given up and show the secret and the tries. | intent |
 | NG-End.4 `(*)` | When the time limit passes without a submitted guess, the game shall end with the result Abandoned, show the reason, and show the secret. | intent |
 | NG-End.5 `*` | The game shall refuse guesses after it has ended. | D8 |
@@ -145,9 +159,10 @@ and `intent-4`, and D1 to D32 are the decisions in section 5.
 
 | ID | Requirement | Origin |
 |---|---|---|
-| NG-Rec.1 | The game shall show the player's own best game (tries and total time) and the best game of all players (name, tries and total time) at the top of the game screen. | intent |
+| NG-Rec.1 | The game shall show the player's own best game (tries and total time) and the best game of all players (name, tries and total time) at the top of the game screen. Both shall be games with the same number of digits as the current one, and the page shall say so. | intent; D33 |
 | NG-Rec.2 `*` | Only won games shall count for a record. Fewer tries is better; if the tries are equal, a shorter total time is better; if both are equal, the earlier game keeps the record. | intent; D7 |
 | NG-Rec.3 `*` | When there is no won game to show, the game shall show "No record yet". | intent, open question 3 |
+| NG-Rec.4 `*` | Each number of digits shall have its own records. The games saved before version 4 shall count for 4 digits. | intent 5; D33, D35 |
 
 ### History
 
@@ -230,10 +245,33 @@ An example shows a rule working on real values. Each one becomes an automated te
 | 5174 | 5174 | `+4` | the winning answer |
 | 5174 | 1745 | `-4` | all digits are right, all in the wrong place |
 | 4271 | 4129 | `+1 -2` | one digit in place, two in the wrong place |
+| 52 | 25 | `-2` | 2 digits: both are right, both in the wrong place |
+| 52 | 52 | `+2` | the winning answer with 2 digits |
+| 517 | 547 | `+2` | 3 digits: this is not a win, because one digit is missing |
+| 51740 | 51234 | `+2 -1` | 5 digits: two in place, one in the wrong place |
+| 51740 | 51740 | `+5` | the winning answer with 5 digits |
+
+### The number of digits (NG-Start.7 to NG-Start.9, NG-Rec.4)
+
+1. **Given** a page that was just opened, **when** Ada starts a game without choosing a number of digits,
+   **then** the game has 4 places, and its secret has 4 digits.
+2. **Given** a game with 2 digits, **when** Ada sends `52`, **then** it is a valid guess. **When** she sends
+   `5174`, **then** it is invalid.
+3. **Given** a game with 2 digits that has ended, **when** Ada chooses *Play again*, **then** 2 digits are still
+   chosen. **When** she opens the page again, **then** 4 digits are chosen.
+4. **Given** Ada's best game with 4 digits has 5 tries, **when** she wins her first game with 2 digits with 7
+   tries, **then** the page says that this is her best game with 2 digits so far. In her next game with 4
+   digits, her best game is still the one with 5 tries.
+5. **Given** only games with 4 digits are saved, **when** Ada starts a game with 5 digits, **then** the page shows
+   "No record yet" for her and for all players.
+6. **Given** Ada plays with 2 digits, **when** Grace starts a game with 5 digits in her own browser, **then**
+   both games go on, each with its own number of digits.
+7. **When** somebody sends a request for a game with 1, 6 or "many" digits without using the page, **then** it is
+   refused, and no game starts.
 
 ### Entering a guess (NG-Gue.6 to NG-Gue.10, NG-Gue.13)
 
-Ada is sure that the third digit is 7.
+Ada plays with 4 digits and is sure that the third digit is 7.
 
 | What Ada does | The places afterwards | Chosen place |
 |---|---|---|
@@ -258,16 +296,21 @@ Pasting (NG-Gue.13):
 
 ### Invalid guesses (NG-Gue.1, NG-Gue.2, NG-Gue.11)
 
+These are examples from a game with 4 digits.
+
 | Input | Message in English | Message in Turkish |
 |---|---|---|
 | `123` | Enter exactly 4 digits. | Tam olarak 4 rakam girin. |
 | `5_74` | Enter exactly 4 digits. | Tam olarak 4 rakam girin. |
 | `12a4` | Enter exactly 4 digits. | Tam olarak 4 rakam girin. |
 | `0123` | The number cannot start with 0. | Sayı 0 ile başlayamaz. |
-| `1123` | All 4 digits must be different. | 4 rakamın hepsi farklı olmalı. |
+| `1123` | All digits must be different. | Bütün rakamlar farklı olmalı. |
 | `5174`, when the last answer was for `5174` | This is the same as your last guess. Change at least one digit. | Bu, son tahmininizle aynı. En az bir rakamı değiştirin. |
 
 If more than one problem applies, the game shows the first one, in the order of this table.
+
+The first message always names the number of digits of the game. With 2 digits, it is "Enter exactly 2
+digits.", in Turkish "Tam olarak 2 rakam girin." The other messages are the same for every number of digits.
 
 On the page, a place takes only a digit, so `12a4` cannot be entered there. The game still checks every
 guess that it receives.
@@ -295,6 +338,8 @@ seconds, so the times that it shows can add up to a few seconds less than the to
 
 ### Records (NG-Rec.2)
 
+All four games have the same number of digits.
+
 | Game | Result | Tries | Total time | Best? |
 |---|---|---|---|---|
 | A | Won | 5 | 2:10 | no: more tries than C |
@@ -314,7 +359,7 @@ seconds, so the times that it shows can add up to a few seconds less than the to
 ### Deleting (NG-Del.1 to NG-Del.9)
 
 At the start of each example, Ada has two saved games: one won with 3 tries and one won with 5 tries.
-Grace has one saved game, won with 4 tries.
+Grace has one saved game, won with 4 tries. All of them have 4 digits.
 
 1. **When** the admin deletes Ada's game with 5 tries, **then** Ada's other game and Grace's game are
    still there.
@@ -340,7 +385,7 @@ Grace has one saved game, won with 4 tries.
    **then** the host's window shows `Ada started a game. The secret is 5174.`, and nothing that is sent
    to Ada's browser contains the secret before the game has ended.
 2. **Given** the same game and a best game of all of 4 tries, **when** Ada wins with her first guess,
-   **then** the page congratulates her without "This is your best game so far!", her history does not
+   **then** the page congratulates her without saying that this is her best game, her history does not
    show the game, and the best game of all is still the one with 4 tries.
 3. **Given** a program that was started with the flag and then stopped, **when** the host starts it
    without the flag, **then** it prints no secret, and it saves games again.
@@ -367,6 +412,7 @@ which is drawn only on the first one.
 Number Guessing Game                                  English | Türkçe
 
 Your name                       [ Ada          ]  You can use a nickname
+Number of digits                2   3  [4]  5
 Time limit per guess (seconds)  [ 60           ]
 
 [Start game]   [My history]                      Admin
@@ -375,6 +421,7 @@ Time limit per guess (seconds)  [ 60           ]
 **Game**
 
 ```
+Records with 4 digits
 Your best: 5 tries, 2:10        Best of all: Grace, 4 tries, 1:52
 ------------------------------------------------------------------
 Player: Ada                                           Time 0:43
@@ -386,16 +433,17 @@ Player: Ada                                           Time 0:43
   Your guess   _ _ _ _   [Guess]                      [Give up]
 ```
 
-The last guess got its answer, so the places are empty again. Every place is a dark gray rectangle, as at
-the end of a game, and an empty place shows an underscore, for example `5 _ 7 _`. The arrow keys left and right move from place to place. The key Backspace removes the digit in the chosen
-place; if that place is already empty, it chooses the place on the left.
+The game has as many places as its secret has digits. The last guess got its answer, so the places are empty
+again. Every place is a dark gray rectangle, as at the end of a game, and an empty place shows an
+underscore, for example `5 _ 7 _`. The arrow keys left and right move from place to place. The key Backspace
+removes the digit in the chosen place; if that place is already empty, it chooses the place on the left.
 
 **Won**
 
 ```
   * * *  Brilliant, Ada!  * * *
   You found 5174 in 3 tries and 1:14.
-  This is your best game so far!
+  This is your best game with 4 digits so far!
 
   [Play again]   [My history]
 ```
@@ -459,9 +507,11 @@ player is deleted, the admin sees the list of players.
 | Your name | Adınız |
 | You can use a nickname | Takma ad kullanabilirsiniz |
 | Time limit per guess (seconds) | Tahmin başına süre sınırı (saniye) |
+| Number of digits | Rakam sayısı |
 | Start game | Oyunu başlat |
 | My history | Geçmişim |
 | Admin | Yönetici |
+| Records with 4 digits | 4 rakamlı oyunların rekorları |
 | Your best | En iyi oyununuz |
 | Best of all | Tüm oyuncuların en iyisi |
 | No record yet | Henüz rekor yok |
@@ -474,7 +524,7 @@ player is deleted, the admin sees the list of players.
 | Abandoned | Yarıda kaldı |
 | Brilliant, Ada! | Harika, Ada! |
 | You found 5174 in 3 tries and 1:14. | 5174 sayısını 3 denemede ve 1:14 sürede buldunuz. |
-| This is your best game so far! | Bu, şimdiye kadarki en iyi oyununuz! |
+| This is your best game with 4 digits so far! | Bu, şimdiye kadarki en iyi 4 rakamlı oyununuz! |
 | Play again | Yeniden oyna |
 | Details | Ayrıntılar |
 | Time taken | Geçen süre |
@@ -499,6 +549,8 @@ D22 and D23 to review 1. The author accepted them on 2026-12-28. D24 to D27 belo
 author chose D24 with intent 3 and D28 with intent 4, asked for D27 while reviewing this file, and accepted
 D25, D26 and D29 together with version 3, on 2026-12-28. On the same day, after trying version 3, the author
 replaced D24 with the decision shown here. D30 to D32 follow from the author's decisions about review 2.
+D33 to D36 belong to version 4. The author accepted D33 and the choice in NG-Start.8 with intent 5. The author
+accepted D34, D35 and D36 together with version 4, on 2026-12-29.
 
 | ID | Decision | Reason |
 |---|---|---|
@@ -534,13 +586,18 @@ replaced D24 with the decision shown here. D30 to D32 follow from the author's d
 | D30 | A name cannot contain control characters, such as a line break or the beginning of a terminal command. | With `--show-secret`, names are printed in the host's window. Such a name could erase the lines of other players. (Review 2, finding 4) |
 | D31 | Pasted digits go into neighboring places and do not skip filled ones. | Somebody who pastes a number expects its digits to stay together. (Review 2, nit 2) |
 | D32 | With `--show-secret`, an ended game can still be shown for 10 minutes. It is not saved. | The page asks for the ending a moment after the end. The game is not in the history, so it must be found in memory. (Review 2, finding 1) |
+| D33 | Each number of digits has its own records. | A win with 2 digits is easier to think out than a win with 5, although it needs almost as many tries. One list would not be fair. (Intent 5) |
+| D34 | The message about a repeated digit no longer names a number: "All digits must be different." | "All 2 digits must be different" is not good English. The new message is right for every number of digits. |
+| D35 | The number of digits is not saved separately. The saved secret shows it. | The games that are already saved stay valid without any change. |
+| D36 | The start page shows 2, 3, 4 and 5 next to each other, and the player chooses one of them. | The player sees all choices at once and cannot enter a wrong one. A child can choose without typing. |
 
 Times are shown in minutes and seconds, without fractions. Dates use the clock of the host's computer.
 
 ## 6. Concerns and the author's answers
 
 The playbook asks Claude to flag concerns instead of hiding them. The author answered the first four
-on 2026-12-27, and concerns 5 and 6, which belong to version 2, on 2026-12-28.
+on 2026-12-27, and concerns 5 and 6, which belong to version 2, on 2026-12-28. Concern 7 belongs to version
+4 and was answered on 2026-12-29.
 
 1. **Anyone can play as anyone.** Without player passwords, a person can type "Ada", read Ada's
    history, and add games that change Ada's records. *Answer: accepted for a classroom game.*
@@ -560,11 +617,16 @@ on 2026-12-27, and concerns 5 and 6, which belong to version 2, on 2026-12-28.
 6. **The admin cannot sign out.** The browser stays signed in until it is closed, the password is
    changed or the program stops. On a shared computer, the next person could delete games.
    *Answer: add a button to sign out (NG-Adm.7).*
+7. **An older version of the program cannot show the new games.** If the host goes back to version 3, that
+   program skips every saved game with 2, 3 or 5 digits and says so at the start. The games stay in the file,
+   and version 4 shows them again. Claude tried this with version 3. *Answer: accepted. `README.md` must
+   mention it.*
 
 ## 7. Out of scope
 
-As in the intent: playing over the public internet, two people playing against each other, and
-numbers with more or fewer than 4 digits. Version 1 also left out deleting saved games (concern 4).
+As in the intent: playing over the public internet, and two people playing against each other. Versions 1
+to 3 also left out numbers with more or fewer than 4 digits, which intent 5 added, and version 1 left out
+deleting saved games (concern 4).
 
 As in intent 2: undoing a deletion, players deleting their own games, changing a saved game, and
 choosing several games to delete them together.
@@ -573,6 +635,9 @@ As in intent 3: notes about digits, locking a digit in its place, and filling pl
 
 As in intent 4: showing the secret on the player's page, a tutorial on the pages, and telling the players
 on the pages that the host can see the secrets.
+
+As in intent 5: a page for children who cannot read yet, fewer than 2 or more than 5 digits, a different time
+limit for each number of digits, and one list of records for all numbers of digits.
 
 ## 8. From the intent to the requirements
 
@@ -617,6 +682,20 @@ This table checks that nothing in the intent was lost, and shows what was added 
 | Constraint: a player cannot switch it on | NG-Show.1: only the host starts the program |
 | Open question | NG-Show.4 |
 
+| In intent 5 | Requirements |
+|---|---|
+| Use case 1: choose the number of digits | NG-Start.7, NG-Sec.1, NG-Sec.2 |
+| One place for each digit | NG-Gue.6, NG-Gue.9, NG-Gue.10 |
+| The winning answer | NG-End.1 |
+| Own records for each number of digits | NG-Rec.1, NG-Rec.4, NG-End.2 |
+| The saved games stay valid | NG-Rec.4, D35 |
+| Constraint: the other rules stay the same | the meaning of *valid guess* in section 1 |
+| Constraint: no change during a game | NG-Start.7 |
+| Constraint: five places fit on a phone | NG-Gue.14 |
+| Constraint: English and Turkish, with the right number | NG-Lang.2, and the messages in section 3 |
+| Open question | NG-Start.8 |
+| Not in intent 5: proposed by Claude during this stage | NG-Start.9, D34, D36 |
+
 ## 9. The gaps Claude noticed
 
 A request describes what its author has in mind. The gaps are usually in what the author did not
@@ -638,6 +717,7 @@ think of saying. These are the main kinds found in this project.
 | NG-Gue.6 | the chosen place is marked, so the player sees where the next digit goes |
 | NG-Gue.10 | the digits of an invalid guess stay, so the player can correct one of them |
 | NG-Show.2 | the player's name, because several people can play at the same time, and the place where the secret is printed |
+| NG-Start.7 | 4 is chosen when the page is opened, and the number of digits stays the same during a game |
 
 **Requirements proposed by Claude, `*`**
 
@@ -656,6 +736,7 @@ think of saying. These are the main kinds found in this project.
 | Security of deleting (version 2) | Is it enough to hide the button? What if the admin leaves the computer? | NG-Del.6, NG-Adm.7 |
 | Entering digits (version 3) | What if a filled place comes next? What if a player types quickly from left to right, as before? What if Enter is pressed twice? What if a whole number is pasted? | NG-Gue.8, NG-Gue.9, NG-Gue.11 to NG-Gue.13 |
 | Showing the secret (version 3) | Could a lesson change the real records? What if the host forgets that the flag is on? | NG-Show.3 to NG-Show.5 |
+| The number of digits (version 4) | Can an easy game take the record of a difficult one? What happens to the games saved until now? Must a child choose again before every game? Do five places fit on a phone? What if a request asks for 6 digits? | NG-Start.8, NG-Start.9, NG-Gue.14, NG-Rec.4 |
 
 **The author also corrected Claude.** Claude first proposed a fixed time limit of 5 minutes, and a new
 admin password at every start. The author replaced both: the limit is 60 seconds and can be changed,
