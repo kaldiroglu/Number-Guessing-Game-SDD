@@ -32,8 +32,8 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class GameServer {
 
-    private static final int MIN_TIME_LIMIT = 10;
-    private static final int MAX_TIME_LIMIT = 600;
+    static final int MIN_TIME_LIMIT = 10;
+    static final int MAX_TIME_LIMIT = 600;
 
     /** What is sent back: an HTTP status, the data, and a cookie or null. */
     private record Reply(int status, Object data, String cookie) {

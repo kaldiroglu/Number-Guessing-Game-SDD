@@ -115,6 +115,12 @@ th { color: var(--muted); font-size: 0.9375rem; font-weight: 600; }
 th, td { padding: 0.45rem 0.6rem 0.45rem 0; text-align: left; border-bottom: 1px solid var(--line); }
 #turns td, #details-turns td { font-size: 1.1875rem; }
 .numbers :is(th, td):not(:first-child) { text-align: right; }
+
+#how-to-play ul { padding-left: 1.25rem; }
+#how-to-play ul.signs { padding: 0; list-style: none; } /* A bullet next to + or - would look like a second sign. */
+#how-to-play li { margin: 0.35rem 0; }
+#how-to-play td { vertical-align: top; }
+#how-to-play :is(th, td):not(:last-child) { padding-right: 1rem; white-space: nowrap; }
 .row-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; }
 .row-buttons button { padding: 0.25rem 0.75rem; }
 

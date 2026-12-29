@@ -5,7 +5,7 @@
 //
 // The program is started with its own temporary folder and port, so real saved games are not touched.
 import { spawn } from "node:child_process";
-import { mkdtempSync, mkdirSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,8 @@ const PORT = 18080;
 const ADDRESS = `http://localhost:${PORT}/`;
 const PASSWORD = "first-secret";
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const jar = resolve(dirname(fileURLToPath(import.meta.url)), "../../../target/number-game.jar");
+const here = dirname(fileURLToPath(import.meta.url));
+const jar = resolve(here, "../../../target/number-game.jar");
 const shots = resolve(process.argv[2] ?? "screenshots");
 const data = mkdtempSync(join(tmpdir(), "number-game-"));
 mkdirSync(shots, { recursive: true });
@@ -873,6 +874,80 @@ try {
         check("NG-Info.6", `the page fits a phone, ${language}`, await fits());
         await shot(page, "21-about-the-digits-phone-" + language);
         await page.click("#digits-back");
+      }
+    },
+  ].map((part) => part()));
+
+  // The page that explains how to play, version 4
+  const howPage = "#how-to-play";
+  const spec = readFileSync(resolve(here, "../../../../spec/spec.md"), "utf8");
+  const tableOfTexts = spec.slice(spec.indexOf("| How to play | "), spec.indexOf("| Start game | "));
+  const [inEnglish, inTurkish] = [0, 1].map((column) =>
+    tableOfTexts.trim().split("\n").map((row) => row.slice(1, -1).split(" | ")[column].trim()));
+  await Promise.all([
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      /** The buttons that open the page and that a person can see now. */
+      const openers = () => page.$$eval("button", (all) =>
+        all.filter((e) => e.offsetParent !== null && /How to play/.test(e.textContent)).length);
+      /** The texts of the page in their order, without the two headings and the button that other pages have too. */
+      const texts = () => page.$$eval(`${howPage} [data-text]`, (all) =>
+        all.filter((e) => e.offsetParent !== null && !["guess", "answer", "back"].includes(e.dataset.text))
+          .map((e) => e.textContent));
+      const same = (one, other) => JSON.stringify(one) === JSON.stringify(other);
+      await type(page, "#name", "Nora");
+      await chooseDigits(page, 3);
+      await type(page, "#time-limit", "120");
+      check("NG-How.1", "the start page has one button that opens the page", (await openers()) === 1, await openers());
+      check("NG-How.1, D39", "the button is directly after My history", await page.$eval("#my-history", (e) =>
+        e.nextElementSibling.textContent === "How to play"));
+      await page.setViewport({ width: 900, height: 300 });
+      await page.$eval("#to-how-to-play", (e) => e.scrollIntoView());
+      await page.click("#to-how-to-play");
+      check("NG-How.1", "the page opens at its top, and the start page is hidden",
+        (await visible(page, howPage)) && !(await visible(page, "#start")) && (await page.evaluate(() => scrollY)) === 0,
+        await page.evaluate(() => scrollY));
+      await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
+      check("NG-How.2, NG-How.3", "it shows all texts of the spec in their order", inEnglish.length === 21
+        && same(seen = await texts(), inEnglish), `${inEnglish.length} texts in the spec; ${seen}`);
+      check("NG-How.4", "it shows the example with four guesses", (seen = JSON.stringify((await rowsOf(page, howPage))
+        .map((row) => row.slice(0, 2).join(" ")))) === '["Guess Answer","6890 0","1234 +1 -1","1745 -4","5174 +4"]', seen);
+      await shot(page, "25-how-to-play");
+      await page.click("#turkish");
+      check("NG-How.2, NG-How.3, NG-Lang.1", "after the switch it is still open, and all its texts are in Turkish",
+        (await visible(page, howPage)) && same(seen = await texts(), inTurkish), seen);
+      await shot(page, "26-how-to-play-turkish");
+      await page.click("#english");
+      await page.click("#how-back");
+      seen = [await page.$eval("#name", (e) => e.value), await chosenDigits(page),
+        await page.$eval("#time-limit", (e) => e.value), await visible(page, "#start")].join();
+      check("NG-How.5", "after going back, the name, 3 digits and 120 seconds are still there", seen === "Nora,3,120,true", seen);
+      await page.click("#start-form [type=submit]");
+      await page.waitForSelector("#game:not([hidden])");
+      check("NG-How.1", "during a game, nothing opens the page", (await openers()) === 0, await openers());
+    },
+    async () => {
+      const page = await newPlayerPage();
+      await delayReply(page, "/api/games", 1, 600);
+      await start(page, "Nora", "600");
+      await page.click("#to-how-to-play");
+      await wait(900);
+      check("NG-How.1", "a game that starts late does not close the page",
+        (await visible(page, howPage)) && !(await visible(page, "#game")));
+    },
+    async () => {
+      const page = await newPlayerPage();
+      await page.setViewport({ width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && innerWidth === 360);
+      for (const language of ["english", "turkish"]) {
+        await page.click("#" + language);
+        check("NG-How.6", `the button on the start page fits a phone, ${language}`, await fits());
+        await shot(page, "27-start-phone-" + language);
+        await page.click("#to-how-to-play");
+        check("NG-How.6", `the page fits a phone, ${language}`, await fits());
+        await page.screenshot({ path: join(shots, `28-how-to-play-phone-${language}.png`), fullPage: true });
+        await page.click("#how-back");
       }
     },
   ].map((part) => part()));

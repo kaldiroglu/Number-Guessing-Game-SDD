@@ -45,6 +45,7 @@
         <div class="buttons">
           <button type="submit" class="main" data-text="startGame"></button>
           <button type="button" id="my-history" data-text="myHistory"></button>
+          <button type="button" id="to-how-to-play" data-text="howToPlay"></button>
           <button type="button" id="to-admin" class="quiet" data-text="admin"></button>
         </div>
       </form>
@@ -59,6 +60,42 @@
       <p data-text="aboutTheAverages"></p>
       <div class="buttons">
         <button type="button" id="digits-back" data-text="back"></button>
+      </div>
+    </section>
+
+    <section id="how-to-play" hidden>
+      <h2 data-text="howToPlay"></h2>
+      <h3 data-text="goal"></h3>
+      <p data-text="goalText"></p>
+      <h3 data-text="yourGuess"></h3>
+      <p data-text="guessRules"></p>
+      <h3 data-text="theAnswer"></h3>
+      <ul class="signs">
+        <li data-text="plusText"></li>
+        <li data-text="minusText"></li>
+      </ul>
+      <p data-text="ifTheSecretIs"></p>
+      <!-- HowToPlayTest compares these answers with those of the game. -->
+      <table>
+        <thead><tr><th data-text="guess"></th><th data-text="answer"></th><th data-text="meaning"></th></tr></thead>
+        <tbody>
+          <tr><td>6890</td><td>0</td><td data-text="exampleNone"></td></tr>
+          <tr><td>1234</td><td>+1 -1</td><td data-text="exampleBoth"></td></tr>
+          <tr><td>1745</td><td>-4</td><td data-text="exampleMisplaced"></td></tr>
+          <tr><td>5174</td><td>+4</td><td data-text="exampleWin"></td></tr>
+        </tbody>
+      </table>
+      <h3 data-text="theTime"></h3>
+      <ul>
+        <li data-text="timeLimitPerGuess"></li>
+        <li data-text="timeLimitRange"></li>
+        <li data-text="timeLimitRestarts"></li>
+        <li data-text="timeLimitPasses"></li>
+        <li data-text="totalTime"></li>
+      </ul>
+      <p data-text="givingUp"></p>
+      <div class="buttons">
+        <button type="button" id="how-back" data-text="back"></button>
       </div>
     </section>
 

@@ -492,6 +492,14 @@ function numberText(number, decimals = 0) {
   return number.toLocaleString(state.language, { minimumFractionDigits: decimals });
 }
 
+// ---- Use case 7: read how to play
+
+/** This page can be longer than the screen, so it is shown from its beginning. */
+function showHowToPlay() {
+  show("how-to-play");
+  window.scrollTo(0, 0);
+}
+
 // ---- Drawing
 
 function render() {
@@ -676,6 +684,8 @@ async function open() {
   }
   onClick("to-about-the-digits", () => show("about-the-digits"));
   onClick("digits-back", () => show("start"));
+  onClick("to-how-to-play", showHowToPlay);
+  onClick("how-back", () => show("start"));
   onClick("to-admin", showPlayers);
   onClick("sign-in-back", () => show("start"));
   onClick("players-back", () => show("start"));
