@@ -3,7 +3,7 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-30
 
-Status: **waiting for the author's decisions.**
+Status: **decided by the author, 2026-12-30** ("yup", to all proposals). The corrections are in progress.
 
 > **About this file.** It holds what the reviewer of version 4 found and what the author decides about
 > each finding. The rules are in `REVIEW.md`. The earlier reviews are in `review-1.md` and `review-2.md`.
@@ -26,17 +26,18 @@ the secret held up. The reviewer found no forgotten 4.
 
 | # | Pass | What happens | Requirement | Proposed | Author's decision |
 |---|---|---|---|---|---|
-| 1 | Bugs | One damaged letter in a saved game can break the games of other players. | NG-His.2, NG-His.4, NG-Del.1, NG-End.4 | correct | |
-| 2 | Compliance | A long name without spaces makes the page of a game wider than a phone. | NG-Gue.14 | correct | |
-| nit 1 | Compliance | No test notices if two headings on the page about the digits are exchanged. | NG-Info.2 | add a check | |
-| nit 2 | Compliance | No test notices if the chosen number of digits looks like the others, or if the button "About the digits" is in another place. | NG-Start.7, NG-Info.1 | add checks | |
-| nit 3 | Compliance | No test notices if a lesson shows only secrets with 4 digits. | NG-Show.1 | add a check | |
-| nit 4 | Compliance | No test notices if every start of the program chooses the same secrets. | NG-Sec.2 | add a check | |
-| nit 5 | Compliance | No test notices if the program prints a wrong password in the host's window. | NG-Adm.2 | add a check | |
+| 1 | Bugs | One damaged letter in a saved game can break the games of other players. | NG-His.2, NG-His.4, NG-Del.1, NG-End.4 | correct | correct it |
+| 2 | Compliance | A long name without spaces makes the page of a game wider than a phone. | NG-Gue.14 | correct | correct it |
+| nit 1 | Compliance | No test notices if two headings on the page about the digits are exchanged. | NG-Info.2 | add a check | correct it |
+| nit 2 | Compliance | No test notices if the chosen number of digits looks like the others, or if the button "About the digits" is in another place. | NG-Start.7, NG-Info.1 | add checks | correct it |
+| nit 3 | Compliance | No test notices if a lesson shows only secrets with 4 digits. | NG-Show.1 | add a check | correct it |
+| nit 4 | Compliance | No test notices if every start of the program chooses the same secrets. | NG-Sec.2 | add a check | correct it |
+| nit 5 | Compliance | No test notices if the program prints a wrong password in the host's window. | NG-Adm.2 | add a check | correct it |
 
 Finding 1 is the second mistake of the same kind, after finding 2 of review 1. `REVIEW.md` then asks for a rule
 in `CLAUDE.md`. Proposed: "A line of the saved games is read completely or skipped. Every value that a game
-needs is checked when the line is read, so that a damaged line costs only itself."
+needs is checked when the line is read, so that a damaged line costs only itself." The author agreed
+to this rule on 2026-12-30.
 
 ## Each finding, with its example
 

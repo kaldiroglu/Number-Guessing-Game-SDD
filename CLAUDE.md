@@ -42,6 +42,9 @@ first day, and nothing more.
 - A reply from the program may arrive late. Before it changes the page, the code checks that the person is
   still on the same page and that the game has not ended. (Added after the same kind of mistake was found in
   review 1 and in review 2.)
+- A line of the saved games is read completely or skipped. Every value that a game needs is checked when the
+  line is read, so that a damaged line costs only itself. (Added after the same kind of mistake was found in
+  review 1 and in review 3.)
 - English names and comments, American spelling. Turkish text belongs only in `tr.json` and in
   test data.
 - Every new `.md` file starts with the model name and the creation date.
