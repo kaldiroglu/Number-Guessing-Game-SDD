@@ -13,7 +13,7 @@ from pptx import Presentation
 ROOT = Path(__file__).resolve().parents[2]
 playbook = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 PAGE_REFERENCES = {26: "second request", 27: "New files", 28: "only one spec.md", 30: "NG-Del.6", 31: "without losing", 33: "The tests failed first", 34: "REVIEW.md", 35: "independent reviewer", 36: "what the reviewer found", 37: "damaged letter", 38: "Deliberate mistakes", 39: "the author reviews the tests", 40: "Two requests", 41: "one decision led to another", 42: "Four places", 43: "tests reviewed before the code", 45: "Test results", 46: "The author's check", 47: "review-2.md", 48: "A repeated mistake", 49: "the tests after review 2",
-                   50: "The fifth intent", 51: "what changes when 4", 52: "reviewed before the code", 53: "with 2 and with 5 digits", 54: "35 of 37", 55: "The sixth intent", 56: "review-3.md", 57: "A second rule", 58: "the tests after review 3",
+                   50: "The fifth intent", 51: "what changes when 4", 52: "reviewed before the code", 53: "with 2 and with 5 digits", 54: "35 of 37", 55: "The sixth intent", 56: "review-3.md", 57: "A second rule", 58: "the tests after review 3", 59: "The seventh intent",
                    5: "Five questions", 12: "Four concerns", 8: "README.md", 9: "intent.md", 10: "spec.md", 14: "48 requirements",
                    16: "plan.md", 17: "Questions", 18: "without approval", 19: "CLAUDE.md", 20: "classes",
                    21: "One guess", 22: "Test-driven", 24: "Three kinds", 25: "One requirement"}
@@ -123,9 +123,13 @@ for claim in json.loads((ROOT / "slides/source/claims.json").read_text()):
         found = [len(lines), sum("NOT NOTICED" in line for line in lines)]
         check(found == claim["mistakes6"], f"{where}mistakes for intent 6, not noticed: {found}")
     elif "mistakes7" in claim:
-        lines = [line for line in read("slides/source/evidence/deliberate-mistakes.txt").split("REVIEW 3,")[1].splitlines() if " => " in line]
+        lines = [line for line in read("slides/source/evidence/deliberate-mistakes.txt").split("REVIEW 3,")[1].split("INTENT 7,")[0].splitlines() if " => " in line]
         found = [len(lines), sum(line.endswith("=> NOTICED") for line in lines)]
         check(found == claim["mistakes7"], f"{where}mistakes after review 3, noticed: {found}")
+    elif "mistakes_intent7" in claim:
+        lines = [line for line in read("slides/source/evidence/deliberate-mistakes.txt").split("INTENT 7,")[1].splitlines() if " => " in line]
+        found = [len(lines), sum("=> NOTICED" in line for line in lines)]
+        check(found == claim["mistakes_intent7"], f"{where}mistakes for intent 7, noticed: {found}")
     elif "browser_checks_added" in claim:
         before, after = (read("java/src/test/browser/check-pages.mjs", at) for at in claim["browser_checks_added"])
         # The two checks in the loop over both languages run twice.
@@ -151,7 +155,7 @@ for number, words in PAGE_REFERENCES.items():
 if playbook:
     check(not re.search(r"spec-driven|\bSDD\b", playbook.read_text(), re.I), "the playbook uses the term spec-driven development")
 diagrams = list((ROOT / "java/design").glob("*.puml"))
-check(sorted(sum(1 for d in diagrams if d.name.startswith(k)) for k in ("class", "sequence")) == [3, 8], "not 3 class and 8 sequence diagrams")
+check(sorted(sum(1 for d in diagrams if d.name.startswith(k)) for k in ("class", "sequence")) == [3, 9], "not 3 class and 9 sequence diagrams")
 
 print("\n".join(failures) or "No claim failed.")
 print(f"{checked} checks, {len(failures)} failed")

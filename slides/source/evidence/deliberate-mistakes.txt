@@ -126,3 +126,16 @@ nit 5, a wrong password is printed in the host's window => NOTICED
 finding 2, a long name of the player does not break => NOTICED
 finding 2, a long name in "Best of all" does not break => NOTICED
 finding 2, a long name in the title of the ending does not break => NOTICED
+
+INTENT 7, the page "How to play" (2026-12-30, on copies of commit 0700020)
+the answer +1 instead of +1 -1 in the example => NOTICED by HowToPlayTest
+50 seconds instead of 60 in English => NOTICED by HowToPlayTest and PagesTest
+5 to 600 seconds instead of 10 to 600 in Turkish => NOTICED by HowToPlayTest and PagesTest
+the program accepts up to 900 seconds => NOTICED by HowToPlayTest
+another secret in the example => NOTICED by HowToPlayTest and PagesTest
+two rules about the time are exchanged => NOTICED by the browser test: NG-How.2, NG-How.3
+the rule about giving up is missing => NOTICED by the browser test: NG-How.2, NG-How.3
+going back empties the start page => NOTICED by the browser test: NG-How.5
+the page opens in the middle => NOTICED by the browser test: NG-How.1
+the table is too wide for a phone => NOTICED by the browser test: NG-How.6
+the button "How to play" is missing => NOTICED by the browser test: it cannot start

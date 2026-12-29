@@ -320,3 +320,6 @@ yes
 
 [about plan 7 with its diagram]
 yup
+
+[about the page "How to play"]
+add this how to play page to the slide deck too

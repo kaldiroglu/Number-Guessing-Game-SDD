@@ -33,6 +33,7 @@ parts work together.
 | `AdminPasswordTest` | unit | setting, checking and changing the password, and how it is saved |
 | `OptionsTest`, `PasswordPromptTest`, `StartMessageTest` | unit | starting the program |
 | `AboutTheDigitsTest` | unit | the page about the digits: counts the possible secrets and plays the games for the averages again |
+| `HowToPlayTest` | unit | the page that explains how to play: its example answers and time limits are those of the game |
 | `PagesTest` | unit | both languages are complete and match the tables of the spec |
 | `GamesInProgressTest` | unit | a game that cannot be saved at once, and a lesson, in which no game is saved but the ending can still be shown |
 | `GameServerTest` | integration | use cases 1 to 4 through the server, the number of digits, requests to delete without a sign-in, broken input, and lessons |
@@ -54,8 +55,9 @@ requirement that does not exist.
 Some requirements can be seen only on a page: the language switch (NG-Lang.1), a running game that is
 not affected by it (NG-Lang.3), the remembered language (NG-Lang.4), the question before deleting
 (NG-Del.3), the places for a guess (NG-Gue.6 to NG-Gue.10 and NG-Gue.12 to NG-Gue.14), the number of
-digits that is still chosen for the next game (NG-Start.8), and the page about the digits (NG-Info.1 and
-NG-Info.3 to NG-Info.6). Only the browser test checks them.
+digits that is still chosen for the next game (NG-Start.8), the page about the digits (NG-Info.1 and
+NG-Info.3 to NG-Info.6), and most of the page that explains how to play (NG-How.1, NG-How.2, NG-How.5 and
+NG-How.6). Only the browser test checks them.
 
 ## How the tests were written
 
@@ -134,6 +136,7 @@ use `TestClock`, which moves only when a test tells it to.
 | 4 | 2026-12-29 | 255, all passed | 128, all passed |
 | 4, with the page about the digits | 2026-12-29 | 257, all passed | 140, all passed |
 | 4, after review 3 | 2026-12-30 | 273, all passed | 146, all passed |
+| 4, with the page that explains how to play | 2026-12-30 | 277, all passed | 159, all passed |
 
 ## Try the game yourself
 
@@ -195,7 +198,10 @@ New in version 4:
    only simulates a screen that is 360 pixels wide.
 6. On the start page, enter a name, choose 2 digits and press **About the digits**. Read the page in English and
    in Turkish, and go back. The name and the 2 digits must still be there.
-7. If you know a child who can read numbers: let the child play with 2 digits. No test can show whether
+7. Press **How to play** and read the page in both languages. Then start a game with a limit of 10 seconds and
+   check the rules about the time: a guess that is not allowed starts the limit again, and without a guess the
+   game ends and shows the number.
+8. If you know a child who can read numbers: let the child play with 2 digits. No test can show whether
    this is fun.
 
 The games are saved in the folder `NumberGuessingGame` in your home folder. To try the game without

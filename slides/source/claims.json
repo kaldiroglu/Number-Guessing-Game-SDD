@@ -2152,6 +2152,108 @@
  },
  {
   "slide": 59,
+  "text": "info page regarding how to play the game including timing restrictions",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 59,
+  "unchanged": 82,
+  "changed": 0,
+  "added": 6,
+  "from": "5cff77a",
+  "to": "0700020"
+ },
+ {
+  "slide": 59,
+  "coverage": 88,
+  "at": "0700020"
+ },
+ {
+  "slide": 59,
+  "counts": {
+   "none": 18,
+   "(*)": 18,
+   "*": 52
+  },
+  "at": "0700020"
+ },
+ {
+  "slide": 59,
+  "mistakes_intent7": [
+   11,
+   11
+  ]
+ },
+ {
+  "slide": 59,
+  "browser_checks_added": [
+   "c5f91c5",
+   "0700020"
+  ],
+  "added": 13
+ },
+ {
+  "slide": 59,
+  "text": "Can the page also be opened during a game?",
+  "source": "intent/intent-7-how-to-play.md",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "The author chose the first answer on 2026-12-30: only before a game.",
+  "source": "intent/intent-7-how-to-play.md",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "**Only the page changes,**",
+  "source": "java/plan/plan-7-how-to-play.md",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "**A test cannot compare a whole sentence with the game.**",
+  "source": "java/plan/plan-7-how-to-play.md",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "With the page: Tests run: 277, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "Browser checks with the page \"How to play\": 159 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "<td>6890</td><td>0</td>",
+  "source": "java/src/main/resources/web/index.html",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "<td>1234</td><td>+1 -1</td>",
+  "source": "java/src/main/resources/web/index.html",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "<td>1745</td><td>-4</td>",
+  "source": "java/src/main/resources/web/index.html",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "<td>5174</td><td>+4</td>",
+  "source": "java/src/main/resources/web/index.html",
+  "hidden": true
+ },
+ {
+  "slide": 60,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -2159,7 +2261,7 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -2167,7 +2269,7 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -2175,7 +2277,7 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -2183,7 +2285,7 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -2191,7 +2293,7 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -2199,7 +2301,7 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -2207,7 +2309,7 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "commit": {
    "time": "12-28 16:45",
    "hash": "6b807ce",
@@ -2215,7 +2317,7 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "commit": {
    "time": "12-28 19:17",
    "hash": "009d190",
@@ -2223,7 +2325,7 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "commit": {
    "time": "12-28 23:28",
    "hash": "59f86c1",
@@ -2231,7 +2333,7 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "commit": {
    "time": "12-29 19:32",
    "hash": "d28b674",
@@ -2239,105 +2341,105 @@
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 59,
+  "slide": 60,
   "tag": {
    "name": "v3.0",
    "hash": "59f86c1"
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "text": "the author asked for one more page; accepted by the author 2026-12-29 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 60,
+  "slide": 61,
   "text": "[23:03:11, about version 4 with the page about the digits] yup, it is ok",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 60,
+  "slide": 61,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 60,
+  "slide": 61,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 60,
+  "slide": 61,
   "text": "the author asked for one change after trying it; accepted by the author 2026-12-28 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 60,
+  "slide": 61,
   "text": "yup, I tried it, I accept version 3",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 60,
+  "slide": 61,
   "text": "about the release of version 3 with the tag v3.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 60,
+  "slide": 61,
   "text": "all findings corrected or accepted; accepted for release by the author 2026-12-28",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "exists": "README.md"
  },
  {
-  "slide": 61,
+  "slide": 62,
   "exists": "intent/"
  },
  {
-  "slide": 61,
+  "slide": 62,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 61,
+  "slide": 62,
   "exists": "java/plan/"
  },
  {
-  "slide": 61,
+  "slide": 62,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 61,
+  "slide": 62,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 61,
+  "slide": 62,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 61,
+  "slide": 62,
   "exists": "Test.md"
  },
  {
-  "slide": 61,
+  "slide": 62,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 61,
+  "slide": 62,
   "exists": "review/"
  }
 ]

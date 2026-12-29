@@ -116,7 +116,7 @@ page++;
     { text: "following Anthropic's AI-native SDLC playbook", options: { breakLine: true, paraSpaceAfter: 14 } },
     { text: "Akin Kaldiroglu, 2026-12-29", options: { fontSize: 16 } },
   ], { placeholder: "body" });
-  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 49), which was reviewed too. In version 4, the player chooses the number of digits, and there is a page about them (pages 50 to 58, with the review). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
+  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 49), which was reviewed too. In version 4, the player chooses the number of digits, and there is a page about them (pages 50 to 59, with the review). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
 }
 {
   const s = slide(S0, S0, "Three terms used in this lesson", "The playbook itself does not use the term spec-driven development. It speaks of an AI-native SDLC. The two fit together: the playbook describes all stages of the life cycle, and the spec is the file that the later stages are checked against.");
@@ -1013,6 +1013,31 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   claims.push({ slide: page, coverage: 82, at: "c5f91c5" }, { slide: page, mistakes7: [9, 9] });
 }
 
+{
+  const [INTENT7, PLAN7, H] = ["intent/intent-7-how-to-play.md", "java/plan/plan-7-how-to-play.md", "0700020"];
+  const s = slide(SV4, "Version 4: all stages of a small request", "The seventh intent: a page that explains how to play",
+    "Show it live: press How to play on the start page, and switch to Turkish.\n\nThis request came after the review, when Claude asked the author to stop the running game before the final build. It went through all stages, as the page about the digits did.\n\nWriting the rules for a player was also a check of the rules. The first text said 'guesses' where the game counts tries, and it did not say that a guess that is not allowed does not count as a try. Claude noticed both when it compared the text with the words in section 1 of spec.md, and told the author.\n\nThe open question was whether the page can be opened during a game. The time limit would keep running while the player reads, so the author chose: only before a game.\n\nWhat the test compares: it takes the four guesses and the answers from the page and asks the game's own class for the answers. It also compares 60, 10 and 600 seconds with the values that the game uses. A test cannot understand a sentence. The sentences are compared with the spec by reading.");
+  panel(s, 0.6, 1.65, 6.2, 1.15);
+  text(s, [{ text: "The author asked for: ", options: { bold: true, color: GREEN } }, { text: "“" + fact("info page regarding how to play the game including timing restrictions", MSG) + "”" }], 0.85, 1.65, 5.7, 1.15, { fontSize: 16, valign: "middle" });
+  table(s, ["Stage", "What it added"], [
+    ["Plan", "can the page also be opened during a game?"],
+    ["Design", "6 requirements, and the texts in English and Turkish"],
+    ["Build", "only the page changed, not the rules"],
+    ["Test", "4 Java tests and 13 browser checks"],
+  ], 0.6, 3.0, 6.2, [1.0, 5.2], { fontSize: 15, rowH: [0.4, 0.5, 0.5, 0.5, 0.5], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, [{ text: "Now in total: ", options: { bold: true } }, { text: "88 requirements, 277 Java tests and 159 browser checks" }], 7.15, 5.35, 5.55, 0.7, { fontSize: 15 });
+  text(s, "A test compares the example and the time limits on the page with the real game.", 0.6, 5.75, 6.2, 0.7, { fontSize: 18, bold: true, color: C.text2 });
+  [["25-how-to-play-answer.png", "The part The answer of the page: 6890 gets 0, 1234 gets +1 -1, 1745 gets -4 and 5174 gets +4", 7.15, 1329], ["26-how-to-play-time.png", "The part The time of the page: 60 seconds for each guess, 10 to 600 to choose from, what starts the limit again, and what happens when it passes", 10.0, 1098]].forEach(([file, alt, x, height]) => {
+    picture(s, file, alt, x, 1.65, 2.7, 2.7 * height / 1200);
+    s.addShape(pres.ShapeType.rect, { x, y: 1.65, w: 2.7, h: 2.7 * height / 1200, fill: { color: C.background1, transparency: 100 }, line: { color: LINE, width: 1 }, objectName: named("Frame") });
+  });
+  text(s, "Two parts of the page, as wide as on a phone", 7.15, 4.8, 5.55, 0.35, { fontSize: 14, color: C.text2 });
+  claims.push({ slide: page, unchanged: 82, changed: 0, added: 6, from: V4B, to: H }, { slide: page, coverage: 88, at: H }, { slide: page, counts: { none: 18, "(*)": 18, "*": 52 }, at: H }, { slide: page, mistakes_intent7: [11, 11] }, { slide: page, browser_checks_added: ["c5f91c5", H], added: 13 });
+  claims.push({ slide: page, text: "Can the page also be opened during a game?", source: INTENT7, hidden: true }, { slide: page, text: "The author chose the first answer on 2026-12-30: only before a game.", source: INTENT7, hidden: true }, { slide: page, text: "**Only the page changes,**", source: PLAN7, hidden: true }, { slide: page, text: "**A test cannot compare a whole sentence with the game.**", source: PLAN7, hidden: true });
+  ["With the page: Tests run: 277, Failures: 0", 'Browser checks with the page "How to play": 159 ok, 0 failed'].forEach((q) => claims.push({ slide: page, text: q, source: RUNS3, hidden: true }));
+  ["<td>6890</td><td>0</td>", "<td>1234</td><td>+1 -1</td>", "<td>1745</td><td>-4</td>", "<td>5174</td><td>+4</td>"].forEach((q) => claims.push({ slide: page, text: q, source: "java/src/main/resources/web/index.html", hidden: true }));
+}
+
 // ---- Summary
 {
   const s = slide(S5, S5, "The git history shows who approved what, and when",
@@ -1037,17 +1062,17 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: accepted by the author on 2026-12-29 (pages 50 to 55), reviewed and corrected (pages 56 to 58)."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
+  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: accepted on 2026-12-29 (pages 50 to 55), reviewed and corrected (56 to 58), one more page (59)."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
   claims.push({ slide: page, text: "the author asked for one more page; accepted by the author 2026-12-29 |", source: README, hidden: true }, { slide: page, text: "[23:03:11, about version 4 with the page about the digits] yup, it is ok", source: MSG, hidden: true });
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "the author asked for one change after trying it; accepted by the author 2026-12-28 |", source: README, hidden: true }, { slide: page, text: "yup, I tried it, I accept version 3", source: MSG, hidden: true }, { slide: page, text: "about the release of version 3 with the tag v3.0", source: MSG, hidden: true }, { slide: page, text: "all findings corrected or accepted; accepted for release by the author 2026-12-28", source: README, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
-  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "six requests, one file for each", "9, 26, 40, 46, 50, 55"], ["spec/spec.md", "requirements, examples, concerns and gaps", "10-15, 28-30, 41, 46, 49, 51, 55"], ["java/plan/", "six plans: order of work, risks and proof", "16, 17, 31, 43, 52, 55"],
-    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48, 57"], ["java/design/README.md", "all eleven diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55, 58"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48, 56"], ["review/", "three reviews: findings, decisions and corrections", "36-38, 47-49, 56-58"]];
+  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "seven requests, one file for each", "9, 26, 40, 46, 50, 55, 59"], ["spec/spec.md", "requirements, examples, concerns and gaps", "10-15, 28-30, 41, 46, 49, 51, 55, 59"], ["java/plan/", "seven plans: order of work, risks and proof", "16, 17, 31, 43, 52, 55, 59"],
+    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48, 57"], ["java/design/README.md", "all twelve diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55, 58, 59"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48, 56"], ["review/", "three reviews: findings, decisions and corrections", "36-38, 47-49, 56-58"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
-  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.2, 5.4, 3.5], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42] });
+  table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.2, 5.1, 3.8], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42] });
 }
 
 (async () => {
