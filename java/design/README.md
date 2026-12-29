@@ -7,7 +7,8 @@ Status: accepted together with the plan, 2026-12-27. The changes for version 2 (
 sequence diagrams 5 and 7) were accepted with the second plan, 2026-12-28, and those for version 3
 (class diagrams 2 and 3, sequence diagrams 1 to 3) with plans 3 and 4, 2026-12-28. The changes for version 4
 (the same five diagrams) were accepted with plan 5, 2026-12-29. Sequence diagram 8 was accepted with
-plan 6, 2026-12-29. The diagrams show the design that the files in `java/plan/` describe. If the code turns
+plan 6, 2026-12-29. Sequence diagram 9 was accepted with plan 7,
+2026-12-30. The diagrams show the design that the files in `java/plan/` describe. If the code turns
 out differently, the diagram is updated in the same commit.
 
 ## How to read them
@@ -67,6 +68,12 @@ sequence diagram 2, which shows those rules at work.
 This use case needs only the page. The game program is not asked.
 
 ![Reading about the number of digits](sequence-8-about-the-digits.svg)
+
+### Use case 7: Read how to play
+
+This use case needs only the page too.
+
+![Reading how to play](sequence-9-how-to-play.svg)
 
 ## Making the pictures again
 

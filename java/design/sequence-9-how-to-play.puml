@@ -1,0 +1,23 @@
+@startuml
+!include style.iuml
+title Use case 7: Read how to play
+
+actor Player
+participant "Browser page" as Page
+
+Player -> Page : enters a name, chooses 3 digits
+Player -> Page : presses "How to play" (NG-How.1)
+Page --> Player : shows the goal, the guesses and the answers (NG-How.2),\nan example with four guesses (NG-How.4),\nand the rules about the time (NG-How.3)
+
+opt the player changes the language
+  Player -> Page : presses "Türkçe"
+  Page --> Player : shows the same page in Turkish
+end
+
+Player -> Page : presses "Back"
+Page --> Player : shows the start page, with the name and\nthe 3 digits still there (NG-How.5)
+
+note over Player, Page
+  The game program is not asked. The texts are part of the page.
+end note
+@enduml

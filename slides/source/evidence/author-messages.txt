@@ -317,3 +317,6 @@ yup
 
 [about the addition to spec.md for the page "How to play", with the Turkish text]
 yes
+
+[about plan 7 with its diagram]
+yup
