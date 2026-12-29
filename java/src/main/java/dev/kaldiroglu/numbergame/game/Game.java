@@ -81,7 +81,7 @@ public final class Game {
         Turn turn = new Turn(guess, secret.answerTo(guess), Duration.between(lastAnswerAt, now));
         turns.add(turn);
         lastAnswerAt = now;
-        if (turn.answer().isWin()) {
+        if (guess.equals(secret)) {
             end(Result.WON, now);
         }
         return new GuessOutcome.Answered(turn);

@@ -2,8 +2,10 @@ package dev.kaldiroglu.numbergame.game;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -135,5 +137,12 @@ class GameNumberTest {
     @DisplayName("NG-Start.7: no secret is chosen for a number of digits that is not allowed")
     void choosesNoSecretWithAnotherNumberOfDigits(int numberOfDigits) {
         assertThrows(IllegalArgumentException.class, () -> GameNumber.random(new Random(1), numberOfDigits));
+    }
+
+    @Test
+    @DisplayName("NG-Start.7: asking for a secret with 0 digits is refused at once, instead of searching forever")
+    void doesNotSearchForeverForASecretWithoutDigits() {
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () ->
+                assertThrows(IllegalArgumentException.class, () -> GameNumber.random(new Random(1), 0)));
     }
 }

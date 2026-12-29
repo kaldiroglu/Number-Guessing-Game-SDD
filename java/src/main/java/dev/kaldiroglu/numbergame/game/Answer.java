@@ -8,10 +8,6 @@ package dev.kaldiroglu.numbergame.game;
  */
 public record Answer(int inPlace, int misplaced) {
 
-    public boolean isWin() {
-        return inPlace == GameNumber.LENGTH;
-    }
-
     /** The answer as the player sees it, for example "+1 -2", "+4" or "0". */
     @Override
     public String toString() {

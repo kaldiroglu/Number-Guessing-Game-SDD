@@ -16,6 +16,11 @@ public record FinishedGame(
 
     public FinishedGame {
         turns = List.copyOf(turns);
+        for (Turn turn : turns) {
+            if (turn.guess().numberOfDigits() != secret.numberOfDigits()) {
+                throw new IllegalArgumentException("A guess and the secret have different numbers of digits");
+            }
+        }
     }
 
     public int tries() {
