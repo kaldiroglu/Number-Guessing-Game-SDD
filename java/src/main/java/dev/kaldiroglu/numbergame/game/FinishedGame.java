@@ -3,6 +3,7 @@ package dev.kaldiroglu.numbergame.game;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
 /** What remains of a game when it has ended. It never changes. */
 public record FinishedGame(
@@ -14,7 +15,14 @@ public record FinishedGame(
         Duration totalTime,
         List<Turn> turns) {
 
+    /** Refuses a game that is not complete. A damaged line of the saved games can lack any of these values. */
     public FinishedGame {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(player, "player");
+        Objects.requireNonNull(date, "date");
+        Objects.requireNonNull(secret, "secret");
+        Objects.requireNonNull(result, "result");
+        Objects.requireNonNull(totalTime, "totalTime");
         turns = List.copyOf(turns);
         for (Turn turn : turns) {
             if (turn.guess().numberOfDigits() != secret.numberOfDigits()) {
