@@ -1,0 +1,24 @@
+@startuml
+!include style.iuml
+title Use case 6: Read about the number of digits
+
+actor Player
+participant "Browser page" as Page
+
+Player -> Page : enters a name, chooses 2 digits
+Player -> Page : presses "About the digits" (NG-Info.1)
+Page -> Page : writes the numbers as usual\nin the chosen language (NG-Info.5)
+Page --> Player : shows the possible numbers and the average tries\nfor 2, 3, 4 and 5 digits (NG-Info.2),\nand where the averages come from (NG-Info.3)
+
+opt the player changes the language
+  Player -> Page : presses "Türkçe"
+  Page --> Player : shows the same page in Turkish, with 4.536 instead of 4,536
+end
+
+Player -> Page : presses "Back"
+Page --> Player : shows the start page, with the name and\nthe 2 digits still there (NG-Info.4)
+
+note over Player, Page
+  The game program is not asked. The numbers are part of the page.
+end note
+@enduml
