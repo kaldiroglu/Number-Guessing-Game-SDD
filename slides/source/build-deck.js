@@ -100,6 +100,7 @@ const [INTENT, SPEC, PLAN, PLAN2, REVIEW, REVIEW1, README, MSG] = ["intent/inten
 
 // ---- Starting point
 const REVIEW2 = "review/review-2.md";
+const REVIEW3 = "review/review-3.md";
 const [INTENT3, INTENT4, PLAN3, PLAN4, BROWSER, RUNS3] = ["intent/intent-3-enter-digits-in-any-order.md", "intent/intent-4-show-the-secret-to-learners.md", "java/plan/plan-3-enter-digits-in-any-order.md", "java/plan/plan-4-show-the-secret-to-learners.md", "java/src/test/browser/check-pages.mjs", "slides/source/evidence/test-runs.txt"];
 
 const [S0, S1, S2, S3, S4, SV, S6, SV3, SV4, S5] = ["Starting point", "Stage 1: Plan", "Stage 2: Design", "Stage 3: Build", "Stage 4: Test", "Version 2", "Stage 5: Deploy", "Version 3", "Version 4", "Summary"];
@@ -801,7 +802,7 @@ page++;
   text(s, [{ text: fact("4 Important findings and 5 nits.", REVIEW2) + " ", options: { bold: true, color: C.text2 } }, { text: "One nit is shown. New means: not in version 2." }], 0.6, 5.7, 12.1, 0.4, { fontSize: 20 });
   text(s, "The author may also accept a finding as it is. Here, the answer usually arrives before the next key.", 0.6, 6.25, 12.1, 0.4, { fontSize: 17 });
   ["Version 3 brought findings 1, 2 and 4.", "Every one of them happened again.", "In a local network the answer usually arrives before the next key"].forEach((t) => claims.push({ slide: page, text: t, source: REVIEW2, hidden: true }));
-  ["the four places for a guess (version 3)", "the flag `--show-secret` (version 3)", "the secrets are printed in the host's window (version 3"].forEach((t) => claims.push({ slide: page, text: t, source: REVIEW, hidden: true }));
+  ["the four places for a guess (version 3)", "the flag `--show-secret` (version 3)", "the secrets are printed in the host's window (version 3"].forEach((t) => claims.push({ slide: page, text: t, source: REVIEW, at: "77953c0", hidden: true }));
   claims.push({ slide: page, exists: "slides/source/evidence/review-prompt-2.txt" });
 }
 {
@@ -912,7 +913,7 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
 }
 {
   const s = slide(SV4, "Version 4: Test", "Deliberate mistakes: 35 of 37 noticed, two tests added",
-    "All 37 mistakes are at the end of slides/source/evidence/deliberate-mistakes.txt. Most of them leave a fixed 4 in one place. This was the main risk in the plan.\n\nThe second one is worth a discussion. The spec says that 4 is chosen when the page is opened. The first check loaded the page again and found 4, so it passed. But Chrome never brings back an old choice in that case. The check would have passed with the mistake too. Chrome does bring the choice back when the player uses the Back button. The new check does this.\n\nThe first one: with 0 digits, no number is ever valid, so the search goes on forever. The page and the server never ask for this. The check stays in the rules, because another programmer could.\n\nThe author's five saved games were copied and read with version 4. Every guess, answer and time is the same as before.\n\nThe numbers at the top are those of this moment. Page 55 adds a few more tests.\n\nThree things are still open: nobody has reported a try on a real phone or with a child, and version 4 has not been reviewed yet.");
+    "All 37 mistakes are at the end of slides/source/evidence/deliberate-mistakes.txt. Most of them leave a fixed 4 in one place. This was the main risk in the plan.\n\nThe second one is worth a discussion. The spec says that 4 is chosen when the page is opened. The first check loaded the page again and found 4, so it passed. But Chrome never brings back an old choice in that case. The check would have passed with the mistake too. Chrome does bring the choice back when the player uses the Back button. The new check does this.\n\nThe first one: with 0 digits, no number is ever valid, so the search goes on forever. The page and the server never ask for this. The check stays in the rules, because another programmer could.\n\nThe author's five saved games were copied and read with version 4. Every guess, answer and time is the same as before.\n\nThe numbers at the top are those of this moment. Page 55 adds a few more tests.\n\nNobody has reported a try on a real phone or with a child yet. Page 56 shows what the review found later.");
   [["255", "Java tests passed"], ["128", "browser checks passed"], ["76", "of 76 requirements had a test"]].forEach(([n, label], i) => {
     text(s, n, 0.6 + i * 4.1, 1.6, 3.9, 0.95, { fontSize: 54, bold: true, color: C.text2, valign: "middle" });
     text(s, label, 0.6 + i * 4.1, 2.6, 3.9, 0.4, { fontSize: 16 });
@@ -955,6 +956,27 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   claims.push({ slide: page, text: "plays 365,000 games", source: "Test.md", hidden: true });
 }
 
+{
+  const s = slide(SV4, "Version 4: Deploy", "review-3.md: what the reviewer found in version 4",
+    "Open review/review-3.md and REVIEW.md. The reviewer was again a separate Claude session that knew only the files. Its assignment is in slides/source/evidence/review-prompt-3.txt.\n\nREVIEW.md is not finished once and for all. It still named the four places of version 3. A reviewer who follows such a line could miss the games with 2 or 5 digits. The author agreed to the changes before the review started.\n\nFinding 1: each line of the file with the saved games is one game. If one letter is damaged, only that line should be lost. After review 1, this was corrected for damaged letters that cannot be read at all. A damaged word 'id' can still be read, so the program accepted a game without an id.\n\nFinding 2: the browser test checks a phone, but only with the short name Lea.\n\nThe nits are about the tests, not about the game. The reviewer made mistakes on purpose, and all tests still passed.\n\nBefore the findings were shown to the author, both experiments were repeated. Both problems happened again.");
+  text(s, "REVIEW.md was updated first", 0.6, 1.6, 12.1, 0.4, { bold: true, fontSize: 18 });
+  table(s, ["Pass", "Changed for version 4"], [
+    ["Bugs", "two to five places instead of four; a fixed 4 that somebody forgot; records that mix games"],
+    ["Security", "a request that asks for a wrong number of digits, sent without using the page"],
+    ["Not reported", "two limits that the author had already accepted"],
+  ], 0.6, 2.0, 12.1, [1.7, 10.4], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, fact("2 Important findings and 5 nits.", REVIEW3), 0.6, 4.0, 12.1, 0.4, { bold: true, fontSize: 18 });
+  table(s, ["#", "What happens", "New?", "Proposed"], [
+    ["1", fact("One damaged letter in a saved game can break the games of other players.", REVIEW3), "no", "correct"],
+    ["2", fact("A long name without spaces makes the page of a game wider than a phone.", REVIEW3), "no", "correct"],
+    ["5 nits", "Tests do not notice some deliberate mistakes. The game itself is correct.", "", "add checks"],
+  ], 0.6, 4.4, 12.1, [1.0, 8.4, 1.0, 1.7], { fontSize: 16, rowH: [0.38, 0.5, 0.5, 0.5], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, "New means: not in version 3. Both findings are older, and the earlier reviews had missed them.", 0.6, 6.45, 12.1, 0.4, { fontSize: 17 });
+  ["Neither Important finding is new in the program: version 3 behaves in the same way.", "Both happened again.", "The game itself is correct in all five.", "| 1 | Bugs |", "| 2 | Compliance |"].forEach((q) => claims.push({ slide: page, text: q, source: REVIEW3, hidden: true }));
+  ["the two to five places for a guess (versions 3 and 4)", "a fixed 4 that somebody forgot, and records that mix games with different numbers of digits", "a request that asks for a wrong number of digits, sent without using the page", "(version 4; concern 7)", "(version 4; D37)"].forEach((q) => claims.push({ slide: page, text: q, source: REVIEW, hidden: true }));
+  claims.push({ slide: page, exists: "slides/source/evidence/review-prompt-3.txt" }, { slide: page, text: "damaged letter costs only its line", source: REVIEW1, hidden: true });
+}
+
 // ---- Summary
 {
   const s = slide(S5, S5, "The git history shows who approved what, and when",
@@ -979,7 +1001,7 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: built and tested on 2026-12-29 (pages 50 to 55), and accepted by the author. The review is next."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
+  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: accepted by the author on 2026-12-29 (pages 50 to 55), then reviewed (page 56). Decisions are open."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
   claims.push({ slide: page, text: "the author asked for one more page; accepted by the author 2026-12-29 |", source: README, hidden: true }, { slide: page, text: "[23:03:11, about version 4 with the page about the digits] yup, it is ok", source: MSG, hidden: true });
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "the author asked for one change after trying it; accepted by the author 2026-12-28 |", source: README, hidden: true }, { slide: page, text: "yup, I tried it, I accept version 3", source: MSG, hidden: true }, { slide: page, text: "about the release of version 3 with the tag v3.0", source: MSG, hidden: true }, { slide: page, text: "all findings corrected or accepted; accepted for release by the author 2026-12-28", source: README, hidden: true });
 }
@@ -987,7 +1009,7 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
   const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "six requests, one file for each", "9, 26, 40, 46, 50, 55"], ["spec/spec.md", "requirements, examples, concerns and gaps", "10-15, 28-30, 41, 46, 49, 51, 55"], ["java/plan/", "six plans: order of work, risks and proof", "16, 17, 31, 43, 52, 55"],
-    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48"], ["java/design/README.md", "all eleven diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"], ["review/review-2.md", "the same for version 3", "47-49"]];
+    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48"], ["java/design/README.md", "all eleven diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48, 56"], ["review/", "three reviews: findings, decisions and corrections", "36-38, 47-49, 56"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
   table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.2, 5.4, 3.5], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42] });
 }

@@ -1,0 +1,28 @@
+The assignment that the independent reviewer of version 4 received on 2026-12-29, unchanged.
+
+You are the independent reviewer of a small software project before its release. You did not write it, and you know only its files.
+
+The project is a copy, made for you, in:
+/private/tmp/claude-501/s/735410367206/scratchpad/review3/NumberGame
+It is commit 7f4dd21, version 4. The slide deck (`slides/`) is left out on purpose, because it is not reviewed. Start by reading REVIEW.md there. It is your assignment: it defines the scope, the three passes (Bugs, Security, Compliance), the levels, what a finding must contain, what is already accepted, and your rules. Follow it exactly. Then read spec/spec.md, the intents, the plans, the diagrams' .puml sources, CLAUDE.md, README.md, Test.md, review/review-1.md, review/review-2.md, and all code, pages and tests.
+
+Versions 1 to 3 were reviewed before (review/review-1.md and review/review-2.md) and released. What changed since that release is in /private/tmp/claude-501/s/735410367206/scratchpad/review3/changes-since-v3.0.diff . Review the changes most closely, and also whether they broke something older, or whether a mistake from review 1 or 2 is still there or has come back. Problems in older code count too if you find them; say for each finding whether version 4 introduced it, if you can tell.
+
+Boundaries:
+- Work only inside /private/tmp/claude-501/s/735410367206/scratchpad/review3/ . Put your own scripts and temporary data in its folder `work`. Do not read or change the original project folder, ~/.claude, any conversation transcript, or ~/NumberGuessingGame (the real saved games).
+- Change nothing in the reviewed files. If an experiment needs changed code, make another copy inside `work`. /private/tmp/claude-501/s/735410367206/scratchpad/review3/files.sha holds the checksums of the reviewed files (paths relative to the NumberGame copy), so you can prove this at the end.
+- When you start the game, always use --data with a folder inside `work` and a port from 18200 to 18299. (The browser test chooses port 18080 itself; run only one at a time, or change the port in a copy.) Another program of the user may be running on port 8080: leave it alone. The first start asks for an admin password twice on standard input; you can pipe two lines in. Stop only the programs you started, by process ID, and leave none running.
+- Do not overload the computer: this is the user's own machine. Keep load experiments small and short, and only against your own game process on localhost. No network access is needed; use `mvn -o`.
+- Keep single commands short, about a minute at most. Run independent slow parts at the same time in one step, but not more than three heavy ones together. Never save time in a way that makes a result less reliable.
+- Do the review yourself; do not start other agents.
+
+What you can use: Java 25, Maven, curl, Python 3, Node.js with puppeteer-core (already in java/src/test/browser/node_modules) and Google Chrome at "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome". The jar is already built at java/target/number-game.jar.
+
+How to work: do not trust that a green test or a sentence in a document is true. For every suspicion, try to make it happen with the running program or a small experiment. If it does not happen, drop it or mark it honestly as suspected. For Compliance, go through every requirement in section 2 of the spec, one by one, and also check whether the test that names a requirement really checks all parts of its sentence; removing or breaking a behavior in a copy and seeing whether any test fails is a good way to prove a weak test. Severity must follow the definition in REVIEW.md; do not raise or lower it to look thorough. Finding nothing in an area is a valid result: say what you tried.
+
+Your final answer goes to the author's assistant and must be complete on its own, in plain, simple English:
+1. The findings, most serious first. For each: a number, pass, level, file and line, requirement ID if any, what happens as concrete steps, "seen" or "suspected" with the exact command or steps and the output that shows it, whether version 4 introduced it, and a one-sentence suggestion for a correction (do not apply it).
+2. Nits: at most five, then the number of the others.
+3. What you checked and found in order, briefly, for each pass, including the experiments that did not find a problem.
+4. What you could not check.
+5. Confirmation that no program of yours is still running and that you changed no reviewed file.

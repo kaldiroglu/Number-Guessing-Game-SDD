@@ -1417,18 +1417,21 @@
   "slide": 47,
   "text": "the four places for a guess (version 3)",
   "source": "REVIEW.md",
+  "at": "77953c0",
   "hidden": true
  },
  {
   "slide": 47,
   "text": "the flag `--show-secret` (version 3)",
   "source": "REVIEW.md",
+  "at": "77953c0",
   "hidden": true
  },
  {
   "slide": 47,
   "text": "the secrets are printed in the host's window (version 3",
   "source": "REVIEW.md",
+  "at": "77953c0",
   "hidden": true
  },
  {
@@ -1960,6 +1963,91 @@
  },
  {
   "slide": 56,
+  "text": "2 Important findings and 5 nits.",
+  "source": "review/review-3.md"
+ },
+ {
+  "slide": 56,
+  "text": "One damaged letter in a saved game can break the games of other players.",
+  "source": "review/review-3.md"
+ },
+ {
+  "slide": 56,
+  "text": "A long name without spaces makes the page of a game wider than a phone.",
+  "source": "review/review-3.md"
+ },
+ {
+  "slide": 56,
+  "text": "Neither Important finding is new in the program: version 3 behaves in the same way.",
+  "source": "review/review-3.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
+  "text": "Both happened again.",
+  "source": "review/review-3.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
+  "text": "The game itself is correct in all five.",
+  "source": "review/review-3.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
+  "text": "| 1 | Bugs |",
+  "source": "review/review-3.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
+  "text": "| 2 | Compliance |",
+  "source": "review/review-3.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
+  "text": "the two to five places for a guess (versions 3 and 4)",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
+  "text": "a fixed 4 that somebody forgot, and records that mix games with different numbers of digits",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
+  "text": "a request that asks for a wrong number of digits, sent without using the page",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
+  "text": "(version 4; concern 7)",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
+  "text": "(version 4; D37)",
+  "source": "REVIEW.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
+  "exists": "slides/source/evidence/review-prompt-3.txt"
+ },
+ {
+  "slide": 56,
+  "text": "damaged letter costs only its line",
+  "source": "review/review-1.md",
+  "hidden": true
+ },
+ {
+  "slide": 57,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -1967,7 +2055,7 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -1975,7 +2063,7 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -1983,7 +2071,7 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -1991,7 +2079,7 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -1999,7 +2087,7 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -2007,7 +2095,7 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -2015,7 +2103,7 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "commit": {
    "time": "12-28 16:45",
    "hash": "6b807ce",
@@ -2023,7 +2111,7 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "commit": {
    "time": "12-28 19:17",
    "hash": "009d190",
@@ -2031,7 +2119,7 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "commit": {
    "time": "12-28 23:28",
    "hash": "59f86c1",
@@ -2039,7 +2127,7 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "commit": {
    "time": "12-29 19:32",
    "hash": "d28b674",
@@ -2047,109 +2135,105 @@
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 56,
+  "slide": 57,
   "tag": {
    "name": "v3.0",
    "hash": "59f86c1"
   }
  },
  {
-  "slide": 57,
+  "slide": 58,
   "text": "the author asked for one more page; accepted by the author 2026-12-29 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 57,
+  "slide": 58,
   "text": "[23:03:11, about version 4 with the page about the digits] yup, it is ok",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 57,
+  "slide": 58,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 57,
+  "slide": 58,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 57,
+  "slide": 58,
   "text": "the author asked for one change after trying it; accepted by the author 2026-12-28 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 57,
+  "slide": 58,
   "text": "yup, I tried it, I accept version 3",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 57,
+  "slide": 58,
   "text": "about the release of version 3 with the tag v3.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 57,
+  "slide": 58,
   "text": "all findings corrected or accepted; accepted for release by the author 2026-12-28",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 58,
+  "slide": 59,
   "exists": "README.md"
  },
  {
-  "slide": 58,
+  "slide": 59,
   "exists": "intent/"
  },
  {
-  "slide": 58,
+  "slide": 59,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 58,
+  "slide": 59,
   "exists": "java/plan/"
  },
  {
-  "slide": 58,
+  "slide": 59,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 58,
+  "slide": 59,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 58,
+  "slide": 59,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 58,
+  "slide": 59,
   "exists": "Test.md"
  },
  {
-  "slide": 58,
+  "slide": 59,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 58,
-  "exists": "review/review-1.md"
- },
- {
-  "slide": 58,
-  "exists": "review/review-2.md"
+  "slide": 59,
+  "exists": "review/"
  }
 ]

@@ -291,3 +291,11 @@ yup
 
 [23:03:11, about version 4 with the page about the digits]
 yup, it is ok
+
+[23:37:58, about three changes to REVIEW.md and the start of the review of version 4]
+yup
+
+2026-12-30
+
+[00:21:13]
+add this review to the slide deck too
