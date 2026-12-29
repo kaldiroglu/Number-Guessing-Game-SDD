@@ -101,7 +101,7 @@ function showProblem(reply) {
 async function startGame() {
   const seconds = $("time-limit").value.trim();
   const timeLimitSeconds = /^\d+$/.test(seconds) ? Number(seconds) : null;
-  const reply = await send("POST", "/api/games", { name: $("name").value, timeLimitSeconds });
+  const reply = await send("POST", "/api/games", { name: $("name").value, timeLimitSeconds, numberOfDigits: 4 });
   if (reply.late) {
     return; // Nobody plays this game. Its time limit ends it.
   }

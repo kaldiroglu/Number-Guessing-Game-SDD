@@ -22,7 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
+import java.util.function.IntFunction;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -55,12 +55,12 @@ public final class GameServer {
 
     /**
      * @param port the port, or 0 for any free one
-     * @param secrets gives the secret number of each new game
+     * @param secrets gives a secret with this number of digits for each new game
      * @param showSecret whether this is a lesson: secrets are shown to the host, and games are not saved
      * @throws BindException if the port is in use
      */
     public GameServer(int port, GameHistory history, AdminPassword password, Clock clock,
-            Supplier<GameNumber> secrets, boolean showSecret) throws IOException {
+            IntFunction<GameNumber> secrets, boolean showSecret) throws IOException {
         this.history = history;
         this.password = password;
         this.games = new GamesInProgress(history, clock, secrets, showSecret);
@@ -179,9 +179,14 @@ public final class GameServer {
         if (!seconds.isInt() || seconds.asInt() < MIN_TIME_LIMIT || seconds.asInt() > MAX_TIME_LIMIT) {
             throw RequestProblem.badRequest("TIME_LIMIT");
         }
-        Replies.BestView yourBest = Replies.BestView.of(history.bestOf(player, 4));
-        Replies.BestView bestOfAll = Replies.BestView.of(history.bestOfAll(4));
-        Game game = games.start(player, Duration.ofSeconds(seconds.asInt()));
+        JsonNode choice = body.path("numberOfDigits");
+        if (!choice.isInt() || !GameNumber.isAllowedNumberOfDigits(choice.asInt())) {
+            throw RequestProblem.badRequest("NUMBER_OF_DIGITS");
+        }
+        int numberOfDigits = choice.asInt();
+        Replies.BestView yourBest = Replies.BestView.of(history.bestOf(player, numberOfDigits));
+        Replies.BestView bestOfAll = Replies.BestView.of(history.bestOfAll(numberOfDigits));
+        Game game = games.start(player, numberOfDigits, Duration.ofSeconds(seconds.asInt()));
         return new Reply(201,
                 new Replies.StartedView(game.id(), game.player().text(), yourBest, bestOfAll));
     }
@@ -223,10 +228,10 @@ public final class GameServer {
     }
 
     private Replies.GameView viewOf(FinishedGame game) {
-        Optional<FinishedGame> yourBest = history.bestOf(game.player(), 4);
+        Optional<FinishedGame> yourBest = history.bestOf(game.player(), game.numberOfDigits());
         boolean bestSoFar = yourBest.filter(best -> best.id().equals(game.id())).isPresent();
         return Replies.GameView.ended(game, bestSoFar, Replies.BestView.of(yourBest),
-                Replies.BestView.of(history.bestOfAll(4)));
+                Replies.BestView.of(history.bestOfAll(game.numberOfDigits())));
     }
 
     // ---- Use case 2: see my history

@@ -100,7 +100,12 @@ class MainTest {
     }
 
     private static String newGame(Program program, String name) throws Exception {
-        return post(program, "/api/games", "{\"name\":\"" + name + "\",\"timeLimitSeconds\":60}").get("id").asString();
+        return newGame(program, name, 4);
+    }
+
+    private static String newGame(Program program, String name, int numberOfDigits) throws Exception {
+        return post(program, "/api/games", "{\"name\":\"" + name + "\",\"timeLimitSeconds\":60,"
+                + "\"numberOfDigits\":" + numberOfDigits + "}").get("id").asString();
     }
 
     /** Ends the game. Returns the secret, which the program tells only now. */
@@ -123,7 +128,7 @@ class MainTest {
         Program program = start(FreePort.find(), "");
         program.waitFor("Admin password");
         String newGame = """
-                {"name": "Ada", "timeLimitSeconds": 60}""";
+                {"name": "Ada", "timeLimitSeconds": 60, "numberOfDigits": 4}""";
         assertThrows(IOException.class, () -> post(program, "/api/games", newGame));
 
         program.process().getOutputStream().write(TYPED_TWICE.getBytes());
@@ -139,10 +144,21 @@ class MainTest {
         Set<String> secrets = new HashSet<>();
         for (int i = 0; i < 5; i++) {
             String id = post(program, "/api/games", """
-                    {"name": "Ada", "timeLimitSeconds": 60}""").get("id").asString();
+                    {"name": "Ada", "timeLimitSeconds": 60, "numberOfDigits": 4}""").get("id").asString();
             secrets.add(post(program, "/api/games/" + id + "/give-up", "{}").get("secret").asString());
         }
         assertTrue(secrets.size() > 1, secrets.toString());
+    }
+
+    @Test
+    @DisplayName("NG-Start.7, NG-Sec.1: the program chooses a secret with 2, 3, 4 or 5 digits, as the player asked")
+    void choosesASecretWithTheChosenNumberOfDigits() throws Exception {
+        Program program = startAndWait();
+        List<Integer> lengths = new ArrayList<>();
+        for (int numberOfDigits : List.of(2, 3, 4, 5)) {
+            lengths.add(giveUp(program, newGame(program, "Ada", numberOfDigits)).length());
+        }
+        assertEquals(List.of(2, 3, 4, 5), lengths);
     }
 
     @Test

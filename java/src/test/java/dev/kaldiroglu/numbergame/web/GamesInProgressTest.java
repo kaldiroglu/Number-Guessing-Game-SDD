@@ -35,11 +35,11 @@ class GamesInProgressTest {
     @BeforeEach
     void open() {
         history = new GameHistory(folder.resolve("games.jsonl"), warning -> { });
-        games = new GamesInProgress(history, new TestClock(), () -> new GameNumber("5174"), false);
+        games = new GamesInProgress(history, new TestClock(), numberOfDigits -> new GameNumber("5174"), false);
     }
 
     private Game startGame() {
-        return games.start(ADA, Duration.ofSeconds(60));
+        return games.start(ADA, 4, Duration.ofSeconds(60));
     }
 
     @Test
@@ -70,7 +70,7 @@ class GamesInProgressTest {
         byte[] before = Files.readAllBytes(folder.resolve("games.jsonl"));
 
         TestClock clock = new TestClock();
-        games = new GamesInProgress(history, clock, () -> new GameNumber("5174"), true);
+        games = new GamesInProgress(history, clock, numberOfDigits -> new GameNumber("5174"), true);
         Game won = startGame();
         won.submit("5174");
         Game givenUp = startGame();
@@ -90,7 +90,7 @@ class GamesInProgressTest {
     @DisplayName("NG-End.4, D32: in a lesson, an ended game can still be shown for 10 minutes, and not longer")
     void keepsAnEndedLessonGameForAWhile() {
         TestClock clock = new TestClock();
-        games = new GamesInProgress(history, clock, () -> new GameNumber("5174"), true);
+        games = new GamesInProgress(history, clock, numberOfDigits -> new GameNumber("5174"), true);
         Game givenUp = startGame();
         Game abandoned = startGame();
         clock.advanceSeconds(60);

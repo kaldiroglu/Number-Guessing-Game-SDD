@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Supplier;
+import java.util.function.IntFunction;
 
 /**
  * The games that are being played now. An ended game stays here until it is saved in the history. In a
@@ -29,21 +29,21 @@ final class GamesInProgress {
     private final Map<String, Instant> notSaved = new ConcurrentHashMap<>();
     private final GameHistory history;
     private final Clock clock;
-    private final Supplier<GameNumber> secrets;
+    private final IntFunction<GameNumber> secrets;
     /** In a lesson, the host sees every secret, and no game is saved. */
     private final boolean showSecret;
 
-    GamesInProgress(GameHistory history, Clock clock, Supplier<GameNumber> secrets, boolean showSecret) {
+    GamesInProgress(GameHistory history, Clock clock, IntFunction<GameNumber> secrets, boolean showSecret) {
         this.history = history;
         this.clock = clock;
         this.secrets = secrets;
         this.showSecret = showSecret;
     }
 
-    Game start(PlayerName player, Duration timeLimit) {
+    Game start(PlayerName player, int numberOfDigits, Duration timeLimit) {
         // A random id cannot be guessed, so nobody can play in another player's game.
         String id = UUID.randomUUID().toString();
-        GameNumber secret = secrets.get();
+        GameNumber secret = secrets.apply(numberOfDigits);
         Game game = new Game(id, history.knownAs(player), secret, timeLimit, clock, this::save);
         games.put(id, game);
         if (showSecret) {

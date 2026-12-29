@@ -12,6 +12,8 @@ import dev.kaldiroglu.numbergame.game.GameNumber;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Result;
 import dev.kaldiroglu.numbergame.history.GameHistory;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.BindException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -20,7 +22,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,11 +56,23 @@ class GameServerTest {
     private AdminPassword password;
     private GameServer server;
 
+    private static GameNumber secretWith(int numberOfDigits) {
+        return new GameNumber(List.of("52", "517", "5174", "51740").get(numberOfDigits - 2));
+    }
+
     @BeforeEach
     void start() throws Exception {
         history = new GameHistory(folder.resolve("games.jsonl"), warning -> { });
         password = new AdminPassword(folder.resolve("admin.json"));
-        server = new GameServer(FreePort.find(), history, password, clock, () -> new GameNumber("5174"), false);
+        startServer(GameServerTest::secretWith);
+    }
+
+    private void startServer(IntFunction<GameNumber> secrets) {
+        try {
+            server = new GameServer(FreePort.find(), history, password, clock, secrets, false);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
         server.start();
     }
 
@@ -72,7 +88,7 @@ class GameServerTest {
     @DisplayName("NG-Start.1: a game starts with a name and a time limit, and no password")
     void startsAGame() {
         Reply reply = post("/api/games", """
-                {"name": " Ada ", "timeLimitSeconds": 60}""");
+                {"name": " Ada ", "timeLimitSeconds": 60, "numberOfDigits": 4}""");
 
         assertEquals(201, reply.status());
         assertEquals("Ada", reply.body().get("player").asString());
@@ -83,24 +99,29 @@ class GameServerTest {
     @ValueSource(strings = {"10", "600"})
     @DisplayName("NG-Start.4: the time limit can be 10 to 600 seconds")
     void acceptsTheAllowedTimeLimits(String seconds) {
-        assertEquals(201, post("/api/games", "{\"name\":\"Ada\",\"timeLimitSeconds\":" + seconds + "}").status());
+        assertEquals(201, startWithTimeLimit(seconds).status());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"9", "601", "60.5", "\"60\"", "null"})
     @DisplayName("NG-Start.5: any other time limit is refused")
     void refusesOtherTimeLimits(String seconds) {
-        Reply reply = post("/api/games", "{\"name\":\"Ada\",\"timeLimitSeconds\":" + seconds + "}");
+        Reply reply = startWithTimeLimit(seconds);
 
         assertEquals(400, reply.status());
         assertEquals("TIME_LIMIT", reply.error());
+    }
+
+    private Reply startWithTimeLimit(String seconds) {
+        return post("/api/games",
+                "{\"name\":\"Ada\",\"numberOfDigits\":4,\"timeLimitSeconds\":" + seconds + "}");
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "   ", "1234567890123456789012345678901"})
     @DisplayName("NG-Start.2: an empty or too long name is refused")
     void refusesWrongNames(String name) {
-        Reply reply = post("/api/games", "{\"name\":\"" + name + "\",\"timeLimitSeconds\":60}");
+        Reply reply = post("/api/games", "{\"name\":\"" + name + "\",\"timeLimitSeconds\":60,\"numberOfDigits\":4}");
 
         assertEquals(400, reply.status());
         assertEquals("NAME_LENGTH", reply.error());
@@ -111,7 +132,7 @@ class GameServerTest {
     void refusesANameWithTerminalCommands() {
         // JSON writes the invisible character ESC as \\u001b. The rest means: one line up, erase the line.
         Reply reply = post("/api/games", """
-                {"name": "\\u001b[1A\\u001b[2KBob", "timeLimitSeconds": 60}""");
+                {"name": "\\u001b[1A\\u001b[2KBob", "timeLimitSeconds": 60, "numberOfDigits": 4}""");
 
         assertEquals(400, reply.status());
         assertEquals("NAME_LENGTH", reply.error());
@@ -123,7 +144,7 @@ class GameServerTest {
         win(startGame("Ada"));
 
         Reply reply = post("/api/games", """
-                {"name": "ADA", "timeLimitSeconds": 60}""");
+                {"name": "ADA", "timeLimitSeconds": 60, "numberOfDigits": 4}""");
 
         assertEquals("Ada", reply.body().get("player").asString());
     }
@@ -132,7 +153,7 @@ class GameServerTest {
     @DisplayName("NG-Rec.1, NG-Rec.3: a new game comes with both records, or without them if there are none")
     void showsTheRecords() {
         Reply before = post("/api/games", """
-                {"name": "Ada", "timeLimitSeconds": 60}""");
+                {"name": "Ada", "timeLimitSeconds": 60, "numberOfDigits": 4}""");
         assertFalse(before.body().has("yourBest"));
         assertFalse(before.body().has("bestOfAll"));
 
@@ -140,11 +161,87 @@ class GameServerTest {
         clock.advanceSeconds(12);
         win(grace);
         Reply after = post("/api/games", """
-                {"name": "Ada", "timeLimitSeconds": 60}""");
+                {"name": "Ada", "timeLimitSeconds": 60, "numberOfDigits": 4}""");
         assertFalse(after.body().has("yourBest"));
         assertEquals("Grace", after.body().get("bestOfAll").get("player").asString());
         assertEquals(1, after.body().get("bestOfAll").get("tries").asInt());
         assertEquals(12_000, after.body().get("bestOfAll").get("totalMillis").asLong());
+    }
+
+    // ---- The number of digits (version 4)
+
+    @ParameterizedTest(name = "{0} digits")
+    @CsvSource({"2, 52, 51", "3, 517, 518", "4, 5174, 5173", "5, 51740, 51743"})
+    @DisplayName("NG-Start.7, NG-Start.9: a game has the number of digits that the player chose, from start to end")
+    void playsWithTheChosenNumberOfDigits(int numberOfDigits, String secret, String otherGuess) {
+        Reply started = start("Ada", String.valueOf(numberOfDigits));
+        assertEquals(201, started.status());
+        String id = started.body().get("id").asString();
+
+        assertEquals("WRONG_NUMBER_OF_DIGITS", guess(id, secret + "9").error());
+        assertFalse(guess(id, otherGuess).body().has("result"));
+        Reply won = guess(id, secret);
+        assertEquals("WON", won.body().path("result").asString(""));
+        assertEquals(secret, won.body().path("secret").asString(""));
+        assertEquals(2, won.body().path("tries").asInt());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"1", "6", "0", "-4", "4.5", "\"4\"", "null", "true", "4294967300", ""})
+    @DisplayName("NG-Start.9: any other number of digits, or none, is refused, and no game starts")
+    void refusesOtherNumbersOfDigits(String numberOfDigits) {
+        List<Integer> chosenSecrets = new ArrayList<>();
+        server.stop();
+        startServer(digits -> {
+            chosenSecrets.add(digits);
+            return secretWith(4);
+        });
+        Reply reply = start("Ada", numberOfDigits);
+
+        assertEquals(400, reply.status());
+        assertEquals("NUMBER_OF_DIGITS", reply.error());
+        assertEquals(List.of(), chosenSecrets);
+    }
+
+    @Test
+    @DisplayName("NG-Rec.4, NG-Rec.1: a new game comes with the records for its number of digits")
+    void showsTheRecordsForTheChosenNumberOfDigits() {
+        win(startGame("Ada"));
+        String easy = start("Grace", "2").body().get("id").asString();
+        guess(easy, "51");
+        guess(easy, "52");
+
+        JsonNode withTwo = start("Grace", "2").body();
+        assertEquals("Grace", withTwo.path("bestOfAll").path("player").asString(""));
+        assertEquals(2, withTwo.path("yourBest").path("tries").asInt());
+        JsonNode withFour = start("Grace", "4").body();
+        assertEquals("Ada", withFour.path("bestOfAll").path("player").asString(""));
+        assertFalse(withFour.has("yourBest"));
+        JsonNode withFive = start("Grace", "5").body();
+        assertFalse(withFive.has("bestOfAll"));
+        assertFalse(withFive.has("yourBest"));
+    }
+
+    @Test
+    @DisplayName("NG-End.2, NG-Rec.4: the first win with a number of digits is the best one, whatever was won before")
+    void comparesAWinOnlyWithTheSameNumberOfDigits() {
+        win(startGame("Ada"));
+        String id = start("Ada", "5").body().get("id").asString();
+        guess(id, "51743");
+        guess(id, "51740");
+
+        // The page may also ask for the ending later. The answer must be the same.
+        for (Reply reply : List.of(get("/api/games/" + id), guess(id, "51740"))) {
+            assertTrue(reply.body().path("bestSoFar").asBoolean(), reply.text());
+            assertEquals(2, reply.body().path("yourBest").path("tries").asInt());
+            assertEquals(2, reply.body().path("bestOfAll").path("tries").asInt());
+        }
+    }
+
+    /** Asks for a game. The number of digits is written as it is into the JSON; an empty one is left out. */
+    private Reply start(String name, String numberOfDigits) {
+        String choice = numberOfDigits.isEmpty() ? "" : ",\"numberOfDigits\":" + numberOfDigits;
+        return post("/api/games", "{\"name\":\"" + name + "\",\"timeLimitSeconds\":60" + choice + "}");
     }
 
     // ---- Playing
@@ -252,7 +349,7 @@ class GameServerTest {
     @DisplayName("NG-Sec.3: no reply contains the secret or its name before the game has ended")
     void doesNotRevealTheSecret() {
         Reply started = post("/api/games", """
-                {"name": "Ada", "timeLimitSeconds": 60}""");
+                {"name": "Ada", "timeLimitSeconds": 60, "numberOfDigits": 4}""");
         String id = started.body().get("id").asString();
 
         List<Reply> replies = List.of(started, guess(id, "1234"), guess(id, "1123"), guess(id, "4175"),
@@ -292,7 +389,7 @@ class GameServerTest {
     /** Starts the program again, now with the flag. The saved games stay. */
     private void startLesson() throws Exception {
         server.stop();
-        server = new GameServer(FreePort.find(), history, password, clock, () -> new GameNumber("5174"), true);
+        server = new GameServer(FreePort.find(), history, password, clock, GameServerTest::secretWith, true);
         server.start();
     }
 
@@ -318,7 +415,7 @@ class GameServerTest {
     void aLessonDoesNotSendTheSecretToTheBrowser() throws Exception {
         startLesson();
         Reply started = post("/api/games", """
-                {"name": "Ada", "timeLimitSeconds": 60}""");
+                {"name": "Ada", "timeLimitSeconds": 60, "numberOfDigits": 4}""");
         String id = started.body().get("id").asString();
 
         for (Reply reply : List.of(started, guess(id, "1234"), guess(id, "1234"), get("/api/games/" + id))) {
@@ -522,7 +619,7 @@ class GameServerTest {
     @DisplayName("NG-Host.1: a port that is in use is reported")
     void reportsAPortInUse() {
         assertThrows(BindException.class,
-                () -> new GameServer(server.port(), history, password, clock, () -> new GameNumber("5174"), false));
+                () -> new GameServer(server.port(), history, password, clock, GameServerTest::secretWith, false));
     }
 
     @Test
@@ -535,13 +632,13 @@ class GameServerTest {
         assertEquals(400, post("/api/games", "{\"name\":\"" + "a".repeat(20_000) + "\"}").status());
         assertEquals(400, get("/api/history").status());
         assertEquals(201, post("/api/games", """
-                {"name": "Ada", "timeLimitSeconds": 60}""").status());
+                {"name": "Ada", "timeLimitSeconds": 60, "numberOfDigits": 4}""").status());
     }
 
     // ---- Helpers
 
     private String startGame(String name) {
-        return post("/api/games", "{\"name\":\"" + name + "\",\"timeLimitSeconds\":60}")
+        return post("/api/games", "{\"name\":\"" + name + "\",\"timeLimitSeconds\":60,\"numberOfDigits\":4}")
                 .body().get("id").asString();
     }
 
