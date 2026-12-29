@@ -12,15 +12,23 @@ public record GameNumber(String digits) {
     static final int LENGTH = 4;
 
     public GameNumber {
-        problemIn(digits).ifPresent(problem -> {
+        problemIn(digits, LENGTH).ifPresent(problem -> {
             throw new IllegalArgumentException("Not a valid number: " + problem);
         });
     }
 
+    public static boolean isAllowedNumberOfDigits(int number) {
+        return number == LENGTH;
+    }
+
+    public int numberOfDigits() {
+        return LENGTH;
+    }
+
     /** Returns what is wrong with the input, or nothing if it is a valid number. */
-    public static Optional<NumberProblem> problemIn(String input) {
+    public static Optional<NumberProblem> problemIn(String input, int numberOfDigits) {
         if (!input.matches("[0-9]{" + LENGTH + "}")) {
-            return Optional.of(NumberProblem.NOT_FOUR_DIGITS);
+            return Optional.of(NumberProblem.WRONG_NUMBER_OF_DIGITS);
         }
         if (input.startsWith("0")) {
             return Optional.of(NumberProblem.STARTS_WITH_ZERO);
@@ -35,11 +43,11 @@ public record GameNumber(String digits) {
      * Chooses a number at random. Drawing again after an invalid number keeps every valid number
      * equally likely.
      */
-    public static GameNumber random(RandomGenerator random) {
+    public static GameNumber random(RandomGenerator random, int numberOfDigits) {
         String candidate;
         do {
             candidate = String.valueOf(random.nextInt(1000, 10_000));
-        } while (problemIn(candidate).isPresent());
+        } while (problemIn(candidate, numberOfDigits).isPresent());
         return new GameNumber(candidate);
     }
 

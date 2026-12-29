@@ -97,9 +97,9 @@ class GameHistoryTest {
         history.save(game("1", "Ada", Result.WON, 80));
         history.save(game("2", "Grace", Result.WON, 70));
 
-        assertEquals("1", history.bestOf(ADA).orElseThrow().id());
-        assertEquals("2", history.bestOfAll().orElseThrow().id());
-        assertEquals(Optional.empty(), history.bestOf(new PlayerName("Eda")));
+        assertEquals("1", history.bestOf(ADA, 4).orElseThrow().id());
+        assertEquals("2", history.bestOfAll(4).orElseThrow().id());
+        assertEquals(Optional.empty(), history.bestOf(new PlayerName("Eda"), 4));
     }
 
     @Test
@@ -247,15 +247,15 @@ class GameHistoryTest {
     @DisplayName("NG-Del.5: after a deletion the next best game takes the place of a deleted record")
     void findsTheRecordsAgain() {
         GameHistory history = openWithThreeGames();
-        assertEquals("ada-3", history.bestOfAll().orElseThrow().id());
+        assertEquals("ada-3", history.bestOfAll(4).orElseThrow().id());
 
         history.deleteGame("ada-3");
-        assertEquals("ada-5", history.bestOf(ADA).orElseThrow().id());
-        assertEquals("grace-4", history.bestOfAll().orElseThrow().id());
+        assertEquals("ada-5", history.bestOf(ADA, 4).orElseThrow().id());
+        assertEquals("grace-4", history.bestOfAll(4).orElseThrow().id());
 
         history.deleteGame("ada-5");
         history.deleteGame("grace-4");
-        assertEquals(Optional.empty(), history.bestOfAll());
+        assertEquals(Optional.empty(), history.bestOfAll(4));
     }
 
     @Test
@@ -338,6 +338,90 @@ class GameHistoryTest {
         assertEquals(List.of(), idsOf(reopened, ADA));
         assertEquals(50, reopened.gamesOf(GRACE).size());
         assertEquals(List.of(), warnings);
+    }
+
+    // ---- The number of digits (version 4)
+
+    @Test
+    @DisplayName("NG-His.2, NG-Start.7: games with 2, 3, 4 and 5 digits are complete after a new start")
+    void keepsGamesWithEveryNumberOfDigits() {
+        List<FinishedGame> games = List.of(wonWith("52", "Ada"), wonWith("517", "Ada"), wonWith("5174", "Ada"),
+                wonWith("51740", "Ada"));
+        GameHistory history = open();
+        games.forEach(history::save);
+
+        assertEquals(games.reversed(), open().gamesOf(ADA));
+        assertEquals(List.of(), warnings);
+    }
+
+    @Test
+    @DisplayName("NG-Rec.1, NG-Rec.4: a win with 2 digits changes no record with 4 digits, and there is none with 5")
+    void keepsTheRecordsApart() {
+        GameHistory history = open();
+        history.save(wonGame("ada-5", "Ada", 5));
+        history.save(wonGame("grace-4", "Grace", 4));
+        history.save(wonWith("52", "Ada"));
+
+        for (GameHistory each : List.of(history, open())) {
+            assertEquals("ada-5", each.bestOf(ADA, 4).orElseThrow().id());
+            assertEquals("grace-4", each.bestOfAll(4).orElseThrow().id());
+            assertEquals("Ada-52", each.bestOf(ADA, 2).orElseThrow().id());
+            assertEquals("Ada-52", each.bestOfAll(2).orElseThrow().id());
+            assertEquals(Optional.empty(), each.bestOf(GRACE, 2));
+            assertEquals(Optional.empty(), each.bestOfAll(5));
+        }
+    }
+
+    @Test
+    @DisplayName("NG-Del.5, NG-Rec.4: after the only win with 2 digits is deleted, the record with 4 digits stays")
+    void deletesTheRecordOfOneNumberOfDigits() {
+        GameHistory history = open();
+        history.save(wonGame("ada-5", "Ada", 5));
+        history.save(wonWith("52", "Ada"));
+
+        history.deleteGame("Ada-52");
+
+        assertEquals(Optional.empty(), history.bestOfAll(2));
+        assertEquals("ada-5", history.bestOfAll(4).orElseThrow().id());
+    }
+
+    @Test
+    @DisplayName("NG-Rec.4: a game saved by version 3 is read as before and counts for 4 digits")
+    void readsAGameOfVersion3() throws IOException {
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, """
+                {"id":"old","player":"Ada","date":"2026-12-28","secret":"5174","result":"WON","totalMillis":74000,\
+                "turns":[{"guess":"1234","inPlace":1,"misplaced":1,"millis":43000},\
+                {"guess":"5174","inPlace":4,"misplaced":0,"millis":31000}]}
+                """);
+
+        GameHistory history = open();
+
+        assertEquals(List.of(), warnings);
+        assertEquals("old", history.bestOf(ADA, 4).orElseThrow().id());
+        assertEquals(2, history.bestOfAll(4).orElseThrow().tries());
+        assertEquals(Optional.empty(), history.bestOfAll(2));
+    }
+
+    @Test
+    @DisplayName("NG-His.2: a line in which a guess and the secret have different numbers of digits is skipped")
+    void skipsAGameWithDifferentNumbersOfDigits() throws IOException {
+        GameHistory history = open();
+        history.save(game("1", "Ada", Result.WON, 80));
+        history.save(game("2", "Ada", Result.WON, 80));
+        Files.writeString(file, Files.readString(file).replaceFirst("\"guess\":\"6890\"", "\"guess\":\"68\""));
+
+        assertEquals(List.of("2"), idsOf(open(), ADA));
+        assertEquals(1, warnings.size());
+        assertTrue(warnings.getFirst().contains("line 1"), warnings.getFirst());
+    }
+
+    /** A game won with the first guess. Its id is made from the player and the secret, for example Ada-52. */
+    private static FinishedGame wonWith(String secret, String player) {
+        GameNumber number = new GameNumber(secret);
+        return new FinishedGame(player + "-" + secret, new PlayerName(player), LocalDate.of(2026, 12, 29), number,
+                Result.WON, Duration.ofSeconds(9),
+                List.of(new Turn(number, new Answer(secret.length(), 0), Duration.ofSeconds(9))));
     }
 
     private Path newFile() {

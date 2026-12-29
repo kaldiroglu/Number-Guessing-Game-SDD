@@ -223,4 +223,37 @@ class GameTest {
         assertEquals(Result.WON, saved.getFirst().result());
         assertTrue(game.turns().size() == 1);
     }
+
+    // ---- The number of digits (version 4)
+
+    private Game gameWith(String secret) {
+        return new Game("game-2", new PlayerName("Ada"), new GameNumber(secret), Duration.ofSeconds(60), clock,
+                saved::add);
+    }
+
+    @ParameterizedTest(name = "secret {0}, guess {1} wins")
+    @CsvSource({"52, 25, +2", "517, 547, +3", "5174, 5170, +4", "51740, 51746, +5"})
+    @DisplayName("NG-End.1: with every number of digits, only the secret itself wins")
+    void winsWithEveryNumberOfDigits(String secret, String otherGuess, String winningAnswer) {
+        Game played = gameWith(secret);
+
+        played.submit(otherGuess);
+        assertEquals(Optional.empty(), played.finished());
+
+        played.submit(secret);
+        assertEquals(Result.WON, played.finished().orElseThrow().result());
+        assertEquals(winningAnswer, played.turns().getLast().answer().toString());
+        assertEquals(secret.length(), played.finished().orElseThrow().numberOfDigits());
+        assertEquals(1, saved.size());
+    }
+
+    @ParameterizedTest(name = "secret {0}, guess {1}")
+    @CsvSource({"52, 5174", "52, 5", "517, 5174", "5174, 517", "5174, 51740", "51740, 5174", "51740, 52"})
+    @DisplayName("NG-Gue.1, NG-Gue.2: a guess with another number of digits than the secret is refused and is not a try")
+    void refusesAnotherNumberOfDigits(String secret, String guess) {
+        Game played = gameWith(secret);
+
+        assertEquals(new GuessOutcome.Refused(NumberProblem.WRONG_NUMBER_OF_DIGITS), played.submit(guess));
+        assertEquals(List.of(), played.turns());
+    }
 }

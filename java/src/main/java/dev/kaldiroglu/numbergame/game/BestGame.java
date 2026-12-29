@@ -17,7 +17,7 @@ public final class BestGame {
      * @param games from the earliest to the latest. If two games are equally good, min() keeps the
      *     first one it meets, so the earlier game keeps the record.
      */
-    public static Optional<FinishedGame> of(List<FinishedGame> games) {
+    public static Optional<FinishedGame> of(List<FinishedGame> games, int numberOfDigits) {
         return games.stream().filter(game -> game.result() == Result.WON).min(BEST_FIRST);
     }
 }

@@ -168,12 +168,12 @@ public final class GameHistory {
         return earliestFirst(player).stream().findFirst().map(FinishedGame::player).orElse(player);
     }
 
-    public synchronized Optional<FinishedGame> bestOf(PlayerName player) {
-        return BestGame.of(earliestFirst(player));
+    public synchronized Optional<FinishedGame> bestOf(PlayerName player, int numberOfDigits) {
+        return BestGame.of(earliestFirst(player), numberOfDigits);
     }
 
-    public synchronized Optional<FinishedGame> bestOfAll() {
-        return BestGame.of(games);
+    public synchronized Optional<FinishedGame> bestOfAll(int numberOfDigits) {
+        return BestGame.of(games, numberOfDigits);
     }
 
     private List<FinishedGame> earliestFirst(PlayerName player) {

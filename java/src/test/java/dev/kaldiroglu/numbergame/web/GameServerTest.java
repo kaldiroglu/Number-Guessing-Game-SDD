@@ -162,7 +162,7 @@ class GameServerTest {
     }
 
     @ParameterizedTest(name = "{0} gives {1}")
-    @CsvSource({"123, NOT_FOUR_DIGITS", "0123, STARTS_WITH_ZERO", "1123, REPEATED_DIGIT"})
+    @CsvSource({"123, WRONG_NUMBER_OF_DIGITS", "0123, STARTS_WITH_ZERO", "1123, REPEATED_DIGIT"})
     @DisplayName("NG-Gue.2: an invalid guess is explained and does not count")
     void explainsInvalidGuesses(String input, String expected) {
         String id = startGame("Ada");

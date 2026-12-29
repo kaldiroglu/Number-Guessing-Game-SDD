@@ -69,7 +69,7 @@ public final class Game {
 
         Instant now = clock.instant();
         lastGuessAt = now;
-        Optional<NumberProblem> problem = GameNumber.problemIn(input);
+        Optional<NumberProblem> problem = GameNumber.problemIn(input, secret.numberOfDigits());
         if (problem.isPresent()) {
             return new GuessOutcome.Refused(problem.get());
         }

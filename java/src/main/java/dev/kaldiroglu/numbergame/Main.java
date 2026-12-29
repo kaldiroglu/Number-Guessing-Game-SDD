@@ -46,7 +46,7 @@ public final class Main {
         GameServer server;
         try {
             server = new GameServer(options.port(), history, password, Clock.systemDefaultZone(),
-                    () -> GameNumber.random(random), options.showSecret());
+                    () -> GameNumber.random(random, 4), options.showSecret());
         } catch (BindException e) {
             stopWith(StartMessage.portInUse(options.port()));
             return;

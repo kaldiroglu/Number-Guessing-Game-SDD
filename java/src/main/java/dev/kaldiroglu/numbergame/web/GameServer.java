@@ -179,8 +179,8 @@ public final class GameServer {
         if (!seconds.isInt() || seconds.asInt() < MIN_TIME_LIMIT || seconds.asInt() > MAX_TIME_LIMIT) {
             throw RequestProblem.badRequest("TIME_LIMIT");
         }
-        Replies.BestView yourBest = Replies.BestView.of(history.bestOf(player));
-        Replies.BestView bestOfAll = Replies.BestView.of(history.bestOfAll());
+        Replies.BestView yourBest = Replies.BestView.of(history.bestOf(player, 4));
+        Replies.BestView bestOfAll = Replies.BestView.of(history.bestOfAll(4));
         Game game = games.start(player, Duration.ofSeconds(seconds.asInt()));
         return new Reply(201,
                 new Replies.StartedView(game.id(), game.player().text(), yourBest, bestOfAll));
@@ -223,10 +223,10 @@ public final class GameServer {
     }
 
     private Replies.GameView viewOf(FinishedGame game) {
-        Optional<FinishedGame> yourBest = history.bestOf(game.player());
+        Optional<FinishedGame> yourBest = history.bestOf(game.player(), 4);
         boolean bestSoFar = yourBest.filter(best -> best.id().equals(game.id())).isPresent();
         return Replies.GameView.ended(game, bestSoFar, Replies.BestView.of(yourBest),
-                Replies.BestView.of(history.bestOfAll()));
+                Replies.BestView.of(history.bestOfAll(4)));
     }
 
     // ---- Use case 2: see my history

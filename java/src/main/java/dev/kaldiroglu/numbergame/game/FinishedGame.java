@@ -21,4 +21,8 @@ public record FinishedGame(
     public int tries() {
         return turns.size();
     }
+
+    public int numberOfDigits() {
+        return secret.numberOfDigits();
+    }
 }

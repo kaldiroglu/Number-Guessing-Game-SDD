@@ -59,7 +59,7 @@
   "deleteThisPlayer": "Delete {player} and all saved games ({count})?",
   "cannotBeUndone": "This cannot be undone.",
   "cancel": "Cancel",
-  "problem.NOT_FOUR_DIGITS": "Enter exactly 4 digits.",
+  "problem.WRONG_NUMBER_OF_DIGITS": "Enter exactly 4 digits.",
   "problem.STARTS_WITH_ZERO": "The number cannot start with 0.",
   "problem.REPEATED_DIGIT": "All 4 digits must be different.",
   "problem.SAME_AS_LAST_GUESS": "This is the same as your last guess. Change at least one digit.",
