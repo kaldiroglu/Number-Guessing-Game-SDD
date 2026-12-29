@@ -48,6 +48,7 @@ const V2 = "3cf38f0"; // the commit with which the author accepted version 2
 const V3 = "b5c857d"; // version 3 before the author's check
 const V3B = "7437516"; // version 3 with the change that the author asked for
 const V3C = "0cec1ef"; // version 3 after the corrections of review 2
+const V4 = "11d30d8"; // version 4 before the author's check
 /** Records that this text is on the current slide and must be found in the source file, now or in the commit "at". */
 function fact(text, source, at) {
   claims.push({ slide: page, text, source, at });
@@ -100,8 +101,8 @@ const [INTENT, SPEC, PLAN, PLAN2, REVIEW, REVIEW1, README, MSG] = ["intent/inten
 const REVIEW2 = "review/review-2.md";
 const [INTENT3, INTENT4, PLAN3, PLAN4, BROWSER, RUNS3] = ["intent/intent-3-enter-digits-in-any-order.md", "intent/intent-4-show-the-secret-to-learners.md", "java/plan/plan-3-enter-digits-in-any-order.md", "java/plan/plan-4-show-the-secret-to-learners.md", "java/src/test/browser/check-pages.mjs", "slides/source/evidence/test-runs.txt"];
 
-const [S0, S1, S2, S3, S4, SV, S6, SV3, S5] = ["Starting point", "Stage 1: Plan", "Stage 2: Design", "Stage 3: Build", "Stage 4: Test", "Version 2", "Stage 5: Deploy", "Version 3", "Summary"];
-[S0, S1, S2, S3, S4, SV, S6, SV3, S5].forEach((title) => pres.addSection({ title }));
+const [S0, S1, S2, S3, S4, SV, S6, SV3, SV4, S5] = ["Starting point", "Stage 1: Plan", "Stage 2: Design", "Stage 3: Build", "Stage 4: Test", "Version 2", "Stage 5: Deploy", "Version 3", "Version 4", "Summary"];
+[S0, S1, S2, S3, S4, SV, S6, SV3, SV4, S5].forEach((title) => pres.addSection({ title }));
 
 page++;
 {
@@ -111,9 +112,9 @@ page++;
   s.addText([
     { text: "An example of spec-driven development with Claude Code,", options: { breakLine: true } },
     { text: "following Anthropic's AI-native SDLC playbook", options: { breakLine: true, paraSpaceAfter: 14 } },
-    { text: "Akin Kaldiroglu, 2026-12-28", options: { fontSize: 16 } },
+    { text: "Akin Kaldiroglu, 2026-12-29", options: { fontSize: 16 } },
   ], { placeholder: "body" });
-  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 49), which was reviewed too. Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
+  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 49), which was reviewed too. In version 4, the player chooses the number of digits (pages 50 to 54). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
 }
 {
   const s = slide(S0, S0, "Three terms used in this lesson", "The playbook itself does not use the term spec-driven development. It speaks of an AI-native SDLC. The two fit together: the playbook describes all stages of the life cycle, and the spec is the file that the later stages are checked against.");
@@ -840,17 +841,106 @@ page++;
   ["without the flag, the secret is printed in other words", "with the flag, the warning at the start is missing", "after the fourth place, the first empty one is not chosen", "a new game starts with the digits of the last one", "the mark always stays on the first place", "the places are yellow with black digits"].forEach((t) => claims.push({ slide: page, text: `${t} => NOTICED`, source: M, hidden: true }));
 }
 
+// ---- Version 4
+const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "java/plan/plan-5-choose-the-number-of-digits.md"];
+{
+  const s = slide(SV4, "Version 4: Plan", "The fifth intent: the player chooses the number of digits",
+    "Open intent/intent-5-choose-the-number-of-digits.md. The request was a question: 'What do you think?' So Claude first gave an opinion and measured something, before it wrote the intent.\n\nThe measurement: a small program plays against itself. It remembers every answer and guesses only numbers that are still possible. A person usually needs more tries. The question behind it was whether 2 digits are really easier. They are, but not because of fewer tries: with 2 digits, an answer also tells the player less.\n\nThis led to a decision. Somebody could think that a win with 2 digits is always quicker and should therefore not count. Instead, each number of digits has its own records.\n\nClaude proposed a separate page with pictures for children who cannot read yet, and left it out of this version. The author made clear that 2 digits belong to version 4.\n\nAsk the class: which other fixed number in their own project might somebody want to change one day?");
+  panel(s, 0.6, 1.65, 12.1, 1.15);
+  text(s, [{ text: "The author asked: ", options: { bold: true, color: GREEN } }, { text: "“" + fact("What if I want to make the number of digits in the secret configurable, starting with 2 up to 5 digits. For 2 digits, it might be fun for kids", MSG) + " …”" }], 0.9, 1.65, 11.5, 1.15, { fontSize: 17, valign: "middle" });
+  text(s, "How difficult is each number of digits?", 0.6, 3.1, 5.9, 0.4, { bold: true, fontSize: 18 });
+  const levels = [["2", "81", "about 5"], ["3", "648", "about 5"], ["4", "4,536", "about 5"], ["5", "27,216", "about 6"]];
+  table(s, ["Digits", "Secrets", "Average tries of a program"], levels, 0.6, 3.55, 5.9, [0.9, 1.9, 3.1], { fontSize: 16, rowH: [0.4, 0.42, 0.42, 0.42, 0.42], columns: { 0: { bold: true, color: GREEN } } });
+  levels.forEach((row) => claims.push({ slide: page, text: `| ${row.join(" | ")} |`, source: INTENT5, hidden: true }));
+  text(s, "Decisions in the intent", 7.0, 3.1, 5.7, 0.4, { bold: true, fontSize: 18 });
+  text(s, bullets(["The choice is 2, 3, 4 or 5. It is 4 if the player changes nothing.", "Each number of digits has its own records.", "The next game starts with the last choice, as long as the page stays open."]), 7.0, 3.55, 5.7, 2.2, { fontSize: 16 });
+  ["the player chooses how many digits the secret has: 2, 3, 4 or 5.", "It is 4 if the player changes nothing.", "Each number of digits has its own records.", "**The last choice,** as long as the page stays open.", "Fewer digits do not mean fewer tries, because each answer also tells the player less."].forEach((q) => claims.push({ slide: page, text: q, source: INTENT5, hidden: true }));
+  text(s, "Fewer digits do not mean fewer tries. The player has less to remember and to combine.", 0.6, 6.15, 12.1, 0.45, { fontSize: 20, bold: true, color: C.text2 });
+}
+{
+  const s = slide(SV4, "Version 4: Design", "spec.md, version 4: what changes when 4 is no longer fixed",
+    "Open spec/spec.md and search for 'What is new in version 4'. A new choice on one page changed eight requirements in three groups: the secret, the guess, and the records.\n\nThe last row is the least visible one. The games that were already saved do not say how many digits they have. They do not have to, because the saved secret shows it. So the format of the file stays as it was, and old and new games can be in the same file.\n\nThere is one cost, and the author accepted it (concern 7): if the host goes back to version 3, that program skips the games with 2, 3 or 5 digits. They stay in the file.\n\nThe words in the first three rows are from the spec and from the texts of the pages. Versions 1 and 2 had the same rule for these parts.");
+  table(s, ["Part of the game", "Version 3", "Version 4", "Source"], [
+    ["The secret", "4 digits", "2, 3, 4 or 5 digits, chosen before the game", "NG-Start.7 (*)"],
+    ["The answer that wins", "+4", "+2, +3, +4 or +5", "NG-End.1"],
+    ["The message about a repeated digit", fact("All 4 digits must be different.", SPEC, V3C), fact("All digits must be different.", SPEC, V4), "D34 *"],
+    ["The records", "for all games together", "for each number of digits", "NG-Rec.4 *"],
+    ["The file with the saved games", "does not name the number of digits", "the same format: the saved secret shows it", "D35 *"],
+  ], 0.6, 1.65, 12.1, [3.4, 3.4, 3.7, 1.6], { fontSize: 15, rowH: [0.4, 0.58, 0.58, 0.58, 0.58, 0.58], columns: { 0: { bold: true }, 2: { bold: true, color: GREEN } } });
+  ["the player shall be able to choose the number of digits: 2, 3, 4 or 5.", "Each number of digits shall have its own records.", "The number of digits is not saved separately. The saved secret shows it."].forEach((q) => claims.push({ slide: page, text: q, source: SPEC, at: V4, hidden: true }));
+  [["63", "requirements unchanged"], ["8", "requirements changed"], ["5", "requirements added"], ["76", "requirements in version 4"]].forEach(([n, label], i) => {
+    text(s, n, 0.6 + i * 3.05, 5.5, 1.1, 0.95, { fontSize: 44, bold: true, color: C.text2, valign: "middle" });
+    text(s, label, 1.7 + i * 3.05, 5.5, 1.8, 0.95, { fontSize: 15, valign: "middle" });
+  });
+  claims.push({ slide: page, unchanged: 63, changed: 8, added: 5, from: V3C, to: V4 }, { slide: page, counts: { none: 17, "(*)": 14, "*": 45 }, at: V4 });
+}
+{
+  const s = slide(SV4, "Version 4: Build", "The tests of the rules, reviewed before the code",
+    "Show it live: git show 6ee2e82 contains the tests and empty methods, and git show 597c275 contains the code.\n\nThe rules and the records are a risky step, so the rule from page 39 applies. The server and the page are not in the list of risky steps. Claude wrote their tests first too, but the author sees them together with the code.\n\nThe three test cases are from the plan. Look at the second one: a fixed 4 that somebody forgets could let a player win with +4 in a game with 5 digits.\n\nAfter the review, one test was added. Page 54 shows why. No accepted test was changed, and this is checked with git: between the two commits, no line of a test was removed.\n\nThe 2 failed tests waited for the pages: one checks that every requirement has a test, the other one that every text of the spec is on a page.");
+  const steps = [["19:37", "6ee2e82", "Version 4, step 2: failing tests for the number of digits, for the author's review", "237", "40"], ["21:27", "597c275", "Version 4, step 2: the rules and the records work with 2 to 5 digits", "238", "2"],
+    ["21:29", "81080c8", "Version 4, step 3: the server starts games with 2 to 5 digits", "255", "2"], ["21:32", "11d30d8", "Version 4, step 4: the page offers 2, 3, 4 or 5 digits", "255", "0"]];
+  table(s, ["Time", "Commit", "Message", "Tests", "Failed"], steps.map(([t, h, m, run, failed], i) => [t, { text: h, options: { fontFace: CODE } }, m.replace("Version 4, ", ""), run, { text: failed, options: { bold: true, color: i ? GRAY : RED } }]), 0.6, 1.65, 12.1, [0.9, 1.4, 8.1, 0.8, 0.9], { fontSize: 15, rowH: [0.4, 0.48, 0.48, 0.48, 0.48], columns: { 0: { bold: true, color: GREEN } } });
+  steps.forEach(([time, hash, subject]) => claims.push({ slide: page, commit: { time: "12-29 " + time, hash, subject } }));
+  ["step 2, only the tests: Tests run: 237, Failures: 23, Errors: 17", "step 2, with the code: Tests run: 238, Failures: 2, Errors: 0", "step 3, with the code: Tests run: 255, Failures: 2, Errors: 0", "step 4, with the pages: Tests run: 255, Failures: 0, Errors: 0"].forEach((q) => claims.push({ slide: page, text: "Version 4, " + q, source: RUNS3, hidden: true }));
+  claims.push({ slide: page, only_added_tests: ["6ee2e82", "597c275"], added: 1 });
+  text(s, "Three of the test cases that the author accepted", 0.6, 4.2, 12.1, 0.4, { bold: true, fontSize: 18 });
+  table(s, ["About", "Test case, from the plan"], [
+    ["Secrets", "W" + fact("ith 2, 3, 4 and 5 digits, exactly 81, 648, 4,536 and 27,216 different secrets occur, and none is favored.", PLAN5)],
+    ["A win", fact("With 3 digits, +2 is not a win. With 5 digits, +4 is not a win.", PLAN5)],
+    ["Records", "A" + fact(" win with 2 digits and 1 try does not change the records with 4 digits, for one player and for all players.", PLAN5)],
+  ], 0.6, 4.65, 12.1, [1.4, 10.7], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, "After the review, one test was added. No accepted test was changed.", 0.6, 6.45, 12.1, 0.4, { fontSize: 20, bold: true, color: C.text2 });
+}
+{
+  const s = slide(SV4, "Version 4: Build", "The game with 2 and with 5 digits",
+    "Show it live: play one game with 2 digits together with the class. Then let the class guess how long a game with 5 digits takes.\n\nThe pictures were taken by the browser test. The two on the right come from a simulated phone with a screen that is 360 pixels wide. Five places just fit next to each other, and a requirement says so (NG-Gue.14).\n\nCompare page 42: the places look the same as in version 3. Only their number changes.\n\nThe four buttons on the start page are also a decision (D36): the player sees all choices and cannot enter a wrong one, and a child can choose without typing.");
+  const framed = (file, alt, x, y, w, h, caption) => {
+    text(s, caption, x, y, w, 0.35, { bold: true, fontSize: 15 });
+    picture(s, file, alt, x, y + 0.4, w, h);
+    s.addShape(pres.ShapeType.rect, { x, y: y + 0.4, w, h, fill: { color: C.background1, transparency: 100 }, line: { color: LINE, width: 1 }, objectName: named("Frame") });
+  };
+  framed("16-start-with-digits.png", "Start page with the name, four buttons for 2, 3, 4 and 5 digits, of which 4 is chosen, and the time limit", 0.6, 1.6, 3.3, 3.3 * 870 / 1344, "The choice, with 4 at first");
+  framed("15-two-digits.png", "The game page with two places, the title Records with 2 digits, and the message All digits must be different", 0.6, 4.35, 3.3, 3.3 * 870 / 1344, "A game with 2 digits");
+  framed("17-five-digits-phone.png", "The game page on a phone with the five places 5, 1, 7, 4 and 0 next to each other", 4.4, 1.6, 2.75, 2.75 * 1130 / 720, "5 digits on a phone");
+  framed("18-five-digits-won-phone.png", "The end of a won game on a phone: five green digits and the message about the best game with 5 digits", 7.6, 1.6, 2.4, 2.4 * 1380 / 720, "A win with 5 digits");
+  text(s, "The same everywhere", 10.4, 1.6, 2.3, 0.35, { bold: true, fontSize: 15, color: GREEN });
+  text(s, bullets(["as many places as digits", "the title names the number of digits of the records", "so does a message such as “Enter exactly 2 digits.”"]), 10.4, 2.05, 2.3, 3.6, { fontSize: 15 });
+  claims.push({ slide: page, text: "Enter exactly 2 digits.", source: SPEC, at: V4 });
+  claims.push({ slide: page, text: "Records with 2 digits", source: BROWSER, at: V4, hidden: true });
+  claims.push({ slide: page, text: "five places are next to each other on a screen that is 360 pixels wide", source: BROWSER, at: V4, hidden: true });
+}
+{
+  const s = slide(SV4, "Version 4: Test", "Deliberate mistakes: 35 of 37 noticed, two tests added",
+    "All 37 mistakes are at the end of slides/source/evidence/deliberate-mistakes.txt. Most of them leave a fixed 4 in one place. This was the main risk in the plan.\n\nThe second one is worth a discussion. The spec says that 4 is chosen when the page is opened. The first check loaded the page again and found 4, so it passed. But Chrome never brings back an old choice in that case. The check would have passed with the mistake too. Chrome does bring the choice back when the player uses the Back button. The new check does this.\n\nThe first one: with 0 digits, no number is ever valid, so the search goes on forever. The page and the server never ask for this. The check stays in the rules, because another programmer could.\n\nThe author's five saved games were copied and read with version 4. Every guess, answer and time is the same as before.\n\nThree things are still open: the author has not tried version 4 yet, nobody has tried it on a real phone, and no child has played it.");
+  [["255", "Java tests passed"], ["128", "browser checks passed"], ["76", "of 76 requirements have a test"]].forEach(([n, label], i) => {
+    text(s, n, 0.6 + i * 4.1, 1.6, 3.9, 0.95, { fontSize: 54, bold: true, color: C.text2, valign: "middle" });
+    text(s, label, 0.6 + i * 4.1, 2.6, 3.9, 0.4, { fontSize: 16 });
+  });
+  claims.push({ slide: page, text: "Version 4, step 4, with the pages: Tests run: 255, Failures: 0", source: RUNS3, hidden: true }, { slide: page, text: "Browser checks of version 4: 128 ok, 0 failed", source: RUNS3, hidden: true }, { slide: page, coverage: 76, at: V4 }, { slide: page, mistakes4: [37, 2] });
+  const M = "slides/source/evidence/deliberate-mistakes.txt";
+  table(s, ["Mistake that no test noticed at first", "Why it was not noticed", "The test that was added"], [
+    ["No check for a secret with 0 digits", "With 1 or 6 digits, another check also refuses. With 0, the search never ends.", "A secret with 0 digits is refused at once."],
+    ["The Back button brings back an old choice", "The first check loaded the page again. Chrome never restores the choice then.", "The check also uses the Back button."],
+  ], 0.6, 3.3, 12.1, [3.7, 4.9, 3.5], { fontSize: 15, rowH: [0.4, 0.75, 0.75], columns: { 0: { bold: true }, 2: { color: GREEN, bold: true } } });
+  ["now by GameNumberTest.doesNotSearchForeverForASecretWithoutDigits", "the browser's Back button brings back an old choice => NOT NOTICED at first; now by the browser test"].forEach((q) => claims.push({ slide: page, text: q, source: M, hidden: true }));
+  claims.push({ slide: page, text: "also when the player comes back with the browser's Back button", source: BROWSER, hidden: true });
+  text(s, "A check that cannot fail does not check anything.", 0.6, 5.4, 12.1, 0.45, { fontSize: 20, bold: true, color: C.text2 });
+  panel(s, 0.6, 5.98, 12.1, 0.8);
+  text(s, [{ text: "The saved games: ", options: { bold: true, color: GREEN } }, { text: "version 4 read a copy of the author's 5 saved games. All 5 are unchanged and count for 4 digits." }], 0.9, 5.98, 11.5, 0.8, { fontSize: 16, valign: "middle" });
+  claims.push({ slide: page, text: "A copy of the author's 5 real saved games, read with version 4: games 5, equal 5, warnings 0; all count for 4 digits.", source: RUNS3, hidden: true });
+}
+
 // ---- Summary
 {
   const s = slide(S5, S5, "The git history shows who approved what, and when",
-    "Show it live: git log --reverse --oneline. This page shows only the moments when the author accepted something. The build steps are between them.\n\nVersions 1, 2 and 3 have the same pattern: intent, spec, plan, steps. The long time before the first plan was the author's reading and questions, not Claude's work.\n\nThe mistakes on page 18 are not in this list, because those commits were removed.\n\nA tag is a name for one commit. Nobody remembers b5f74f8, but everybody can say v2.0. A tag marks not only the code, but also the intents, the spec, the plans, the tests and the review of that moment. Show it live: git show v3.0 --stat, and git log --oneline v2.0..v3.0 for everything that version 3 added. A commit cannot contain its own ID, so the deck inside v3.0 does not show the tag v3.0. It was added to this page in a later commit.");
+    "Show it live: git log --reverse --oneline. This page shows only the moments when the author accepted something. The build steps are between them.\n\nAll versions have the same pattern: intent, spec, plan, steps. The long time before the first plan was the author's reading and questions, not Claude's work.\n\nThe mistakes on page 18 are not in this list, because those commits were removed.\n\nA tag is a name for one commit. Nobody remembers b5f74f8, but everybody can say v2.0. A tag marks not only the code, but also the intents, the spec, the plans, the tests and the review of that moment. Show it live: git show v3.0 --stat, and git log --oneline v2.0..v3.0 for everything that version 3 added. A commit cannot contain its own ID, so the deck inside v3.0 does not show the tag v3.0. It was added to this page in a later commit.");
   const commits = [["12-27 01:05", "e752d94", "Stage 1: accept the intent for the Number Guessing Game"], ["12-27 01:24", "30482df", "Stage 2: accept the specification for the Number Guessing Game"], ["12-27 16:58", "4ddde13", "Stage 3: accept the plan and the design diagrams for the Java version"],
    
     ["12-28 11:20", "3129b9d", "Intent 2: accept that the admin can delete saved games"], ["12-28 12:04", "1d45964", "Stage 2, version 2: accept the requirements for deleting saved games"], ["12-28 12:09", "2a4f55b", "Stage 3, version 2: accept the plan and the diagrams for deleting saved games"],
-    ["12-28 14:48", "b5f74f8", "Stage 5: the author accepts the game for release"], ["12-28 16:45", "6b807ce", "Stage 3, version 3: accept the plans and the diagrams"], ["12-28 19:17", "009d190", "Stage 4, version 3: the author accepts version 3"], ["12-28 23:28", "59f86c1", "Stage 5, version 3: the author accepts version 3 for release"]];
+    ["12-28 14:48", "b5f74f8", "Stage 5: the author accepts the game for release"], ["12-28 16:45", "6b807ce", "Stage 3, version 3: accept the plans and the diagrams"], ["12-28 19:17", "009d190", "Stage 4, version 3: the author accepts version 3"], ["12-28 23:28", "59f86c1", "Stage 5, version 3: the author accepts version 3 for release"], ["12-29 19:32", "d28b674", "Stage 3, version 4: accept the plan and the diagrams for choosing the number of digits"]];
   commits.forEach(([time, hash, subject]) => claims.push({ slide: page, commit: { time, hash, subject } }));
-  table(s, ["Time", "Commit", "Message"], commits.map(([t, h, m]) => [t, { text: h, options: { fontFace: CODE } }, m]), 0.6, 1.65, 12.1, [1.7, 1.6, 8.8], { fontSize: 15, rowH: [0.4, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44, 0.44], columns: { 0: { bold: true, color: GREEN } } });
-  text(s, [{ text: "Tags", options: { bold: true, color: GREEN } }, { text: " are names for commits. v2.0 is b5f74f8 and v3.0 is 59f86c1: the versions accepted for release. Other commits are left out." }], 0.6, 6.5, 12.1, 0.32, { fontSize: 14 });
+  table(s, ["Time", "Commit", "Message"], commits.map(([t, h, m]) => [t, { text: h, options: { fontFace: CODE } }, m]), 0.6, 1.65, 12.1, [1.7, 1.6, 8.8], { fontSize: 15, rowH: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, [{ text: "Tags", options: { bold: true, color: GREEN } }, { text: " are names for commits. v2.0 is b5f74f8 and v3.0 is 59f86c1: the versions accepted for release. Other commits are left out." }], 0.6, 6.6, 12.1, 0.32, { fontSize: 14 });
   claims.push({ slide: page, tag: { name: "v2.0", hash: "b5f74f8" } }, { slide: page, tag: { name: "v3.0", hash: "59f86c1" } });
 }
 {
@@ -864,14 +954,15 @@ page++;
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0."]), 0.6, 5.6, 12.1, 1.2, { fontSize: 16 });
+  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: built and tested by Claude on 2026-12-29 (pages 50 to 54). The author has not tried it yet."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
+  claims.push({ slide: page, text: "all tests pass; the author has not tried it yet", source: README, hidden: true });
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "the author asked for one change after trying it; accepted by the author 2026-12-28 |", source: README, hidden: true }, { slide: page, text: "yup, I tried it, I accept version 3", source: MSG, hidden: true }, { slide: page, text: "about the release of version 3 with the tag v3.0", source: MSG, hidden: true }, { slide: page, text: "all findings corrected or accepted; accepted for release by the author 2026-12-28", source: README, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
-  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "four requests, one file for each", "9, 26, 40, 46"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30, 41, 46, 49"], ["java/plan/", "four plans: order of work, risks and proof", "16, 17, 31, 43"],
-    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"], ["review/review-2.md", "the same for version 3", "47-49"]];
+  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "five requests, one file for each", "9, 26, 40, 46, 50"], ["spec/spec.md", "sections 2, 3, 6 and 9: requirements, examples, concerns, gaps", "10-15, 28-30, 41, 46, 49, 51"], ["java/plan/", "five plans: order of work, risks and proof", "16, 17, 31, 43, 52"],
+    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48"], ["java/design/README.md", "all ten diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48"], ["review/review-1.md", "the findings, the decisions and the corrections", "36-38"], ["review/review-2.md", "the same for version 3", "47-49"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
   table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.3, 6.0, 2.8], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42] });
 }

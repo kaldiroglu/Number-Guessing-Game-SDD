@@ -1584,6 +1584,262 @@
  },
  {
   "slide": 50,
+  "text": "What if I want to make the number of digits in the secret configurable, starting with 2 up to 5 digits. For 2 digits, it might be fun for kids",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 50,
+  "text": "| 2 | 81 | about 5 |",
+  "source": "intent/intent-5-choose-the-number-of-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 50,
+  "text": "| 3 | 648 | about 5 |",
+  "source": "intent/intent-5-choose-the-number-of-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 50,
+  "text": "| 4 | 4,536 | about 5 |",
+  "source": "intent/intent-5-choose-the-number-of-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 50,
+  "text": "| 5 | 27,216 | about 6 |",
+  "source": "intent/intent-5-choose-the-number-of-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 50,
+  "text": "the player chooses how many digits the secret has: 2, 3, 4 or 5.",
+  "source": "intent/intent-5-choose-the-number-of-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 50,
+  "text": "It is 4 if the player changes nothing.",
+  "source": "intent/intent-5-choose-the-number-of-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 50,
+  "text": "Each number of digits has its own records.",
+  "source": "intent/intent-5-choose-the-number-of-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 50,
+  "text": "**The last choice,** as long as the page stays open.",
+  "source": "intent/intent-5-choose-the-number-of-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 50,
+  "text": "Fewer digits do not mean fewer tries, because each answer also tells the player less.",
+  "source": "intent/intent-5-choose-the-number-of-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 51,
+  "text": "All 4 digits must be different.",
+  "source": "spec/spec.md",
+  "at": "0cec1ef"
+ },
+ {
+  "slide": 51,
+  "text": "All digits must be different.",
+  "source": "spec/spec.md",
+  "at": "11d30d8"
+ },
+ {
+  "slide": 51,
+  "text": "the player shall be able to choose the number of digits: 2, 3, 4 or 5.",
+  "source": "spec/spec.md",
+  "at": "11d30d8",
+  "hidden": true
+ },
+ {
+  "slide": 51,
+  "text": "Each number of digits shall have its own records.",
+  "source": "spec/spec.md",
+  "at": "11d30d8",
+  "hidden": true
+ },
+ {
+  "slide": 51,
+  "text": "The number of digits is not saved separately. The saved secret shows it.",
+  "source": "spec/spec.md",
+  "at": "11d30d8",
+  "hidden": true
+ },
+ {
+  "slide": 51,
+  "unchanged": 63,
+  "changed": 8,
+  "added": 5,
+  "from": "0cec1ef",
+  "to": "11d30d8"
+ },
+ {
+  "slide": 51,
+  "counts": {
+   "none": 17,
+   "(*)": 14,
+   "*": 45
+  },
+  "at": "11d30d8"
+ },
+ {
+  "slide": 52,
+  "commit": {
+   "time": "12-29 19:37",
+   "hash": "6ee2e82",
+   "subject": "Version 4, step 2: failing tests for the number of digits, for the author's review"
+  }
+ },
+ {
+  "slide": 52,
+  "commit": {
+   "time": "12-29 21:27",
+   "hash": "597c275",
+   "subject": "Version 4, step 2: the rules and the records work with 2 to 5 digits"
+  }
+ },
+ {
+  "slide": 52,
+  "commit": {
+   "time": "12-29 21:29",
+   "hash": "81080c8",
+   "subject": "Version 4, step 3: the server starts games with 2 to 5 digits"
+  }
+ },
+ {
+  "slide": 52,
+  "commit": {
+   "time": "12-29 21:32",
+   "hash": "11d30d8",
+   "subject": "Version 4, step 4: the page offers 2, 3, 4 or 5 digits"
+  }
+ },
+ {
+  "slide": 52,
+  "text": "Version 4, step 2, only the tests: Tests run: 237, Failures: 23, Errors: 17",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 52,
+  "text": "Version 4, step 2, with the code: Tests run: 238, Failures: 2, Errors: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 52,
+  "text": "Version 4, step 3, with the code: Tests run: 255, Failures: 2, Errors: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 52,
+  "text": "Version 4, step 4, with the pages: Tests run: 255, Failures: 0, Errors: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 52,
+  "only_added_tests": [
+   "6ee2e82",
+   "597c275"
+  ],
+  "added": 1
+ },
+ {
+  "slide": 52,
+  "text": "ith 2, 3, 4 and 5 digits, exactly 81, 648, 4,536 and 27,216 different secrets occur, and none is favored.",
+  "source": "java/plan/plan-5-choose-the-number-of-digits.md"
+ },
+ {
+  "slide": 52,
+  "text": "With 3 digits, +2 is not a win. With 5 digits, +4 is not a win.",
+  "source": "java/plan/plan-5-choose-the-number-of-digits.md"
+ },
+ {
+  "slide": 52,
+  "text": " win with 2 digits and 1 try does not change the records with 4 digits, for one player and for all players.",
+  "source": "java/plan/plan-5-choose-the-number-of-digits.md"
+ },
+ {
+  "slide": 53,
+  "text": "Enter exactly 2 digits.",
+  "source": "spec/spec.md",
+  "at": "11d30d8"
+ },
+ {
+  "slide": 53,
+  "text": "Records with 2 digits",
+  "source": "java/src/test/browser/check-pages.mjs",
+  "at": "11d30d8",
+  "hidden": true
+ },
+ {
+  "slide": 53,
+  "text": "five places are next to each other on a screen that is 360 pixels wide",
+  "source": "java/src/test/browser/check-pages.mjs",
+  "at": "11d30d8",
+  "hidden": true
+ },
+ {
+  "slide": 54,
+  "text": "Version 4, step 4, with the pages: Tests run: 255, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 54,
+  "text": "Browser checks of version 4: 128 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 54,
+  "coverage": 76,
+  "at": "11d30d8"
+ },
+ {
+  "slide": 54,
+  "mistakes4": [
+   37,
+   2
+  ]
+ },
+ {
+  "slide": 54,
+  "text": "now by GameNumberTest.doesNotSearchForeverForASecretWithoutDigits",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 54,
+  "text": "the browser's Back button brings back an old choice => NOT NOTICED at first; now by the browser test",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 54,
+  "text": "also when the player comes back with the browser's Back button",
+  "source": "java/src/test/browser/check-pages.mjs",
+  "hidden": true
+ },
+ {
+  "slide": 54,
+  "text": "A copy of the author's 5 real saved games, read with version 4: games 5, equal 5, warnings 0; all count for 4 digits.",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 55,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -1591,7 +1847,7 @@
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -1599,7 +1855,7 @@
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -1607,7 +1863,7 @@
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -1615,7 +1871,7 @@
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -1623,7 +1879,7 @@
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -1631,7 +1887,7 @@
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -1639,7 +1895,7 @@
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
   "commit": {
    "time": "12-28 16:45",
    "hash": "6b807ce",
@@ -1647,7 +1903,7 @@
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
   "commit": {
    "time": "12-28 19:17",
    "hash": "009d190",
@@ -1655,7 +1911,7 @@
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
   "commit": {
    "time": "12-28 23:28",
    "hash": "59f86c1",
@@ -1663,97 +1919,111 @@
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
+  "commit": {
+   "time": "12-29 19:32",
+   "hash": "d28b674",
+   "subject": "Stage 3, version 4: accept the plan and the diagrams for choosing the number of digits"
+  }
+ },
+ {
+  "slide": 55,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 50,
+  "slide": 55,
   "tag": {
    "name": "v3.0",
    "hash": "59f86c1"
   }
  },
  {
-  "slide": 51,
+  "slide": 56,
+  "text": "all tests pass; the author has not tried it yet",
+  "source": "README.md",
+  "hidden": true
+ },
+ {
+  "slide": 56,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 51,
+  "slide": 56,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 51,
+  "slide": 56,
   "text": "the author asked for one change after trying it; accepted by the author 2026-12-28 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 51,
+  "slide": 56,
   "text": "yup, I tried it, I accept version 3",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 51,
+  "slide": 56,
   "text": "about the release of version 3 with the tag v3.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 51,
+  "slide": 56,
   "text": "all findings corrected or accepted; accepted for release by the author 2026-12-28",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "README.md"
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "intent/"
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "java/plan/"
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "java/design/README.md"
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "Test.md"
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "review/review-1.md"
  },
  {
-  "slide": 52,
+  "slide": 57,
   "exists": "review/review-2.md"
  }
 ]
