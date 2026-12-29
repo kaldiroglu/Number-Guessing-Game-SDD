@@ -213,6 +213,10 @@ places must be cleared after the answer. The author tried the changed game and a
 **The author's check after review 2, 2026-12-28.** The author was asked to try the corrected game, and
 accepted version 3 for release. No check on a real phone has been reported.
 
+**The author's check of version 4, 2026-12-29.** The author played with 2 and 5 digits, and asked for a page about
+the digits. After that page was built, the author accepted version 4. No check on a real phone, or with a
+child, has been reported.
+
 ## Run the tests
 
 Java tests. The last lines must contain `BUILD SUCCESS`:

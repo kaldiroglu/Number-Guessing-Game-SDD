@@ -2062,8 +2062,14 @@
  },
  {
   "slide": 57,
-  "text": "all tests pass; the author has not accepted it yet",
+  "text": "the author asked for one more page; accepted by the author 2026-12-29 |",
   "source": "README.md",
+  "hidden": true
+ },
+ {
+  "slide": 57,
+  "text": "[23:03:11, about version 4 with the page about the digits] yup, it is ok",
+  "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
