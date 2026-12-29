@@ -22,19 +22,19 @@ parts work together.
 
 | Test class | Kind | Subject |
 |---|---|---|
-| `GameNumberTest` | unit | valid and invalid numbers, and the random choice of the secret |
+| `GameNumberTest` | unit | valid and invalid numbers with 2 to 5 digits, and the random choice of the secret |
 | `AnswerTest` | unit | the answers, with the examples of the spec |
 | `GameTest` | unit | a whole game: tries, both kinds of time, the three results |
 | `GameRaceTest` | unit | two actions that reach a game at the same moment, 500 times each |
 | `PlayerNameTest` | unit | the length of names, control characters, and the Turkish letter I |
-| `BestGameTest` | unit | which game is the best, with the example of the spec |
+| `BestGameTest` | unit | which game is the best, with the example of the spec, and only among games with the same number of digits |
 | `PackageRuleTest` | unit | the `game` package uses none of the others |
 | `GameHistoryTest` | unit | saving, reading again, deleting, a damaged file, and a deletion that fails |
 | `AdminPasswordTest` | unit | setting, checking and changing the password, and how it is saved |
 | `OptionsTest`, `PasswordPromptTest`, `StartMessageTest` | unit | starting the program |
 | `PagesTest` | unit | both languages are complete and match the tables of the spec |
 | `GamesInProgressTest` | unit | a game that cannot be saved at once, and a lesson, in which no game is saved but the ending can still be shown |
-| `GameServerTest` | integration | use cases 1 to 4 through the server, requests to delete without a sign-in, broken input, and lessons |
+| `GameServerTest` | integration | use cases 1 to 4 through the server, the number of digits, requests to delete without a sign-in, broken input, and lessons |
 | `MainTest` | end-to-end | starting the program: the password, the port, the folder, different secrets, and `--show-secret` |
 | `RequirementCoverageTest` | unit | every requirement of the spec has a test |
 
@@ -52,8 +52,8 @@ requirement that does not exist.
 
 Some requirements can be seen only on a page: the language switch (NG-Lang.1), a running game that is
 not affected by it (NG-Lang.3), the remembered language (NG-Lang.4), the question before deleting
-(NG-Del.3), and the four places for a guess (NG-Gue.6 to NG-Gue.10, NG-Gue.12 and NG-Gue.13). Only the
-browser test checks them.
+(NG-Del.3), the places for a guess (NG-Gue.6 to NG-Gue.10 and NG-Gue.12 to NG-Gue.14), and the number of
+digits that is still chosen for the next game (NG-Start.8). Only the browser test checks them.
 
 ## How the tests were written
 
@@ -97,6 +97,18 @@ again. The system had given the test server a port that another program already 
 that program answered the test. The class `FreePort` now finds a port that nobody else uses. The author agreed
 to this change, and no expected result was changed. A test that fails only sometimes has a cause too.
 
+In version 4, the author reviewed the tests of one risky step before the code was written: the rules and the
+records with 2 to 5 digits. The number 4 had been fixed in several places, so a 4 could easily be forgotten.
+To see whether a test would notice this, 37 mistakes were made on purpose, on copies. The tests noticed 35 of
+them at once. Two tests were added for the other two:
+
+- Without one check, the program looked for a secret with 0 digits and never stopped.
+- A choice of 5 digits came back with the browser's Back button, although the page must then offer 4. The
+  first test only loaded the page again. Chrome never restores the choice in that case, so this test could
+  not fail.
+
+The tests that the author had accepted were not changed.
+
 No test uses the real saved games. Every test works in its own temporary folder.
 
 No test waits for a time limit of 60 seconds. The game receives its clock from outside, and the tests
@@ -112,6 +124,7 @@ use `TestClock`, which moves only when a test tells it to.
 | 3 | 2026-12-28 | 168, all passed | 84, all passed |
 | 3, after the author's check | 2026-12-28 | 168, all passed | 86, all passed |
 | 3, after review 2 | 2026-12-28 | 182, all passed | 104, all passed |
+| 4 | 2026-12-29 | 255, all passed | 128, all passed |
 
 ## Try the game yourself
 
@@ -162,6 +175,18 @@ New in version 3:
    a limit of 10 seconds and wait: the page must show the ending and the number.
 6. Stop the program and start it without the flag. The terminal must not show a secret any more.
 
+New in version 4:
+
+1. Start a game with 2 digits. The page must show two places and "Records with 2 digits". Win the game, and
+   look at the message about your best game.
+2. Press **Play again**. The 2 must still be chosen. Choose 5 and play again: five places, and other records.
+3. Play with 4 digits. Your record from before version 4 must still be there.
+4. Load the page again. The 4 must be chosen.
+5. Start a game with 5 digits on a real phone. All five places must be next to each other. The browser test
+   only simulates a screen that is 360 pixels wide.
+6. If you know a child who can read numbers: let the child play with 2 digits. No test can show whether
+   this is fun.
+
 The games are saved in the folder `NumberGuessingGame` in your home folder. To try the game without
 using that folder, start it with `--data` and the path of another one.
 
@@ -186,7 +211,7 @@ Java tests. The last lines must contain `BUILD SUCCESS`:
 cd java && mvn test
 ```
 
-Browser test. It needs Node.js and Google Chrome, and takes about 30 seconds. It uses its own port and
+Browser test. It needs Node.js and Google Chrome, and takes about 40 seconds. It uses its own port and
 a temporary folder, so it does not touch real saved games:
 
 ```bash

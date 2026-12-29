@@ -57,3 +57,45 @@ after the fourth place, the first empty one is not chosen => NOTICED by the brow
 a new game starts with the digits of the last one => NOTICED by the browser test: NG-Gue.10
 the mark always stays on the first place => NOTICED by the browser test: NG-Gue.6
 the places are yellow with black digits => NOTICED by the browser test: NG-Gue.6
+
+VERSION 4, 2026-12-29: 37 mistakes, made by the Claude session that built the game, on copies.
+The rules and the records, 16 mistakes:
+3 is the fewest number of digits => NOTICED by GameNumberTest.acceptsEveryAllowedNumberOfDigits and others
+4 is the highest number of digits => NOTICED by GameNumberTest.acceptsEveryAllowedNumberOfDigits and others
+6 digits are allowed => NOTICED by GameNumberTest.allowsTwoToFiveDigits
+1 digit is allowed => NOTICED by GameNumberTest.allowsTwoToFiveDigits
+the check of repeated digits always expects 4 => NOTICED: the tests never ended, and were stopped after 30 seconds
+an answer looks only at the first 4 digits => NOTICED by GameTest.winsWithEveryNumberOfDigits
+the highest secrets are never chosen => NOTICED by GameNumberTest.choosesEverySecretEquallyOften
+a secret with another number of digits is not refused at once => NOT NOTICED at first; now by GameNumberTest.doesNotSearchForeverForASecretWithoutDigits
++4 always wins => NOTICED by GameTest.winsWithEveryNumberOfDigits
++2 already wins => NOTICED by GameTest.winsWithEveryNumberOfDigits
+all numbers of digits share one record => NOTICED by GameHistoryTest.keepsTheRecordsApart
+a record without a win => NOTICED by BestGameTest.choosesAsInTheSpec
+a saved game with different numbers of digits is read => NOTICED by GameHistoryTest.skipsAGameWithDifferentNumbersOfDigits
+the player's record is always the one with 4 digits => NOTICED by GameHistoryTest.keepsTheRecordsApart
+the best game of all is always the one with 4 digits => NOTICED by GameHistoryTest.keepsTheRecordsApart
+every guess needs 4 digits => NOTICED by GameTest.refusesAnotherNumberOfDigits
+The server and the start, 9 mistakes:
+at the start, the player's record with 4 digits is sent => NOTICED by GameServerTest.showsTheRecordsForTheChosenNumberOfDigits
+at the start, the best game of all with 4 digits is sent => NOTICED by GameServerTest.showsTheRecordsForTheChosenNumberOfDigits
+at the end, the player's record with 4 digits is sent => NOTICED by GameServerTest.comparesAWinOnlyWithTheSameNumberOfDigits
+at the end, the best game of all with 4 digits is sent => NOTICED by GameServerTest.comparesAWinOnlyWithTheSameNumberOfDigits
+a number of digits that is not a whole number is accepted => NOTICED by GameServerTest.refusesOtherNumbersOfDigits
+1 or 6 digits are accepted => NOTICED by GameServerTest.refusesOtherNumbersOfDigits
+the server always starts games with 4 digits => NOTICED by GameServerTest.playsWithTheChosenNumberOfDigits
+every secret has 4 digits => NOTICED by GameServerTest.playsWithTheChosenNumberOfDigits
+the program always chooses secrets with 4 digits => NOTICED by MainTest.choosesASecretWithTheChosenNumberOfDigits
+The page, 12 mistakes:
+the page always asks for 4 digits => NOTICED by the browser test: it stopped with an error
+the fourth place is always the last => NOTICED by the browser test: NG-Gue.6
+after an answer there are always four places => NOTICED by the browser test: it stopped with an error
+the page always shows five places => NOTICED by the browser test: NG-Lang.3
+the message always says 4 digits => NOTICED by the browser test: NG-Gue.2
+the title always says 4 digits => NOTICED by the browser test: NG-Rec.4
+the congratulation always says 4 digits => NOTICED by the browser test: NG-End.2
+the choice goes back to 4 for the next game => NOTICED by the browser test: NG-Start.8
+the browser's Back button brings back an old choice => NOT NOTICED at first; now by the browser test: NG-Start.7
+nothing is chosen when the page is opened => NOTICED by the browser test: NG-Start.7
+five digits do not fit into the ending on a phone => NOTICED by the browser test: NG-Gue.14
+five places do not fit on a phone => NOTICED by the browser test: NG-Gue.14

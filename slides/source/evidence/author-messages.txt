@@ -1,4 +1,4 @@
-Messages the author typed on 2026-12-27 and 2026-12-28, with their times.
+Messages the author typed from 2026-12-27 to 2026-12-29, with their times.
 Typing mistakes were corrected later, at the author's request. The wording was not changed.
 The messages up to 14:48:20 on 2026-12-28, exactly as they were typed: git show v2.0:slides/source/evidence/author-messages.txt
 
@@ -252,4 +252,27 @@ yup
 yup
 
 [23:25:13, about the release of version 3 with the tag v3.0]
+yup
+
+2026-12-29
+
+[00:36:49, about how the tests choose their port]
+yup
+
+[15:08:19]
+What if I want to make the number of digits in the secret configurable, starting with 2 up to 5 digits. For 2 digits, it might be fun for kids for example, like 5 to 6 years old kids. For 5 digits, for adults as brain teasers for example. What do you think?
+
+[18:16:42]
+I agree with your proposal but including 2 digits too. So I don't want to leave that special mode if you meant 2 digits is the special mode.
+
+[18:26:40, about intent 5]
+Yup, I accept
+
+[18:42:12, about version 4 of spec.md]
+yup
+
+[19:32:38, about plan 5 and its diagrams]
+yup
+
+[21:22:29, about the failing tests of step 2 of version 4]
 yup

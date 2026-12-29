@@ -7,7 +7,8 @@ For further enquiry please contact Akin Kaldiroglu at akin@kaldiroglu.dev
 
 ## What this project is
 
-A game in which a player finds a hidden 4-digit number by reasoning from the answer to each guess.
+A game in which a player finds a hidden number by reasoning from the answer to each guess. The number has
+2, 3, 4 or 5 digits, as the player chooses.
 It is also a course example: it is built with Claude Code, stage by stage, following Anthropic's
 [*The AI-native SDLC playbook*](https://claude.com/resources/articles/the-ai-native-sdlc-playbook).
 
@@ -25,16 +26,17 @@ it. A person approves each file before the next stage starts. Each approval is o
 the git history shows what was decided and when.
 
 Version 1 is the game. Version 2 lets the admin delete saved games. In version 3, the player enters the
-digits of a guess in any order, and the host can show the secret to new learners.
+digits of a guess in any order, and the host can show the secret to new learners. In version 4, the player
+chooses how many digits the secret has.
 
-| Stage | Question it answers | File | Version 1 | Version 2 | Version 3 |
-|---|---|---|---|---|---|
-| 1. Plan | What do we want, and why? | in `intent/` | accepted 2026-12-27 | accepted 2026-12-28 | two intents, accepted 2026-12-28 |
-| 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 | accepted 2026-12-28 |
-| 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 | two plans accepted and code built 2026-12-28 |
-| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 | all tests pass; the author asked for one change after trying it; accepted by the author 2026-12-28 |
-| 5. Deploy | Is it good enough to release? | `REVIEW.md`, then the findings in `review/` | reviewed together with version 2 | reviewed 2026-12-28, all findings corrected; accepted for release by the author 2026-12-28 | reviewed 2026-12-28, all findings corrected or accepted; accepted for release by the author 2026-12-28 |
-| 6. Maintain | What did we learn from using it? | the next intent | playing it led to version 2 | playing it led to version 3 | not started |
+| Stage | Question it answers | File | Version 1 | Version 2 | Version 3 | Version 4 |
+|---|---|---|---|---|---|---|
+| 1. Plan | What do we want, and why? | in `intent/` | accepted 2026-12-27 | accepted 2026-12-28 | two intents, accepted 2026-12-28 | accepted 2026-12-29 |
+| 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 | accepted 2026-12-28 | accepted 2026-12-29 |
+| 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 | two plans accepted and code built 2026-12-28 | plan accepted and code built 2026-12-29 |
+| 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 | all tests pass; the author asked for one change after trying it; accepted by the author 2026-12-28 | all tests pass; the author has not tried it yet |
+| 5. Deploy | Is it good enough to release? | `REVIEW.md`, then the findings in `review/` | reviewed together with version 2 | reviewed 2026-12-28, all findings corrected; accepted for release by the author 2026-12-28 | reviewed 2026-12-28, all findings corrected or accepted; accepted for release by the author 2026-12-28 | not started |
+| 6. Maintain | What did we learn from using it? | the next intent | playing it led to version 2 | playing it led to version 3 | a question from the author led to version 4 | not started |
 
 ### New files and updated files
 
@@ -52,8 +54,9 @@ There is only one spec, because two could contradict each other. Git keeps every
 
 ## Functional properties
 
-1. **Play the game:** enter a name, start the clock, and guess until the number is found. The digits of
-   a guess can be entered in any order. After the answer, the places are empty again.
+1. **Play the game:** enter a name, choose 2, 3, 4 or 5 digits, start the clock, and guess until the number
+   is found. The digits of a guess can be entered in any order. After the answer, the places are empty
+   again. Each number of digits has its own records.
 2. **See my history:** a player's own games, with the details of each.
 3. **See all history:** the admin sees the games of every player.
 4. **Delete saved games:** the admin deletes one game, or a player with all games. Players cannot
@@ -96,6 +99,8 @@ browser. There is no framework and no database.
   new folder each time, with the date and time in its name:
   `cp -R ~/NumberGuessingGame ~/NumberGuessingGame-$(date +%Y-%m-%d-%H%M%S)`. To go back, stop the
   program and copy `games.jsonl` from the newest copy into the original folder.
+- **Going back to version 3:** it knows only games with 4 digits, so it skips every saved game with 2, 3 or
+  5 digits and says so in the terminal. The games stay in the file, and version 4 shows them again.
 - **One program for each folder:** a second program with the same folder does not start. The file
   `in-use.lock` in the folder serves this purpose. It is empty and needs no attention.
 - **If a game cannot be saved**, for example because the disk is full, the program says so in the

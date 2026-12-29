@@ -729,6 +729,12 @@ try {
       await page.waitForSelector("#start:not([hidden])");
       check("NG-Start.7", "when the page is opened again, 4 digits are chosen",
         (seen = await chosenDigits(page)) === "4", seen);
+      await chooseDigits(page, 5);
+      await page.goto(ADDRESS + "en.json"); // Any other address. With Back, Chrome may restore what was chosen.
+      await page.goBack();
+      await page.waitForSelector("#start:not([hidden])");
+      check("NG-Start.7", "also when the player comes back with the browser's Back button",
+        (seen = await chosenDigits(page)) === "4", seen);
     },
     async () => {
       const page = await newPlayerPage();

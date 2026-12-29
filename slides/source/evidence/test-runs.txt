@@ -42,3 +42,14 @@ Browser checks after review 2: 104 ok, 0 failed / ALL BROWSER CHECKS PASSED
 The reviewer's experiment with games in a lesson that reach the time limit:
 before the correction: lesson games without an ending on the page: 3 of 12
 after the correction: lesson games without an ending on the page: 0 of 12
+
+Result lines of version 4 on 2026-12-29.
+
+Version 4, step 2, only the tests: Tests run: 237, Failures: 23, Errors: 17, Skipped: 0
+Version 4, step 2, with the code: Tests run: 238, Failures: 2, Errors: 0, Skipped: 0
+Version 4, step 3, with the code: Tests run: 255, Failures: 2, Errors: 0, Skipped: 0
+Version 4, step 4, the new browser test on the old page: it stopped at the first choice of 2 digits, because there was no choice.
+Version 4, step 4, with the pages: Tests run: 255, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
+Browser checks of version 4: 128 ok, 0 failed / ALL BROWSER CHECKS PASSED
+
+A copy of the author's 5 real saved games, read with version 4: games 5, equal 5, warnings 0; all count for 4 digits.
