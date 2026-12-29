@@ -299,3 +299,9 @@ yup
 
 [00:21:13]
 add this review to the slide deck too
+
+[00:28:59, about the proposals for the findings of review 3 and the new rule in CLAUDE.md]
+yup
+
+[00:31:09, about the iPhone app, a later request]
+yup, it should work alone on an iPhone.

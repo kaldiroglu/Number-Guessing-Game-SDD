@@ -115,3 +115,14 @@ the page can be opened during a game => NOTICED by the browser test: NG-Info.1
 the button does not fit on a phone => NOTICED by the browser test: NG-Info.6
 the table does not fit on a phone => NOTICED by the browser test: NG-Info.6
 changing the language closes the page => NOTICED by the browser test: NG-Info.5
+
+REVIEW 3, FINDING 2 AND THE NITS, version 4 (2026-12-30, on copies of commit 4f12584)
+nit 1, the headings are exchanged => NOTICED
+nit 2, the chosen number of digits has no color => NOTICED
+nit 2, the button "About the digits" is at the bottom => NOTICED
+nit 3, a lesson shows only secrets with 4 digits => NOTICED
+nit 4, every start chooses the same secrets => NOTICED
+nit 5, a wrong password is printed in the host's window => NOTICED
+finding 2, a long name of the player does not break => NOTICED
+finding 2, a long name in "Best of all" does not break => NOTICED
+finding 2, a long name in the title of the ending does not break => NOTICED

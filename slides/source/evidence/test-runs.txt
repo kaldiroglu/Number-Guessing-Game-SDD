@@ -58,3 +58,7 @@ The page about the digits, only the tests: AboutTheDigitsTest: Tests run: 2, Fai
 The page about the digits, the new browser test on the old page: it stopped at the button "About the digits", because there was no button.
 The page about the digits, with the page: Tests run: 257, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
 Browser checks with the page about the digits: 140 ok, 0 failed / ALL BROWSER CHECKS PASSED
+
+REVIEW 3 (2026-12-30)
+Finding 1, only the tests: Tests run: 273, Failures: 3, Errors: 1
+Finding 2 and the nits, with the style sheet: Browser checks: 146 ok, 0 failed
