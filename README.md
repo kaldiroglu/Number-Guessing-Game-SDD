@@ -31,7 +31,7 @@ chooses how many digits the secret has.
 
 | Stage | Question it answers | File | Version 1 | Version 2 | Version 3 | Version 4 |
 |---|---|---|---|---|---|---|
-| 1. Plan | What do we want, and why? | in `intent/` | accepted 2026-12-27 | accepted 2026-12-28 | two intents, accepted 2026-12-28 | accepted 2026-12-29 |
+| 1. Plan | What do we want, and why? | in `intent/` | accepted 2026-12-27 | accepted 2026-12-28 | two intents, accepted 2026-12-28 | two intents, accepted 2026-12-29 |
 | 2. Design | What exactly must the game do? | `spec/spec.md` | accepted 2026-12-27 | accepted 2026-12-28 | accepted 2026-12-28 | accepted 2026-12-29 |
 | 3. Build | How will we build it, and in what order? | in `java/plan/` and `java/design/`, `CLAUDE.md`, then the code | plan accepted and code built 2026-12-27 | plan accepted and code built 2026-12-28 | two plans accepted and code built 2026-12-28 | plan accepted and code built 2026-12-29 |
 | 4. Test | How do we know it works? | the tests and `Test.md` | all tests pass; the author played it on 2026-12-28 | all tests pass; accepted by the author 2026-12-28 | all tests pass; the author asked for one change after trying it; accepted by the author 2026-12-28 | all tests pass; the author has not tried it yet |
