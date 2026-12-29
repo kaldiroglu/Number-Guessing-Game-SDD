@@ -14,6 +14,17 @@ const state = {
   passwordChanged: false,
 };
 
+/**
+ * What the page "About the digits" shows. The averages were measured with a program that guesses only numbers
+ * that are still possible (D38). AboutTheDigitsTest counts and measures everything again.
+ */
+const digitFacts = [
+  { digits: 2, secrets: 81, averageTries: 5.2 },
+  { digits: 3, secrets: 648, averageTries: 5.2 },
+  { digits: 4, secrets: 4536, averageTries: 5.4 },
+  { digits: 5, secrets: 27216, averageTries: 5.9 },
+];
+
 const texts = {};
 const $ = (id) => document.getElementById(id);
 
@@ -474,6 +485,13 @@ async function deleteAfterQuestion() {
   }
 }
 
+// ---- Use case 6: read about the number of digits
+
+/** 4536 is written 4,536 in English and 4.536 in Turkish. */
+function numberText(number, decimals = 0) {
+  return number.toLocaleString(state.language, { minimumFractionDigits: decimals });
+}
+
 // ---- Drawing
 
 function render() {
@@ -494,6 +512,9 @@ function render() {
 
   if (state.screen === "game") {
     renderGame(state.game);
+  } else if (state.screen === "about-the-digits") {
+    fillTable("digit-facts", digitFacts.map(({ digits, secrets, averageTries }) =>
+      [digits, numberText(secrets), numberText(averageTries, 1)]));
   } else if (state.screen === "history") {
     renderHistory(state.history);
   } else if (state.screen === "players") {
@@ -653,6 +674,8 @@ async function open() {
   for (const signOutButton of document.querySelectorAll(".sign-out")) {
     signOutButton.addEventListener("click", signOut);
   }
+  onClick("to-about-the-digits", () => show("about-the-digits"));
+  onClick("digits-back", () => show("start"));
   onClick("to-admin", showPlayers);
   onClick("sign-in-back", () => show("start"));
   onClick("players-back", () => show("start"));

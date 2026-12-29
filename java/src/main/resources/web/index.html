@@ -33,6 +33,7 @@
             <label><input type="radio" name="number-of-digits" value="3" autocomplete="off"><span>3</span></label>
             <label><input type="radio" name="number-of-digits" value="4" autocomplete="off" checked><span>4</span></label>
             <label><input type="radio" name="number-of-digits" value="5" autocomplete="off"><span>5</span></label>
+            <button type="button" id="to-about-the-digits" class="quiet" data-text="aboutTheDigits"></button>
           </div>
         </fieldset>
 
@@ -47,6 +48,18 @@
           <button type="button" id="to-admin" class="quiet" data-text="admin"></button>
         </div>
       </form>
+    </section>
+
+    <section id="about-the-digits" hidden>
+      <h2 data-text="aboutTheDigits"></h2>
+      <table class="numbers">
+        <thead><tr><th data-text="digits"></th><th data-text="possibleNumbers"></th><th data-text="averageTries"></th></tr></thead>
+        <tbody id="digit-facts"></tbody>
+      </table>
+      <p data-text="aboutTheAverages"></p>
+      <div class="buttons">
+        <button type="button" id="digits-back" data-text="back"></button>
+      </div>
     </section>
 
     <section id="game" hidden>

@@ -799,6 +799,67 @@ try {
     },
   ].map((part) => part()));
 
+  // The page about the digits, version 4
+  const digitsPage = "#about-the-digits";
+  await Promise.all([
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      /** The buttons that open the page and that a person can see now. */
+      const openers = () => page.$$eval("button", (all) =>
+        all.filter((e) => e.offsetParent !== null && /About the digits/.test(e.textContent)).length);
+      const facts = async () => JSON.stringify(await rowsOf(page, "#digit-facts"));
+      await type(page, "#name", "Nora");
+      await chooseDigits(page, 2);
+      await type(page, "#time-limit", "90");
+      check("NG-Info.1", "the start page has one button that opens the page", (await openers()) === 1, await openers());
+      await page.click("#to-about-the-digits");
+      check("NG-Info.1", "the page opens, and the start page is hidden",
+        (await visible(page, digitsPage)) && !(await visible(page, "#start")));
+      check("NG-Info.2, NG-Info.5", "it shows the numbers of the spec, written as in English", (seen = await facts())
+        === '[["2","81","5.2"],["3","648","5.2"],["4","4,536","5.4"],["5","27,216","5.9"]]', seen);
+      check("NG-Info.3", "it says who found the averages, and how", (seen = await textOf(page, digitsPage))
+        .includes("A computer program played many games to find these averages.")
+          && seen.includes("guesses only numbers that are still possible."), seen);
+      await shot(page, "19-about-the-digits");
+      await page.click("#turkish");
+      check("NG-Info.5, NG-Lang.1", "after the switch it is still open, and the numbers are written as in Turkish",
+        (seen = await facts()) === '[["2","81","5,2"],["3","648","5,2"],["4","4.536","5,4"],["5","27.216","5,9"]]'
+          && (await visible(page, digitsPage)), seen);
+      await page.click("#english");
+      await page.click("#digits-back");
+      seen = [await page.$eval("#name", (e) => e.value), await chosenDigits(page),
+        await page.$eval("#time-limit", (e) => e.value), await visible(page, "#start")].join();
+      check("NG-Info.4", "after going back, the name, 2 digits and 90 seconds are still there", seen === "Nora,2,90,true", seen);
+      await page.click("#start-form [type=submit]");
+      await page.waitForSelector("#game:not([hidden])");
+      check("NG-Info.1", "during a game, nothing opens the page", (await openers()) === 0, await openers());
+    },
+    async () => {
+      const page = await newPlayerPage();
+      await delayReply(page, "/api/games", 1, 600);
+      await start(page, "Nora", "600");
+      await page.click("#to-about-the-digits");
+      await wait(900);
+      check("NG-Info.1", "a game that starts late does not close the page",
+        (await visible(page, digitsPage)) && !(await visible(page, "#game")));
+    },
+    async () => {
+      const page = await newPlayerPage();
+      await page.setViewport({ width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && innerWidth === 360);
+      for (const language of ["english", "turkish"]) {
+        await page.click("#" + language);
+        check("NG-Info.6", `the button on the start page fits a phone, ${language}`, await fits());
+        await shot(page, "20-start-phone-" + language);
+        await page.click("#to-about-the-digits");
+        check("NG-Info.6", `the page fits a phone, ${language}`, await fits());
+        await shot(page, "21-about-the-digits-phone-" + language);
+        await page.click("#digits-back");
+      }
+    },
+  ].map((part) => part()));
+
   // What stays behind after signing out, from review 1
   await boss.reload();
   await boss.waitForSelector("#start:not([hidden])");
