@@ -56,6 +56,15 @@ input {
   border-radius: 0.4rem;
 }
 
+fieldset { margin: 1rem 0 0; padding: 0; border: 0; }
+legend { padding: 0; font-weight: 600; }
+.choices { display: flex; gap: 0.5rem; }
+.choices label { position: relative; margin: 0; }
+/* The browser's own round button lies invisible over the number, so clicks and arrow keys work as usual. */
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choices span { display: block; min-width: 3.25rem; padding: 0.5rem 0; text-align: center; border: 1px solid var(--ink); border-radius: 0.4rem; }
+.choices input:checked + span { color: #fff; background: var(--green); border-color: var(--green); }
+
 button {
   padding: 0.55rem 1rem;
   color: var(--ink);
@@ -70,7 +79,7 @@ button.quiet { margin-left: auto; border-color: transparent; text-decoration: un
 button.delete { color: var(--red); border-color: var(--red); }
 button.danger { color: #fff; background: var(--red); border-color: var(--red); font-weight: 600; }
 button:disabled { opacity: 0.6; }
-:focus-visible, .place.chosen { outline: 3px solid #e0a100; outline-offset: 2px; }
+:focus-visible, .choices input:focus-visible + span, .place.chosen { outline: 3px solid #e0a100; outline-offset: 2px; }
 
 .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
 
@@ -80,6 +89,7 @@ dialog p { margin: 0.25rem 0; }
 
 #problem { margin: 0 0 1rem; padding: 0.6rem 0.9rem; color: var(--red); background: #fbecea; border-radius: 0.4rem; }
 
+#records-title { margin: 0 0 0.5rem; font-size: 1.125rem; }
 .records { display: flex; flex-wrap: wrap; gap: 0.5rem 2.5rem; margin: 0; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
 .records dt { color: var(--muted); font-size: 0.9375rem; }
 .records dd { margin: 0; font-weight: 600; }
@@ -114,6 +124,7 @@ th, td { padding: 0.45rem 0.6rem 0.45rem 0; text-align: left; border-bottom: 1px
 .WON .tiles span:nth-child(2) { animation-delay: 0.1s; }
 .WON .tiles span:nth-child(3) { animation-delay: 0.2s; }
 .WON .tiles span:nth-child(4) { animation-delay: 0.3s; }
+.WON .tiles span:nth-child(5) { animation-delay: 0.4s; }
 
 @keyframes jump {
   0% { transform: translateY(1rem) scale(0.6); opacity: 0; }
@@ -124,6 +135,7 @@ th, td { padding: 0.45rem 0.6rem 0.45rem 0; text-align: left; border-bottom: 1px
 
 @media (max-width: 34rem) {
   main { margin: 0; border-radius: 0; padding: 1.25rem; }
+  #ending { padding: 1.5rem 0.5rem; }
   th, td { padding-right: 0.4rem; font-size: 0.9375rem; }
   .row-buttons button { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
 }

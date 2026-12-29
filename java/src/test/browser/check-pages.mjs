@@ -48,7 +48,9 @@ const answerTo = (secret, guess) => {
   const minus = [...guess].filter((d) => secret.includes(d)).length - plus;
   return plus + minus === 0 ? "0" : [plus && `+${plus}`, minus && `-${minus}`].filter(Boolean).join(" ");
 };
-const allNumbers = [...Array(9000).keys()].map((n) => String(n + 1000)).filter((n) => new Set(n).size === 4);
+/** All valid numbers with this number of digits, for example 10 to 98. */
+const numbersWith = (digits) => [...Array(9 * 10 ** (digits - 1)).keys()].map((n) => String(n + 10 ** (digits - 1)))
+  .filter((n) => new Set(n).size === digits);
 
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
 const errors = [];
@@ -69,9 +71,15 @@ const type = async (page, selector, value) => {
   await page.type(selector, value);
 };
 const choose = async (page, place) => (await page.$$(".place"))[place - 1].click();
-/** What the four places show, and which one gets the next digit, for example "5 _ 7 _, 2". */
-const places = (page) => page.$$eval(".place", (all) =>
-  all.map((e) => e.value || e.placeholder).join(" ") + ", " + (all.indexOf(document.activeElement) + 1));
+/** What the places show that a person can see, and which one gets the next digit, for example "5 _ 7 _, 2". */
+const places = (page) => page.$$eval(".place", (all) => {
+  const seen = all.filter((e) => e.offsetParent !== null);
+  return seen.map((e) => e.value || e.placeholder).join(" ") + ", " + (seen.indexOf(document.activeElement) + 1);
+});
+/** Chooses the number of digits on the start page, by clicking on it. */
+const chooseDigits = (page, digits) => page.click(`#start label:has([name=number-of-digits][value="${digits}"])`);
+const chosenDigits = (page) => page.$$eval("[name=number-of-digits]", (all) =>
+  all.filter((e) => e.checked && e.closest("label").offsetParent !== null).map((e) => e.value).join());
 const start = async (page, name, seconds) => {
   await type(page, "#name", name);
   await type(page, "#time-limit", seconds);
@@ -89,7 +97,7 @@ const guess = async (page, digits) => {
 const turns = (page) => page.$$eval("#turns tr", (rows) => rows.map((r) => [...r.cells].map((c) => c.textContent)));
 /** Finds the number by reasoning from the answers. */
 async function solve(page) {
-  let possible = allNumbers;
+  let possible = numbersWith((await places(page)).split(",")[0].split(" ").length);
   while (!(await visible(page, "#ending"))) {
     const next = possible[0];
     await guess(page, next);
@@ -160,6 +168,9 @@ try {
   check("NG-Lang.4", "the first visit is in English", (await textOf(ada, "h1")) === "Number Guessing Game");
   check("NG-Start.6", "the nickname note is visible", (await textOf(ada, "#name-note")) === "You can use a nickname");
   check("NG-Start.4", "the time limit offered is 60", (await ada.$eval("#time-limit", (e) => e.value)) === "60");
+  check("NG-Start.7", "the choice is 2, 3, 4 or 5 digits, and 4 is chosen", (await chosenDigits(ada)) === "4"
+    && (await ada.$$eval("#start fieldset label", (all) => all.map((e) => e.textContent.trim()).join())) === "2,3,4,5",
+    await chosenDigits(ada));
   await shot(ada, "1-start");
   await lookForSwitch(ada, "start");
   await start(ada, "", "60");
@@ -180,7 +191,7 @@ try {
   check("NG-Time.1", "the clock moves every second", before === "0:00" && ["0:02", "0:03"].includes(after), `${before} ${after}`);
   await guess(ada, "1123");
   check("NG-Gue.2", "an invalid guess is explained and not listed",
-    (await textOf(ada, "#problem")) === "All 4 digits must be different." && (await turns(ada)).length === 0);
+    (await textOf(ada, "#problem")) === "All digits must be different." && (await turns(ada)).length === 0);
   await guess(ada, "1234");
   await guess(ada, "5678");
   check("NG-Gue.5", "earlier guesses stay visible", (await turns(ada)).map((t) => t[1]).join() === "1234,5678");
@@ -649,6 +660,136 @@ try {
       await page.waitForSelector("#history:not([hidden])");
       await wait(1400);
       check("NG-Del.2", "a late reply after deleting does not close another page", await visible(page, "#history"));
+    },
+  ].map((part) => part()));
+
+  // The number of digits, version 4. Each part has its own browser, so they run together.
+  await Promise.all([
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      await chooseDigits(page, 2);
+      await start(page, "Kim", "600");
+      await page.waitForSelector("#game:not([hidden])");
+      check("NG-Start.7, NG-Gue.6", "a game with 2 digits has two places, and nothing to change their number",
+        (seen = await places(page)) === "_ _, 1" && (await chosenDigits(page)) === "", seen);
+      check("NG-Rec.1, NG-Rec.4", "the records at the top are those with 2 digits",
+        (await textOf(page, "#records-title")) === "Records with 2 digits"
+          && (await textOf(page, "#best-of-all")) === "No record yet", await textOf(page, "#records-title"));
+      await page.keyboard.type("5");
+      await page.keyboard.press("Enter");
+      await wait(200);
+      check("NG-Gue.2, NG-Gue.10", "a guess with one digit is explained with the number 2, and the digit stays",
+        (await textOf(page, "#problem")) === "Enter exactly 2 digits." && (seen = await places(page)) === "5 _, 2",
+        (await textOf(page, "#problem")) + " " + seen);
+      await page.click("#turkish");
+      check("NG-Lang.2, NG-Lang.3", "in Turkish, the message, the title and the places have the same number of digits",
+        (await textOf(page, "#problem")) === "Tam olarak 2 rakam girin."
+          && (await textOf(page, "#records-title")) === "2 rakamlı oyunların rekorları"
+          && (await places(page)) === "5 _, 2", await textOf(page, "#problem"));
+      await page.click("#english");
+      await page.keyboard.type("5");
+      await page.keyboard.press("ArrowRight");
+      check("NG-Gue.9, NG-Gue.12", "the second place is the last one", (seen = await places(page)) === "5 5, 2", seen);
+      await page.keyboard.press("Enter");
+      await wait(200);
+      check("NG-Gue.2", "a repeated digit is explained without a number",
+        (await textOf(page, "#problem")) === "All digits must be different.", await textOf(page, "#problem"));
+      await choose(page, 1);
+      await paste(page, "5174");
+      check("NG-Gue.13", "of a pasted number, only two digits fit", (seen = await places(page)) === "5 1, 2", seen);
+      await shot(page, "15-two-digits");
+      await solve(page);
+      seen = await textOf(page, "#ending-text");
+      check("NG-End.1", "a win with 2 digits", /^You found \d\d in \d+ tr(y|ies) and \d+:\d\d\.$/.test(seen), seen);
+      check("NG-End.2", "the first win with 2 digits is the best one with 2 digits", await visible(page, "#best-so-far")
+        && (await textOf(page, "#best-so-far")) === "This is your best game with 2 digits so far!",
+        await textOf(page, "#best-so-far"));
+      const record = await textOf(page, "#your-best");
+      await page.click("#play-again");
+      check("NG-Start.8", "for the next game, 2 digits are still chosen", (seen = await chosenDigits(page)) === "2", seen);
+      await start(page, "Kim", "600");
+      await page.waitForSelector("#guess-form:not([hidden])");
+      check("NG-Start.8, NG-Rec.4", "the next game has two empty places again and shows the record with 2 digits",
+        (seen = await places(page)) === "_ _, 1" && record !== "No record yet"
+          && (await textOf(page, "#your-best")) === record, seen);
+      await page.click("#give-up");
+      await page.waitForSelector("#ending:not([hidden])");
+      await page.click("#play-again");
+      await chooseDigits(page, 4);
+      await start(page, "Kim", "600");
+      await page.waitForSelector("#guess-form:not([hidden])");
+      check("NG-Rec.4", "the win with 2 digits is not a record with 4 digits",
+        (await textOf(page, "#records-title")) === "Records with 4 digits"
+          && (await textOf(page, "#your-best")) === "No record yet", await textOf(page, "#your-best"));
+      await page.goto(ADDRESS);
+      await page.waitForSelector("#start:not([hidden])");
+      await chooseDigits(page, 5);
+      await page.reload();
+      await page.waitForSelector("#start:not([hidden])");
+      check("NG-Start.7", "when the page is opened again, 4 digits are chosen",
+        (seen = await chosenDigits(page)) === "4", seen);
+    },
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      await page.setViewport({ width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && innerWidth === 360);
+      /** True if these parts are next to each other, completely on the screen, and as wide as with 4 digits. */
+      const nextToEachOther = (selector) => page.$$eval(selector, (all) => {
+        const boxes = all.filter((e) => e.offsetParent !== null).map((e) => e.getBoundingClientRect());
+        return boxes.length === 5 && boxes.every((box, i) => box.left >= 0 && box.right <= innerWidth && box.width === 52
+          && box.top === boxes[0].top && (i === 0 || box.left > boxes[i - 1].right));
+      });
+      await page.click("#turkish");
+      check("Phone, NG-Start.7", "the choice fits a narrow screen in Turkish", await fits());
+      await shot(page, "16-start-phone");
+      await page.click("#english");
+      await chooseDigits(page, 5);
+      await start(page, "Lea", "600");
+      await page.waitForSelector("#game:not([hidden])");
+      check("NG-Gue.6", "a game with 5 digits has five places", (seen = await places(page)) === "_ _ _ _ _, 1", seen);
+      check("NG-Gue.14", "five places are next to each other on a screen that is 360 pixels wide",
+        (await nextToEachOther(".place")) && (await fits()));
+      await page.keyboard.type("51740");
+      check("NG-Gue.9", "five digits can be typed one after the other", (seen = await places(page)) === "5 1 7 4 0, 5", seen);
+      await shot(page, "17-five-digits-phone");
+      await page.keyboard.press("Enter");
+      await wait(200);
+      if (await visible(page, "#guess-form")) { // The first guess wins in one game of 27,216.
+        check("NG-Gue.5, NG-Gue.10", "the guess is in the list, and the five places are empty",
+          (await turns(page))[0][1] === "51740" && (seen = await places(page)) === "_ _ _ _ _, 1", seen);
+      }
+      await solve(page);
+      await wait(900); // The digits jump first.
+      check("NG-End.2", "the first win with 5 digits is the best one with 5 digits",
+        (await textOf(page, "#best-so-far")) === "This is your best game with 5 digits so far!",
+        await textOf(page, "#best-so-far"));
+      check("NG-Gue.14", "the five digits of the number fit the same screen",
+        (await nextToEachOther("#secret span")) && (await fits()));
+      await shot(page, "18-five-digits-won-phone");
+    },
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      await chooseDigits(page, 5);
+      await start(page, "Max", "600");
+      await page.waitForSelector("#game:not([hidden])");
+      await page.keyboard.type("517");
+      await page.click("#give-up");
+      await page.waitForSelector("#ending:not([hidden])");
+      await page.click("#play-again");
+      await chooseDigits(page, 3);
+      await delayReply(page, "/api/games", 1, 600);
+      await page.click("#start-form [type=submit]");
+      await chooseDigits(page, 2);
+      await page.waitForSelector("#game:not([hidden])");
+      check("NG-Start.7, NG-Gue.6", "after 5 digits, a game with 3 has three empty places, also if the choice changes too late",
+        (seen = await places(page)) === "_ _ _, 1", seen);
+      await solve(page);
+      check("NG-End.2, NG-Rec.4", "it can be won, and it is a record with 3 digits",
+        (await textOf(page, "#best-so-far")) === "This is your best game with 3 digits so far!"
+          && (await textOf(page, "#best-of-all")).startsWith("Max, "), await textOf(page, "#best-of-all"));
     },
   ].map((part) => part()));
 

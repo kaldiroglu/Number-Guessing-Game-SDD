@@ -101,7 +101,8 @@ function showProblem(reply) {
 async function startGame() {
   const seconds = $("time-limit").value.trim();
   const timeLimitSeconds = /^\d+$/.test(seconds) ? Number(seconds) : null;
-  const reply = await send("POST", "/api/games", { name: $("name").value, timeLimitSeconds, numberOfDigits: 4 });
+  const numberOfDigits = Number(document.querySelector("[name=number-of-digits]:checked").value);
+  const reply = await send("POST", "/api/games", { name: $("name").value, timeLimitSeconds, numberOfDigits });
   if (reply.late) {
     return; // Nobody plays this game. Its time limit ends it.
   }
@@ -112,9 +113,10 @@ async function startGame() {
   state.game = {
     ...reply.data,        // id, player, yourBest, bestOfAll
     timeLimitSeconds,
+    numberOfDigits,
     turns: [],
-    digits: ["", "", "", ""], // the four places of the next guess, see enterDigits()
-    place: 0,                 // the chosen place, from 0 to 3
+    digits: emptyPlaces(numberOfDigits), // the places of the next guess, see enterDigits()
+    place: 0,             // the chosen place, counted from 0
     result: null,
     startedAt: performance.now(),
     lastGuessAt: performance.now(),
@@ -124,6 +126,14 @@ async function startGame() {
 }
 
 const placeFields = document.querySelectorAll(".place");
+
+function emptyPlaces(numberOfDigits) {
+  return Array(numberOfDigits).fill("");
+}
+
+function lastPlace() {
+  return state.game.numberOfDigits - 1;
+}
 
 function choosePlace(place) {
   state.game.place = place;
@@ -144,7 +154,7 @@ function enterDigits(entered) {
   const emptyOnTheRight = digits.findIndex((other, index) => index > last && !other);
   const firstEmpty = digits.indexOf("");
   render();
-  choosePlace([emptyOnTheRight, firstEmpty].find((index) => index >= 0) ?? Math.min(last + 1, 3));
+  choosePlace([emptyOnTheRight, firstEmpty].find((index) => index >= 0) ?? Math.min(last + 1, lastPlace()));
 }
 
 /** The Delete key and Cut. The place stays chosen. */
@@ -169,7 +179,7 @@ function listenToPlace(field, place) {
   field.addEventListener("keydown", (event) => {
     const action = {
       ArrowLeft: () => choosePlace(Math.max(place - 1, 0)),
-      ArrowRight: () => choosePlace(Math.min(place + 1, 3)),
+      ArrowRight: () => choosePlace(Math.min(place + 1, lastPlace())),
       Backspace: removeDigit,
     }[event.key];
     if (action) {
@@ -269,7 +279,7 @@ function updateGame(reply) {
   const answered = reply.data.turns.length > game.turns.length;
   if (answered) {
     game.lastGuessAt = performance.now();
-    game.digits = ["", "", "", ""]; // The guess is in the list now. The next one starts with empty places.
+    game.digits = emptyPlaces(game.numberOfDigits); // The guess is in the list now, so the next one can start.
   }
   Object.assign(game, reply.data);
   game.startedAt = performance.now() - reply.data.elapsedMillis;
@@ -478,7 +488,8 @@ function render() {
     section.hidden = section.id !== state.screen;
   }
   $("problem").hidden = !state.problem;
-  $("problem").textContent = state.problem ? text("problem." + state.problem) : "";
+  $("problem").textContent = state.problem
+    ? text("problem." + state.problem, { digits: state.game?.numberOfDigits }) : "";
   $("password-changed").hidden = !state.passwordChanged;
 
   if (state.screen === "game") {
@@ -508,6 +519,7 @@ function renderQuestion(question) {
 }
 
 function renderGame(game) {
+  $("records-title").textContent = text("recordsWith", { digits: game.numberOfDigits });
   $("your-best").textContent = game.yourBest ? recordText(game.yourBest) : text("noRecord");
   $("best-of-all").textContent = game.bestOfAll
     ? game.bestOfAll.player + ", " + recordText(game.bestOfAll) : text("noRecord");
@@ -517,7 +529,8 @@ function renderGame(game) {
   fillTable("turns", game.turns.map((turn, index) => [index + 1, turn.guess, turn.answer]));
 
   placeFields.forEach((field, place) => {
-    field.value = game.digits[place];
+    field.hidden = place > lastPlace();
+    field.value = game.digits[place] ?? "";
     field.setAttribute("aria-label", text("place", { place: place + 1 }));
   });
   $("guess-form").hidden = Boolean(game.result);
@@ -528,6 +541,7 @@ function renderGame(game) {
   $("ending").className = game.result;
   $("secret").replaceChildren(...[...game.secret].map((digit) => element("span", digit)));
   $("best-so-far").hidden = !game.bestSoFar;
+  $("best-so-far").textContent = text("bestSoFar", { digits: game.numberOfDigits });
   const values = { player: game.player, secret: game.secret, time: minutesAndSeconds(game.elapsedMillis),
     seconds: game.timeLimitSeconds };
   if (game.result === "WON") {

@@ -26,6 +26,16 @@
         <input id="name" maxlength="60" autocomplete="off" aria-describedby="name-note">
         <small id="name-note" data-text="nicknameNote"></small>
 
+        <fieldset>
+          <legend data-text="numberOfDigits"></legend>
+          <div class="choices">
+            <label><input type="radio" name="number-of-digits" value="2" autocomplete="off"><span>2</span></label>
+            <label><input type="radio" name="number-of-digits" value="3" autocomplete="off"><span>3</span></label>
+            <label><input type="radio" name="number-of-digits" value="4" autocomplete="off" checked><span>4</span></label>
+            <label><input type="radio" name="number-of-digits" value="5" autocomplete="off"><span>5</span></label>
+          </div>
+        </fieldset>
+
         <label for="time-limit" data-text="timeLimit"></label>
         <input id="time-limit" value="60" inputmode="numeric" maxlength="6" autocomplete="off"
                aria-describedby="limit-note">
@@ -40,6 +50,7 @@
     </section>
 
     <section id="game" hidden>
+      <h2 id="records-title"></h2>
       <dl class="records">
         <div><dt data-text="yourBest"></dt><dd id="your-best"></dd></div>
         <div><dt data-text="bestOfAll"></dt><dd id="best-of-all"></dd></div>
@@ -53,7 +64,7 @@
         <p id="secret" class="tiles" aria-hidden="true"></p>
         <h2 id="ending-title"></h2>
         <p id="ending-text"></p>
-        <p id="best-so-far" data-text="bestSoFar" hidden></p>
+        <p id="best-so-far" hidden></p>
         <div class="buttons">
           <button type="button" id="play-again" class="main" data-text="playAgain"></button>
           <button type="button" id="history-after" data-text="myHistory"></button>
@@ -62,7 +73,9 @@
 
       <form id="guess-form" novalidate>
         <p id="guess-label" data-text="yourGuess"></p>
+        <!-- As many places as the longest secret has digits. app.js shows only those that the game needs. -->
         <div class="places" role="group" aria-labelledby="guess-label">
+          <input class="place" inputmode="numeric" autocomplete="off" placeholder="_">
           <input class="place" inputmode="numeric" autocomplete="off" placeholder="_">
           <input class="place" inputmode="numeric" autocomplete="off" placeholder="_">
           <input class="place" inputmode="numeric" autocomplete="off" placeholder="_">

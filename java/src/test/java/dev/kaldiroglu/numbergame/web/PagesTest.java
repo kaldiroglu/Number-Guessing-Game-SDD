@@ -77,7 +77,7 @@ class PagesTest {
     void everyCodeHasAText() {
         Stream<String> problems = Stream.concat(
                 Arrays.stream(NumberProblem.values()).map(Enum::name),
-                Stream.of("NAME_LENGTH", "TIME_LIMIT", "UNKNOWN_GAME", "SIGN_IN_NEEDED", "INTERNAL",
+                Stream.of("NAME_LENGTH", "TIME_LIMIT", "NUMBER_OF_DIGITS", "UNKNOWN_GAME", "SIGN_IN_NEEDED", "INTERNAL",
                         PasswordChange.WRONG_PASSWORD.name(), PasswordChange.TOO_SHORT.name()));
         problems.forEach(code -> assertTrue(english.containsKey("problem." + code), code));
         for (Result result : Result.values()) {
@@ -114,7 +114,7 @@ class PagesTest {
 
     private static String withExampleValues(String text) {
         return text.replace("{player}", "Ada").replace("{secret}", "5174")
-                .replace("{tries}", "3").replace("{time}", "1:14").replace("{count}", "2");
+                .replace("{tries}", "3").replace("{time}", "1:14").replace("{count}", "2").replace("{digits}", "4");
     }
 
     /** The cells of the table rows below this header. */
