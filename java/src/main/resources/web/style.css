@@ -150,4 +150,11 @@ th, td { padding: 0.45rem 0.6rem 0.45rem 0; text-align: left; border-bottom: 1px
   #ending { padding: 1.5rem 0.5rem; }
   th, td { padding-right: 0.4rem; font-size: 0.9375rem; }
   .row-buttons button { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
+  /* The list of games uses the whole width for its five columns. The buttons of a game are on the line below. */
+  #games-table { display: grid; grid-template-columns: repeat(5, auto); }
+  #games-table :is(thead, tbody, tr) { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+  #games-table tr { border-bottom: 1px solid var(--line); }
+  #games-table :is(th, td) { padding-right: 0.3rem; font-size: 0.875rem; border: 0; }
+  #games-table th:last-child { display: none; }
+  #games-table td:last-child { grid-column: 1 / -1; padding: 0 0 0.6rem; }
 }

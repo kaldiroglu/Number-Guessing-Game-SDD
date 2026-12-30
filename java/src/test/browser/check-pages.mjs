@@ -995,6 +995,97 @@ try {
     check("NG-Gue.14", "a long name makes no page wider than the screen", widths.every((w) => w === 360), widths.join());
   }
 
+  // Every page on a phone, in both languages, from review 4
+  {
+    const longName = "W".repeat(30);
+    const phone = async () => {
+      const page = await newPlayerPage();
+      await page.setViewport({ width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      return page;
+    };
+    /** Presses a button without moving the mouse to it, because a page that is too wide moves its buttons away. */
+    const press = (page, selector) => page.$eval(selector, (e) => e.click());
+    const measured = [];
+    /** Looks at the open page in English and in Turkish. A question covers the page, so it is measured itself. */
+    const measure = async (page, name) => {
+      for (const language of ["turkish", "english"]) {
+        await press(page, "#" + language);
+        const width = await page.evaluate(() => {
+          const question = document.querySelector("#question[open]");
+          return question && question.scrollWidth > question.clientWidth
+            ? innerWidth + question.scrollWidth - question.clientWidth : document.documentElement.scrollWidth;
+        });
+        measured.push({ name: `${name}, ${language}`, width });
+        await shot(page, `29-phone-${name.replaceAll(" ", "-")}-${language}`);
+      }
+    };
+    /** Shows the player's game once for each result, with 5 digits and a long time, because luck decides them otherwise. */
+    const showEveryResult = (page) => page.evaluate(() => {
+      const realFetch = window.fetch;
+      window.fetch = async (address, options) => {
+        const response = await realFetch(address, options);
+        if (!/history\?/.test(address)) return response;
+        const { games, ...rest } = await response.json();
+        return Response.json({ ...rest, games: ["WON", "GIVEN_UP", "ABANDONED"].map((result) =>
+          ({ ...games[0], secret: "98765", result, tries: 12, totalMillis: 754000 })) });
+      };
+    });
+    const openDetails = async (page) => {
+      await press(page, "#games button");
+      await page.waitForSelector("#details:not([hidden])");
+    };
+    await Promise.all([
+      async () => {
+        const page = await phone();
+        await showEveryResult(page);
+        await measure(page, "start");
+        await page.click("#to-about-the-digits");
+        await measure(page, "about the digits");
+        await page.click("#digits-back");
+        await page.click("#to-how-to-play");
+        await measure(page, "how to play");
+        await page.click("#how-back");
+        await chooseDigits(page, 5);
+        await start(page, longName, "600");
+        await page.waitForSelector("#game:not([hidden])");
+        await guess(page, "12345");
+        await guess(page, "12345");
+        await measure(page, "game");
+        await page.click("#give-up");
+        await page.waitForSelector("#ending:not([hidden])");
+        await measure(page, "ending");
+        await page.click("#history-after");
+        await page.waitForSelector("#history:not([hidden])");
+        await openDetails(page);
+        await measure(page, "my history");
+      },
+      async () => {
+        const page = await phone();
+        await showEveryResult(page);
+        await page.click("#to-admin");
+        await page.waitForSelector("#sign-in:not([hidden])");
+        await measure(page, "sign in");
+        await page.click("#sign-in-back");
+        await signIn(page, "second-secret");
+        await measure(page, "players");
+        await openGamesOf(page, longName);
+        await openDetails(page);
+        await measure(page, "history for the admin");
+        await press(page, "#games .delete");
+        await page.waitForSelector("#question[open]");
+        await measure(page, "question about a game");
+        await press(page, "#question-cancel");
+        await press(page, "#delete-player");
+        await page.waitForSelector("#question[open]");
+        await measure(page, "question about a player");
+        await press(page, "#question-cancel");
+      },
+    ].map((part) => part()));
+    const tooWide = measured.filter(({ width }) => width !== 360).map(({ name, width }) => `${name}: ${width}`);
+    check("Phone", "every page fits a screen that is 360 pixels wide, in both languages and with a long name",
+      measured.length === 22 && tooWide.length === 0, `${measured.length} pages; ${tooWide.join("; ")}`);
+  }
+
   // What stays behind after signing out, from review 1
   await boss.reload();
   await boss.waitForSelector("#start:not([hidden])");
