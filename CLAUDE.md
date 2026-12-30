@@ -45,6 +45,9 @@ first day, and nothing more.
 - A line of the saved games is read completely or skipped. Every value that a game needs is checked when the
   line is read, so that a damaged line costs only itself. (Added after the same kind of mistake was found in
   review 1 and in review 3.)
+- Every page fits a screen that is 360 pixels wide. The browser test checks each page in both languages, and
+  with a name of 30 wide letters where a name is shown. (Added after the same kind of mistake was found in
+  review 3 and in review 4.)
 - English names and comments, American spelling. Turkish text belongs only in `tr.json` and in
   test data.
 - Every new `.md` file starts with the model name and the creation date.

@@ -3,7 +3,7 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-30
 
-Status: **waiting for the author's decisions.**
+Status: **decided by the author, 2026-12-30** ("yup, I agree with all your proposals").
 
 > **About this file.** Review 3 covered the whole of version 4. This small review covers only what changed
 > after it: the corrections, and the page *How to play*. The rules are in `REVIEW.md`.
@@ -24,10 +24,10 @@ and two sentences are not exact. The corrections after review 3 hold.
 
 | # | Pass | What happens | Requirement | Proposed | Author's decision |
 |---|---|---|---|---|---|
-| 1 | Compliance | The page does not tell all rules for a guess. | NG-How.2, NG-Gue.11 | correct the texts | |
-| nit 1 | Compliance | "It is 60 seconds" is not true after the player has changed it. | NG-How.3 | correct the texts | |
-| nit 2 | Compliance | The sentence about the faster game leaves out two conditions. | NG-How.3, NG-Rec.2, NG-Rec.4 | correct the texts | |
-| nit 3 | Bugs | In Turkish, the admin's history of a player is a little wider than a phone. | none | correct | |
+| 1 | Compliance | The page does not tell all rules for a guess. | NG-How.2, NG-Gue.11 | correct the texts | correct it |
+| nit 1 | Compliance | "It is 60 seconds" is not true after the player has changed it. | NG-How.3 | correct the texts | correct it |
+| nit 2 | Compliance | The sentence about the faster game leaves out two conditions. | NG-How.3, NG-Rec.2, NG-Rec.4 | correct the texts | correct it |
+| nit 3 | Bugs | In Turkish, the admin's history of a player is a little wider than a phone. | none | correct | correct it |
 
 ## Each finding, with its example
 
@@ -63,7 +63,8 @@ and two sentences are not exact. The corrections after review 3 hold.
 
 Nit 3 is the second page that is wider than a phone, after finding 2 of review 3. `REVIEW.md` then asks for a rule
 in `CLAUDE.md`. Proposed: "Every page fits a screen that is 360 pixels wide. The browser test checks each page in
-both languages, and with a name of 30 wide letters where a name is shown."
+both languages, and with a name of 30 wide letters where a name is shown." The author agreed to this rule on
+2026-12-30.
 
 ## What was in order
 
