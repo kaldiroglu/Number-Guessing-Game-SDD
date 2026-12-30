@@ -28,6 +28,8 @@ sequence diagram 2, which shows those rules at work.
 
 ### 1. The packages
 
+A test, `PackageArrowsTest`, compares the packages and arrows of this diagram with the code.
+
 ![The packages](class-1-packages.svg)
 
 ### 2. The rules of the game

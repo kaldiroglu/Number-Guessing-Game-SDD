@@ -25,7 +25,7 @@ middle and everything technical is around them. It is not a complete example of 
 | Principle | What it means | Where to see it |
 |---|---|---|
 | Separation of concerns | Each part has one subject. | The packages are named after their subjects: `game`, `history`, `admin`, `web`. |
-| Dependencies point to the rules | Technical code may use the rules, never the other way round. | `game` imports only the Java library. `PackageRuleTest` fails if this changes. |
+| Dependencies point to the rules | Technical code may use the rules, never the other way round. | `game` imports only the Java library. `PackageRuleTest` fails if this changes. `PackageArrowsTest` compares all arrows of the picture above with the code. |
 | Dependency inversion | The rules do not call technical code directly. They receive what they need from outside. | `Game` receives a clock, and a function to call when the game ends. It does not know that this function saves the game. |
 | One place where the parts are put together | A part does not search for the other parts. It receives them. | `Main` creates the history and the password, and gives them to the server. |
 | No invalid objects | A value that breaks the rules cannot be created, so nobody has to check it again. | `GameNumber`, `PlayerName`, `FinishedGame`. A `Game` cannot be created with a time limit that is not allowed. |
@@ -59,4 +59,3 @@ These are observations, not decisions. The author has not decided about them.
    would be needed between them. Until then, it would be an interface with one implementation.
 3. **Each address that only the admin may use checks the sign-in itself.** Somebody who adds a new address could
    forget the call of `requireAdmin`. One check in one place would be safer.
-4. **Only the rule about `game` has a test.** For example, no test notices if `history` starts to use `web`.

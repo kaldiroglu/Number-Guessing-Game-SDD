@@ -30,6 +30,7 @@ parts work together.
 | `PlayerNameTest` | unit | the length of names, control characters, and the Turkish letter I |
 | `BestGameTest` | unit | which game is the best, with the example of the spec, and only among games with the same number of digits |
 | `PackageRuleTest` | unit | the `game` package uses none of the others |
+| `PackageArrowsTest` | unit | the packages, and which one uses which, are as in class diagram 1 |
 | `GameHistoryTest` | unit | saving, reading again, deleting, a damaged file, and a deletion that fails |
 | `AdminPasswordTest` | unit | setting, checking and changing the password, and how it is saved |
 | `OptionsTest`, `PasswordPromptTest`, `StartMessageTest` | unit | starting the program |
