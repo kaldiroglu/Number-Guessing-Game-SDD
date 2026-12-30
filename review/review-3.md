@@ -3,7 +3,8 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-30
 
-Status: **decided by the author, 2026-12-30** ("yup", to all proposals). All are corrected.
+Status: **decided by the author, 2026-12-30** ("yup", to all proposals). All are corrected. The author
+accepted version 4 for release on the same day, after `review-4.md`.
 
 > **About this file.** It holds what the reviewer of version 4 found and what the author decides about
 > each finding. The rules are in `REVIEW.md`. The earlier reviews are in `review-1.md` and `review-2.md`.

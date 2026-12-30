@@ -326,3 +326,9 @@ add this how to play page to the slide deck too
 
 [about the proposals for review 4, with the new texts and the new rule in CLAUDE.md]
 yup, I agree with all your proposals
+
+[about the final program of version 4, when asked whether something should be changed first]
+nop, it is fine for now
+
+[about the release of version 4 with the tag v4.0]
+yes

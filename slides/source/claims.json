@@ -2434,6 +2434,24 @@
  },
  {
   "slide": 61,
+  "text": "about the release of version 4 with the tag v4.0",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 61,
+  "text": "nop, it is fine for now",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 61,
+  "text": "on the same day, all findings corrected; accepted for release by the author 2026-12-30 |",
+  "source": "README.md",
+  "hidden": true
+ },
+ {
+  "slide": 61,
   "text": "all findings corrected or accepted; accepted for release by the author 2026-12-28",
   "source": "README.md",
   "hidden": true

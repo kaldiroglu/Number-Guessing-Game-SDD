@@ -3,7 +3,9 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-30
 
-Status: **decided by the author, 2026-12-30** ("yup, I agree with all your proposals"). All are corrected.
+Status: **decided by the author, 2026-12-30** ("yup, I agree with all your proposals"). All are corrected. The
+author was asked to try the final program ("nop, it is fine for now") and then accepted version 4 for release on the
+same day ("yes").
 
 > **About this file.** Review 3 covered the whole of version 4. This small review covers only what changed
 > after it: the corrections, and the page *How to play*. The rules are in `REVIEW.md`.

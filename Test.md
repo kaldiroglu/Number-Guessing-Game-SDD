@@ -231,6 +231,10 @@ accepted version 3 for release. No check on a real phone has been reported.
 the digits. After that page was built, the author accepted version 4. No check on a real phone, or with a
 child, has been reported.
 
+**The author's check before the release of version 4, 2026-12-30.** The author was asked to try the final program,
+answered "nop, it is fine for now" to the question about changes, and accepted version 4 for release. No check on a
+real phone, and no check with a child, has been reported.
+
 ## Run the tests
 
 Java tests. The last lines must contain `BUILD SUCCESS`:
