@@ -1,6 +1,7 @@
 package dev.kaldiroglu.numbergame.web;
 
 import com.sun.net.httpserver.HttpExchange;
+import dev.kaldiroglu.numbergame.game.PlayerName;
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -9,7 +10,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** One request from the browser, with the parts that GameServer needs. */
+/** One request from the browser, with the parts that GameServer and AdminRequests need. */
 final class Request {
 
     static final String ADMIN_COOKIE = "admin";
@@ -41,6 +42,12 @@ final class Request {
         return true;
     }
 
+    /** Checks whether the address is this one or continues it, for example "/api/admin/players" for "/api/admin". */
+    boolean isUnder(String start) {
+        List<String> expected = List.of(start.substring(1).split("/"));
+        return path.size() >= expected.size() && path.subList(0, expected.size()).equals(expected);
+    }
+
     /** The part of the address at this position, counted from 0. */
     String pathPart(int position) {
         return path.get(position);
@@ -66,6 +73,14 @@ final class Request {
     /** A text in the body, or an empty text if it is missing. */
     static String text(JsonNode body, String field) {
         return body.path(field).asString("");
+    }
+
+    /** The text as the name of a player, if it is allowed. */
+    static PlayerName playerName(String text) {
+        if (!PlayerName.isAllowed(text)) {
+            throw RequestProblem.badRequest("NAME_LENGTH");
+        }
+        return new PlayerName(text);
     }
 
     /** A value after the question mark of the address, or an empty text if it is missing. */

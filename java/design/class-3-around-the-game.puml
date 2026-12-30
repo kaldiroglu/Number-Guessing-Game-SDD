@@ -29,6 +29,10 @@ package "web" {
     + stop() : void
     + port() : int
   }
+  class AdminRequests {
+    + replyTo(request : Request) : Reply
+    - requireAdmin(request : Request) : void
+  }
   class AdminSessions {
     + open() : String
     + isOpen(token : String) : boolean
@@ -104,9 +108,11 @@ Main ..> AdminPassword : creates
 GameServer *--> GamePlay
 GamePlay *--> GamesInProgress
 GamePlay --> GameHistory : finds ended games\nand records
-GameServer *--> AdminSessions
+GameServer *--> AdminRequests : addresses under\n/api/admin
+AdminRequests *--> AdminSessions
+AdminRequests --> GameHistory
 GameServer --> GameHistory
-GameServer --> AdminPassword
+AdminRequests --> AdminPassword
 GamesInProgress o--> Game : holds many
 GamesInProgress --> GameHistory : saves ended games,\nagain and again if necessary,\nbut not with --show-secret
 GameHistory ..> FinishedGame : saves and reads
@@ -115,8 +121,8 @@ AdminPassword ..> PasswordChange : returns
 note as helpers
   Small helpers are not shown:
   StartMessage (messages to the host),
-  Request, Replies, RequestProblem and PageFiles
-  in web, GameState, GuessReply and Records in play,
+  Request, Reply, Replies, RequestProblem and
+  PageFiles in web, GameState, GuessReply and Records in play,
   and SavedGame in history.
 end note
 @enduml

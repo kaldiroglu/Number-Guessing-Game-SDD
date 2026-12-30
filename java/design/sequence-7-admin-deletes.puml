@@ -5,6 +5,7 @@ title Use case 4: Delete saved games
 actor Admin
 participant "Browser page" as Page
 participant GameServer
+participant AdminRequests
 participant AdminSessions
 participant GameHistory
 participant "games.jsonl" as File
@@ -17,26 +18,26 @@ alt the admin cancels
   Page --> Admin : closes the question,\nnothing is deleted
 else the admin confirms
   Admin -> Page : presses "Delete"
-  Page -> GameServer : DELETE /api/admin/games/{id}\nor /api/admin/players?name=Ada
-  GameServer -> AdminSessions : isOpen(token)
-  AdminSessions --> GameServer : true or false
+  Page -> AdminRequests : DELETE /api/admin/games/{id}\nor /api/admin/players?name=Ada
+  AdminRequests -> AdminSessions : isOpen(token)
+  AdminSessions --> AdminRequests : true or false
 
   alt not signed in as admin (NG-Del.6)
-    GameServer --> Page : 401, nothing is deleted
+    AdminRequests --> Page : 401, nothing is deleted
     Page --> Admin : asks for the password
   else signed in
-    GameServer -> GameHistory : deleteGame(id)\nor deleteGamesOf(player)
+    AdminRequests -> GameHistory : deleteGame(id)\nor deleteGamesOf(player)
     opt there is something to delete (NG-Del.8)
       GameHistory -> File : write the lines that stay\ninto games.jsonl.new
       GameHistory -> File : put the new file\nin the place of the old one
       note right of File : There is always one\ncomplete file (NG-Del.7).
       GameHistory -> GameHistory : forget the deleted games
     end
-    GameHistory --> GameServer : done
-    GameServer --> Page : 200
+    GameHistory --> AdminRequests : done
+    AdminRequests --> Page : 200
 
-    Page -> GameServer : GET /api/admin/players
-    GameServer --> Page : 200, still signed in
+    Page -> AdminRequests : GET /api/admin/players
+    AdminRequests --> Page : 200, still signed in
     Page -> GameServer : GET /api/history?name=Ada
     GameServer -> GameHistory : knownAs(player)
     GameHistory --> GameServer : the name as the player wrote it first
@@ -46,8 +47,8 @@ else the admin confirms
     alt games are left
       Page --> Admin : shows these games
     else no game is left
-      Page -> GameServer : GET /api/admin/players
-      GameServer --> Page : 200 {players: [names]}
+      Page -> AdminRequests : GET /api/admin/players
+      AdminRequests --> Page : 200 {players: [names]}
       Page --> Admin : shows the players that are left
     end
   end

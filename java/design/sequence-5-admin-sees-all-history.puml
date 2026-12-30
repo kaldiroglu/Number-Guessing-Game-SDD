@@ -4,44 +4,44 @@ title Use case 3: See all history
 
 actor Admin
 participant "Browser page" as Page
-participant GameServer
+participant AdminRequests
 participant AdminPassword
 participant AdminSessions
 participant GameHistory
 
 Admin -> Page : enters the password
-Page -> GameServer : POST /api/admin/sign-in\n{password}
-GameServer -> AdminPassword : matches(password)
-AdminPassword --> GameServer : true or false
+Page -> AdminRequests : POST /api/admin/sign-in\n{password}
+AdminRequests -> AdminPassword : matches(password)
+AdminPassword --> AdminRequests : true or false
 
 alt the password is wrong (NG-Adm.4)
-  GameServer --> Page : 401
+  AdminRequests --> Page : 401
   Page --> Admin : "The password is wrong."
 else the password is correct
-  GameServer -> AdminSessions : open()
-  AdminSessions --> GameServer : token
-  GameServer --> Page : 200 with the token in a cookie
+  AdminRequests -> AdminSessions : open()
+  AdminSessions --> AdminRequests : token
+  AdminRequests --> Page : 200 with the token in a cookie
   note right of Page : The browser sends the cookie\nwith every later admin request.
 
-  Page -> GameServer : GET /api/admin/players
-  GameServer -> AdminSessions : isOpen(token)
-  AdminSessions --> GameServer : true
-  GameServer -> GameHistory : players()
-  GameHistory --> GameServer : all players
-  GameServer --> Page : 200 {players: [names]}
+  Page -> AdminRequests : GET /api/admin/players
+  AdminRequests -> AdminSessions : isOpen(token)
+  AdminSessions --> AdminRequests : true
+  AdminRequests -> GameHistory : players()
+  GameHistory --> AdminRequests : all players
+  AdminRequests --> Page : 200 {players: [names]}
   Page --> Admin : shows the players (NG-Adm.3)
 
   Admin -> Page : chooses a player
-  Page -> GameServer : GET /api/admin/players
+  Page -> AdminRequests : GET /api/admin/players
   note right of Page : Has the admin signed out in another window?\nThen the reply is 401, and the page asks\nfor the password (NG-Adm.7).
-  GameServer --> Page : 200
+  AdminRequests --> Page : 200
   ref over Page, GameHistory : The list and the details work as in\n"Use case 2: See my history"
 
   opt the admin signs out (NG-Adm.7)
     Admin -> Page : presses "Sign out"
-    Page -> GameServer : POST /api/admin/sign-out
-    GameServer -> AdminSessions : close(token)
-    GameServer --> Page : 200
+    Page -> AdminRequests : POST /api/admin/sign-out
+    AdminRequests -> AdminSessions : close(token)
+    AdminRequests --> Page : 200
     Page --> Admin : shows the start page
   end
 end

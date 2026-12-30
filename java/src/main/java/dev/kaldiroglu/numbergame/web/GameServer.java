@@ -3,7 +3,6 @@ package dev.kaldiroglu.numbergame.web;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import dev.kaldiroglu.numbergame.admin.AdminPassword;
-import dev.kaldiroglu.numbergame.admin.PasswordChange;
 import dev.kaldiroglu.numbergame.game.Game;
 import dev.kaldiroglu.numbergame.game.GameNumber;
 import dev.kaldiroglu.numbergame.game.GuessOutcome;
@@ -34,17 +33,9 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class GameServer {
 
-    /** What is sent back: an HTTP status, the data, and a cookie or null. */
-    private record Reply(int status, Object data, String cookie) {
-        Reply(int status, Object data) {
-            this(status, data, null);
-        }
-    }
-
     private final GameHistory history;
-    private final AdminPassword password;
     private final GamePlay play;
-    private final AdminSessions sessions = new AdminSessions();
+    private final AdminRequests adminRequests;
     private final PageFiles pages = new PageFiles();
     private final JsonMapper json = JsonMapper.shared();
 
@@ -61,8 +52,8 @@ public final class GameServer {
     public GameServer(int port, GameHistory history, AdminPassword password, Clock clock,
             IntFunction<GameNumber> secrets, boolean showSecret) throws IOException {
         this.history = history;
-        this.password = password;
         this.play = new GamePlay(history, clock, secrets, showSecret);
+        this.adminRequests = new AdminRequests(history, password);
         if (port != 0 && isUsedOnThisComputer(port)) {
             throw new BindException("Another program answers at port " + port);
         }
@@ -138,7 +129,9 @@ public final class GameServer {
     }
 
     private Reply route(Request request) throws IOException {
-        if (request.is("POST", "/api/games")) {
+        if (request.isUnder("/api/admin")) {
+            return adminRequests.replyTo(request);
+        } else if (request.is("POST", "/api/games")) {
             return startGame(request.body());
         } else if (request.is("GET", "/api/games/{id}")) {
             return showGame(request.pathPart(2));
@@ -147,25 +140,9 @@ public final class GameServer {
         } else if (request.is("POST", "/api/games/{id}/give-up")) {
             return giveUp(request.pathPart(2));
         } else if (request.is("GET", "/api/history")) {
-            return showHistory(playerName(request.parameter("name")));
+            return showHistory(Request.playerName(request.parameter("name")));
         } else if (request.is("GET", "/api/history/{id}")) {
             return showDetails(request.pathPart(2));
-        } else if (request.is("POST", "/api/admin/sign-in")) {
-            return signIn(Request.text(request.body(), "password"));
-        } else if (request.is("GET", "/api/admin/players")) {
-            requireAdmin(request);
-            return showPlayers();
-        } else if (request.is("POST", "/api/admin/password")) {
-            requireAdmin(request);
-            return changePassword(request.body());
-        } else if (request.is("POST", "/api/admin/sign-out")) {
-            return signOut(request.adminToken());
-        } else if (request.is("DELETE", "/api/admin/games/{id}")) {
-            requireAdmin(request);
-            return deleteGame(request.pathPart(3));
-        } else if (request.is("DELETE", "/api/admin/players")) {
-            requireAdmin(request);
-            return deletePlayer(playerName(request.parameter("name")));
         }
         throw new RequestProblem(404, "NOT_FOUND");
     }
@@ -173,7 +150,7 @@ public final class GameServer {
     // ---- Use case 1: play the game
 
     private Reply startGame(JsonNode body) {
-        PlayerName player = playerName(Request.text(body, "name"));
+        PlayerName player = Request.playerName(Request.text(body, "name"));
         JsonNode seconds = body.path("timeLimitSeconds");
         if (!seconds.isInt() || !Game.isAllowedTimeLimit(Duration.ofSeconds(seconds.asInt()))) {
             throw RequestProblem.badRequest("TIME_LIMIT");
@@ -224,70 +201,5 @@ public final class GameServer {
                 .map(game -> new Reply(200, new Replies.DetailsView(
                         Replies.HistoryEntry.of(game), Replies.TurnView.of(game.turns()))))
                 .orElseThrow(GameServer::unknownGame);
-    }
-
-    // ---- Use case 3: see all history
-
-    private Reply signIn(String typed) {
-        if (!password.matches(typed)) {
-            throw new RequestProblem(401, "WRONG_PASSWORD");
-        }
-        return signedIn();
-    }
-
-    private Reply showPlayers() {
-        return new Reply(200, new Replies.PlayersView(
-                history.players().stream().map(PlayerName::text).toList()));
-    }
-
-    private Reply changePassword(JsonNode body) {
-        PasswordChange change = password.change(
-                Request.text(body, "current"), Request.text(body, "replacement"));
-        if (change != PasswordChange.CHANGED) {
-            throw RequestProblem.badRequest(change.name());
-        }
-        // Whoever signed in with the old password has to sign in again.
-        sessions.closeAll();
-        return signedIn();
-    }
-
-    private Reply signedIn() {
-        return new Reply(200, new Replies.Done(true), adminCookie(sessions.open()));
-    }
-
-    private Reply signOut(String token) {
-        sessions.close(token);
-        return new Reply(200, new Replies.Done(true), adminCookie("") + "; Max-Age=0");
-    }
-
-    /** The page's own JavaScript cannot read an HttpOnly cookie, and other sites cannot use it. */
-    private static String adminCookie(String token) {
-        return Request.ADMIN_COOKIE + "=" + token + "; Path=/api/admin; HttpOnly; SameSite=Strict";
-    }
-
-    // ---- Use case 4: delete saved games
-
-    /** If the game is already gone, the admin has what they wanted, so this is not an error. */
-    private Reply deleteGame(String id) {
-        history.deleteGame(id);
-        return new Reply(200, new Replies.Done(true));
-    }
-
-    private Reply deletePlayer(PlayerName player) {
-        history.deleteGamesOf(player);
-        return new Reply(200, new Replies.Done(true));
-    }
-
-    private void requireAdmin(Request request) {
-        if (!sessions.isOpen(request.adminToken())) {
-            throw new RequestProblem(401, "SIGN_IN_NEEDED");
-        }
-    }
-
-    private static PlayerName playerName(String input) {
-        if (!PlayerName.isAllowed(input)) {
-            throw RequestProblem.badRequest("NAME_LENGTH");
-        }
-        return new PlayerName(input);
     }
 }

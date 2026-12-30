@@ -11,7 +11,7 @@ This file is part of Stage 4, Test. It answers one question: how do we know that
 | Kind | What it does | Where |
 |---|---|---|
 | Unit test | tests one class alone, without a server or a browser | `game/`, `play/`, `history/`, `admin/` and the start options |
-| Integration test | starts the real server and sends requests to it, as a browser would | `web/GameServerTest` |
+| Integration test | starts the real server and sends requests to it, as a browser would | `web/GameServerTest`, `web/AdminSignInTest` |
 | End-to-end test | starts the whole program, as the host does, and plays in a real browser, as a person would | `MainTest`, `java/src/test/browser/check-pages.mjs` |
 
 All Java tests are in `java/src/test/java/` and run with Maven. Unit tests are the fastest and
@@ -40,6 +40,7 @@ parts work together.
 | `GamePlayTest` | unit | use case 1 without a web server: guesses, records, giving up, the time limit, and unknown games |
 | `GamesInProgressTest` | unit | a game that cannot be saved at once, and a lesson, in which no game is saved but the ending can still be shown |
 | `GameServerTest` | integration | use cases 1 to 4 through the server, the number of digits, requests to delete without a sign-in, broken input, and lessons |
+| `AdminSignInTest` | integration | every address under `/api/admin` needs a sign-in, also one that does not exist; only signing in and signing out do not |
 | `MainTest` | end-to-end | starting the program: the password, the port, the folder, different secrets, and `--show-secret` |
 | `RequirementCoverageTest` | unit | every requirement of the spec has a test |
 
@@ -127,6 +128,12 @@ review found a page that was wider than a phone. One new check now measures ever
 languages and with a long name. It found that *My history* was too wide too. `review/review-4.md` has the
 details.
 
+After the release of version 4, the structure of the code was corrected, and the game had to stay the same. The tests
+that talk to the program from outside, `GameServerTest` and the browser test, did not change at all, so they could
+show this. The author reviewed the tests for the admin's sign-in before the code was written. Nobody can test an
+address that will be added next year. So the tests use addresses that do not exist: if the program asks for the
+sign-in before it looks for the address, a forgotten check cannot open anything.
+
 No test uses the real saved games. Every test works in its own temporary folder.
 
 No test waits for a time limit of 60 seconds. The game receives its clock from outside, and the tests
@@ -147,6 +154,7 @@ use `TestClock`, which moves only when a test tells it to.
 | 4, after review 3 | 2026-12-30 | 273, all passed | 146, all passed |
 | 4, with the page that explains how to play | 2026-12-30 | 277, all passed | 159, all passed |
 | 4, after review 4 | 2026-12-30 | 277, all passed | 160, all passed |
+| 4, with the corrected structure | 2026-12-30 | 309, all passed | 160, all passed |
 
 ## Try the game yourself
 

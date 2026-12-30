@@ -3,8 +3,8 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-30
 
-Status: the author asked for these four corrections on 2026-12-30 ("yup, do them and then push them"). The tests of
-step 4 still need the author's review, because the admin's access is a risky step.
+Status: the author asked for these four corrections on 2026-12-30 ("yup, do them and then push them"), and accepted
+the failing tests of step 4 on the same day, before its code was written. All steps are done.
 Input: the section "What could be better" in `java/design/architecture.md`.
 
 > **About this file.** It describes only what changes. It has no number, because it does not belong to an intent:

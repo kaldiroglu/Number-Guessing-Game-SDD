@@ -39,23 +39,31 @@ A quality says how well the program does its work, not what it does.
 
 | Quality | How the code supports it |
 |---|---|
-| Easy to test | The time and the secrets come from outside. A test decides them, so no test waits for 60 seconds. |
+| Easy to test | The time and the secrets come from outside. A test decides them, so no test waits for 60 seconds. `GamePlayTest` plays whole games without a web server. |
 | Reliable | A damaged line in the file of saved games costs only itself. When games are deleted, a complete new file replaces the old one. If a game cannot be saved, the program tries again every second. |
 | Correct when things happen together | A guess and the time limit can arrive at the same moment. `Game` handles them one after another, so a game ends only once. |
-| Secure | The secret is not sent to the browser before the game has ended. The file `admin.json` holds a hash, not the password. The page can only request the files listed in `PageFiles`. |
+| Secure | The secret is not sent to the browser before the game has ended. The file `admin.json` holds a hash, not the password. Every address under `/api/admin` is refused without a sign-in, also one that is added later. The page can only request the files listed in `PageFiles`. |
 | Easy to change | In version 4, the number of digits became a choice. `SavedGame`, which describes the file, did not have to change. |
 
 **What was not a goal:** many players at once, or several servers. The program keeps all games in memory and in one
 file. The connection between the browser and the program is not encrypted, and `README.md` tells the host so.
 
+## What was corrected
+
+The first version of this file named five weak points. The author asked for the correction of four of them on
+2026-12-30, and `java/plan/plan-structure.md` describes how it was done:
+
+| Weak point | Correction |
+|---|---|
+| `GameServer` read the requests and also carried out the use cases. It was the largest class, with 314 lines. | `GamePlay` in the new package `play` plays the game, and `AdminRequests` answers the admin. `GameServer` has 205 lines. |
+| The limits of 10 and 600 seconds were in `GameServer`. | They are in `Game`, with the other rules. |
+| Each address of the admin checked the sign-in itself. | `AdminRequests` checks it once, for every address under `/api/admin`. |
+| Only the rule about `game` had a test. | `PackageArrowsTest` compares all packages and arrows with class diagram 1. |
+
+For the players and the admin, nothing changed.
+
 ## What could be better
 
-These are observations, not decisions. The author has not decided about them.
-
-1. **`GameServer` still has two subjects.** It is the largest class. It connects the browser with the program, and it
-   also answers the requests of the admin. Playing the game is separate since the plan `plan-structure.md`: `GamePlay`
-   does it, and its tests need no web server.
-2. **`web` uses `GameHistory` directly, and `GameHistory` writes files.** For a second kind of storage, an interface
-   would be needed between them. Until then, it would be an interface with one implementation.
-3. **Each address that only the admin may use checks the sign-in itself.** Somebody who adds a new address could
-   forget the call of `requireAdmin`. One check in one place would be safer.
+**`web` and `play` use `GameHistory` directly, and `GameHistory` writes files.** For a second kind of storage, an
+interface would be needed between them. Today it would be an interface with only one implementation. So this
+stays as it is until somebody needs a second kind of storage.
