@@ -64,6 +64,10 @@ the digits*. No other requirement changed.
 NG-How.1 to NG-How.6, decisions D39 and D40, and the examples and the screen under the title *How to play*. No
 other requirement changed. The review itself changed no requirement.
 
+**What the review of this page changed.** `review/review-4.md` led to more exact words in three texts of the page
+*How to play*, in both languages. They follow from the author's decisions on 2026-12-30 about finding 1 and nits
+1 and 2. No requirement changed.
+
 **What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
 every marked item.
 
@@ -503,9 +507,10 @@ The game chooses a secret number with 2, 3, 4 or 5 digits. Find it with as few
 tries as you can. There is no limit on the number of tries.
 
 Your guess
-All digits are different, and the first digit is not 0. The secret follows the
-same rules. If a guess is not allowed, the game says why. It does not count as a
-try.
+Your guess has as many digits as the secret. All digits are different, and the
+first digit is not 0. The secret follows the same rules. You cannot send the same
+guess twice in a row. If a guess is not allowed, the game says why. It does not
+count as a try.
 
 The answer
 + counts the digits that are in the correct place.
@@ -521,11 +526,12 @@ Guess   Answer   Meaning
 
 The time
 - The time limit is for each guess, not for the whole game.
-- It is 60 seconds. Before the game, you can choose from 10 to 600 seconds.
+- At first it is 60 seconds. Before the game, you can choose from 10 to 600
+  seconds.
 - Every guess that you send starts it again, even if the guess is not allowed.
 - If you send no guess in this time, the game ends and shows the secret.
-- The clock shows the time of the whole game. If two games have the same number
-  of tries, the faster one is better.
+- The clock shows the time of the whole game. If two won games with the same
+  number of digits have the same number of tries, the faster one is better.
 
 You can give up at any time. Then the game shows the secret.
 
@@ -632,7 +638,7 @@ player is deleted, the admin sees the list of players.
 | The goal | Amaç |
 | The game chooses a secret number with 2, 3, 4 or 5 digits. Find it with as few tries as you can. There is no limit on the number of tries. | Oyun 2, 3, 4 veya 5 rakamlı gizli bir sayı seçer. Bu sayıyı olabildiğince az denemede bulun. Deneme sayısında sınır yoktur. |
 | Your guess | Tahmininiz |
-| All digits are different, and the first digit is not 0. The secret follows the same rules. If a guess is not allowed, the game says why. It does not count as a try. | Bütün rakamlar birbirinden farklıdır ve ilk rakam 0 olamaz. Gizli sayı da aynı kurallara uyar. Tahmin geçersizse oyun nedenini söyler ve bu tahmin deneme sayılmaz. |
+| Your guess has as many digits as the secret. All digits are different, and the first digit is not 0. The secret follows the same rules. You cannot send the same guess twice in a row. If a guess is not allowed, the game says why. It does not count as a try. | Tahmininiz gizli sayı kadar rakamdan oluşur. Bütün rakamlar birbirinden farklıdır ve ilk rakam 0 olamaz. Gizli sayı da aynı kurallara uyar. Aynı tahmini art arda iki kez gönderemezsiniz. Tahmin geçersizse oyun nedenini söyler ve bu tahmin deneme sayılmaz. |
 | The answer | Yanıt |
 | + counts the digits that are in the correct place. | + doğru yerde olan rakamların sayısını gösterir. |
 | - counts the digits that are in the secret, but in another place. | - gizli sayıda olan, ama başka bir yerde bulunan rakamların sayısını gösterir. |
@@ -644,10 +650,10 @@ player is deleted, the admin sees the list of players.
 | You win. | Kazandınız. |
 | The time | Süre |
 | The time limit is for each guess, not for the whole game. | Süre sınırı oyunun tamamı için değil, her tahmin içindir. |
-| It is 60 seconds. Before the game, you can choose from 10 to 600 seconds. | Bu sınır 60 saniyedir. Oyundan önce 10 ile 600 saniye arasında bir süre seçebilirsiniz. |
+| At first it is 60 seconds. Before the game, you can choose from 10 to 600 seconds. | Bu sınır başlangıçta 60 saniyedir. Oyundan önce 10 ile 600 saniye arasında bir süre seçebilirsiniz. |
 | Every guess that you send starts it again, even if the guess is not allowed. | Gönderdiğiniz her tahmin, geçersiz olsa bile, bu süreyi yeniden başlatır. |
 | If you send no guess in this time, the game ends and shows the secret. | Bu sürede tahmin göndermezseniz oyun sona erer ve gizli sayıyı gösterir. |
-| The clock shows the time of the whole game. If two games have the same number of tries, the faster one is better. | Saat, oyunun toplam süresini gösterir. İki oyunun deneme sayısı aynıysa daha kısa süren daha iyidir. |
+| The clock shows the time of the whole game. If two won games with the same number of digits have the same number of tries, the faster one is better. | Saat, oyunun toplam süresini gösterir. Rakam sayısı ve deneme sayısı aynı olan iki kazanılmış oyundan daha kısa süren daha iyidir. |
 | You can give up at any time. Then the game shows the secret. | İstediğiniz zaman pes edebilirsiniz. O zaman oyun gizli sayıyı gösterir. |
 | Start game | Oyunu başlat |
 | My history | Geçmişim |
