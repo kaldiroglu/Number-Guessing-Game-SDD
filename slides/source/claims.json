@@ -2290,6 +2290,101 @@
  },
  {
   "slide": 60,
+  "uses": {
+   "": [
+    "admin",
+    "game",
+    "history",
+    "web"
+   ],
+   "web": [
+    "admin",
+    "game",
+    "history"
+   ],
+   "history": [
+    "game"
+   ],
+   "admin": [],
+   "game": []
+  }
+ },
+ {
+  "slide": 60,
+  "largest_class": "GameServer"
+ },
+ {
+  "slide": 60,
+  "classes_named_in": "java/design/architecture.md"
+ },
+ {
+  "slide": 60,
+  "text": "`game` imports only the Java library. `PackageRuleTest` fails if this changes.",
+  "source": "java/design/architecture.md",
+  "hidden": true
+ },
+ {
+  "slide": 60,
+  "text": "`Game` receives a clock, and a function to call when the game ends.",
+  "source": "java/design/architecture.md",
+  "hidden": true
+ },
+ {
+  "slide": 60,
+  "text": "`SavedGame` defines which values of a game are in the file.",
+  "source": "java/design/architecture.md",
+  "hidden": true
+ },
+ {
+  "slide": 60,
+  "text": "**`GameServer` does too much.** It is the largest class.",
+  "source": "java/design/architecture.md",
+  "hidden": true
+ },
+ {
+  "slide": 60,
+  "text": "The limits of 10 and 600 seconds are in `GameServer`.",
+  "source": "java/design/architecture.md",
+  "hidden": true
+ },
+ {
+  "slide": 60,
+  "text": "**Only the rule about `game` has a test.**",
+  "source": "java/design/architecture.md",
+  "hidden": true
+ },
+ {
+  "slide": 60,
+  "text": "Clock clock,\n            Consumer<FinishedGame> whenEnded",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/game/Game.java",
+  "hidden": true
+ },
+ {
+  "slide": 60,
+  "text": "throw new IllegalArgumentException(\"Not a valid number: \"",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/game/GameNumber.java",
+  "hidden": true
+ },
+ {
+  "slide": 60,
+  "text": "record SavedGame(",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/history/SavedGame.java",
+  "hidden": true
+ },
+ {
+  "slide": 60,
+  "text": "static final int MIN_TIME_LIMIT = 10;\n    static final int MAX_TIME_LIMIT = 600;",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/web/GameServer.java",
+  "hidden": true
+ },
+ {
+  "slide": 60,
+  "text": "Did you pay attention to any architectural property or quality?",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 61,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -2297,7 +2392,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -2305,7 +2400,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -2313,7 +2408,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -2321,7 +2416,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -2329,7 +2424,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -2337,7 +2432,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -2345,7 +2440,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-28 16:45",
    "hash": "6b807ce",
@@ -2353,7 +2448,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-28 19:17",
    "hash": "009d190",
@@ -2361,7 +2456,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-28 23:28",
    "hash": "59f86c1",
@@ -2369,7 +2464,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-29 19:32",
    "hash": "d28b674",
@@ -2377,7 +2472,7 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "commit": {
    "time": "12-30 12:42",
    "hash": "b1d1129",
@@ -2385,130 +2480,130 @@
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "tag": {
    "name": "v3.0",
    "hash": "59f86c1"
   }
  },
  {
-  "slide": 60,
+  "slide": 61,
   "tag": {
    "name": "v4.0",
    "hash": "b1d1129"
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "the author asked for one more page; accepted by the author 2026-12-29 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "[23:03:11, about version 4 with the page about the digits] yup, it is ok",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "the author asked for one change after trying it; accepted by the author 2026-12-28 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "yup, I tried it, I accept version 3",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "about the release of version 3 with the tag v3.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "about the release of version 4 with the tag v4.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "nop, it is fine for now",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "on the same day, all findings corrected; accepted for release by the author 2026-12-30 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 61,
+  "slide": 62,
   "text": "all findings corrected or accepted; accepted for release by the author 2026-12-28",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "exists": "README.md"
  },
  {
-  "slide": 62,
+  "slide": 63,
   "exists": "intent/"
  },
  {
-  "slide": 62,
+  "slide": 63,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 62,
+  "slide": 63,
   "exists": "java/plan/"
  },
  {
-  "slide": 62,
+  "slide": 63,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 62,
-  "exists": "java/design/README.md"
+  "slide": 63,
+  "exists": "java/design/"
  },
  {
-  "slide": 62,
+  "slide": 63,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 62,
+  "slide": 63,
   "exists": "Test.md"
  },
  {
-  "slide": 62,
+  "slide": 63,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 62,
+  "slide": 63,
   "exists": "review/"
  }
 ]

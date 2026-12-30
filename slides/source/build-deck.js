@@ -116,7 +116,7 @@ page++;
     { text: "following Anthropic's AI-native SDLC playbook", options: { breakLine: true, paraSpaceAfter: 14 } },
     { text: "Akin Kaldiroglu, 2026-12-29", options: { fontSize: 16 } },
   ], { placeholder: "body" });
-  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 49), which was reviewed too. In version 4, the player chooses the number of digits, and there is a page about them (pages 50 to 59, with the review). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
+  s.addNotes("This deck follows one small project from the first prompt to a tested game (pages 4 to 25), and then a second request that changes it (pages 26 to 33). After the review before release (pages 34 to 38), two more requests lead to version 3 (pages 39 to 49), which was reviewed too. In version 4, the player chooses the number of digits, and there is a page about them (pages 50 to 60, with the review and the architecture). Each page shows a step and the file it produced. Keep the project folder open beside the slides, so that you can switch from a page to the real file. The last page lists the files and where they are.");
 }
 {
   const s = slide(S0, S0, "Three terms used in this lesson", "The playbook itself does not use the term spec-driven development. It speaks of an AI-native SDLC. The two fit together: the playbook describes all stages of the life cycle, and the spec is the file that the later stages are checked against.");
@@ -1041,6 +1041,35 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   ["<td>6890</td><td>0</td>", "<td>1234</td><td>+1 -1</td>", "<td>1745</td><td>-4</td>", "<td>5174</td><td>+4</td>"].forEach((q) => claims.push({ slide: page, text: q, source: "java/src/main/resources/web/index.html", hidden: true }));
 }
 
+{
+  const ARCH = "java/design/architecture.md";
+  const s = slide(SV4, "Version 4: the structure of the code", "The architecture: the rules know nothing about the rest",
+    "Open java/design/architecture.md, and then java/design/class-1-packages.svg, which also shows that Main uses all four packages.\n\nThe author asked about the architecture after the release: which principles were applied, and which qualities were considered? The plans describe the packages, but they do not name the principles. So this file was written afterwards, from the code.\n\nPorts and adapters is also called hexagonal architecture. The rules are in the middle, and everything technical is around them. This program is close to it, but it is not a complete example.\n\nAsk the class: which of these principles is protected by a test? Only the first one. No test would notice if history started to use web.\n\nThe weak points are Claude's own criticism of the code that it wrote. The file lists five of them. The author has not decided whether to change something. All tests are green, and the reviews did not name these points, because REVIEW.md does not ask about the structure.");
+  const box = (name, what, x, y, w, dark) => {
+    s.addShape(pres.ShapeType.roundRect, { x, y, w, h: 0.8, rectRadius: 0.06, fill: { color: dark ? GREEN : C.background2 }, line: { color: dark ? GREEN : LINE, width: 1 }, objectName: named("Package") });
+    text(s, [{ text: name, options: { bold: true, fontSize: 16, fontFace: CODE, breakLine: true } }, { text: what, options: { fontSize: 13 } }], x + 0.1, y, w - 0.2, 0.8, { align: "center", valign: "middle", color: dark ? C.background1 : C.text1 });
+  };
+  const arrow = (x, from, to) => s.addShape(pres.ShapeType.line, { x, y: from, w: 0, h: to - from, line: { color: C.text2, width: 1.75, endArrowType: "triangle" }, objectName: named("Arrow") });
+  box("web", "the server for the browser", 0.6, 1.7, 5.3);
+  box("history", "saved games", 0.6, 3.0, 1.9);
+  box("admin", "the password", 4.0, 3.0, 1.9);
+  box("game", "the rules", 0.6, 4.3, 3.1, true);
+  arrow(1.55, 2.5, 3.0); arrow(4.95, 2.5, 3.0); arrow(1.55, 3.8, 4.3); arrow(3.2, 2.5, 4.3);
+  text(s, "An arrow means “uses”. No arrow leaves game.", 0.6, 5.2, 5.3, 0.35, { fontSize: 14, color: C.text2 });
+  table(s, ["Principle", "Where to see it"], [
+    ["Dependencies point to the rules", "game imports only the Java library, and a test checks this"],
+    ["Dependency inversion", "Game receives a clock, and a function to call when the game ends"],
+    ["No invalid objects", "a GameNumber that breaks the rules cannot be created"],
+    ["Information hiding", "SavedGame defines the saved values, separate from the rules"],
+  ], 6.3, 1.6, 6.4, [2.3, 4.1], { fontSize: 14, rowH: [0.38, 0.66, 0.66, 0.66, 0.66], columns: { 0: { bold: true, color: GREEN } } });
+  text(s, [{ text: "Qualities: ", options: { bold: true, color: GREEN } }, { text: "easy to test, reliable, secure, easy to change" }], 6.3, 5.2, 6.4, 0.35, { fontSize: 15 });
+  text(s, [{ text: "What could be better: ", options: { bold: true, color: RED } }, { text: "GameServer does too much, and the limits of 10 and 600 seconds are there and not in game." }], 0.6, 6.0, 12.1, 0.7, { fontSize: 18 });
+  claims.push({ slide: page, uses: { "": ["admin", "game", "history", "web"], web: ["admin", "game", "history"], history: ["game"], admin: [], game: [] } }, { slide: page, largest_class: "GameServer" }, { slide: page, classes_named_in: ARCH });
+  ["`game` imports only the Java library. `PackageRuleTest` fails if this changes.", "`Game` receives a clock, and a function to call when the game ends.", "`SavedGame` defines which values of a game are in the file.", "**`GameServer` does too much.** It is the largest class.", "The limits of 10 and 600 seconds are in `GameServer`.", "**Only the rule about `game` has a test.**"].forEach((q) => claims.push({ slide: page, text: q, source: ARCH, hidden: true }));
+  [["Clock clock,\n            Consumer<FinishedGame> whenEnded", "game/Game.java"], ["throw new IllegalArgumentException(\"Not a valid number: \"", "game/GameNumber.java"], ["record SavedGame(", "history/SavedGame.java"], ["static final int MIN_TIME_LIMIT = 10;\n    static final int MAX_TIME_LIMIT = 600;", "web/GameServer.java"]].forEach(([q, file]) => claims.push({ slide: page, text: q, source: "java/src/main/java/dev/kaldiroglu/numbergame/" + file, hidden: true }));
+  claims.push({ slide: page, text: "Did you pay attention to any architectural property or quality?", source: MSG, hidden: true });
+}
+
 // ---- Summary
 {
   const s = slide(S5, S5, "The git history shows who approved what, and when",
@@ -1073,7 +1102,7 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
   const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "seven requests, one file for each", "9, 26, 40, 46, 50, 55, 59"], ["spec/spec.md", "requirements, examples, concerns and gaps", "10-15, 28-30, 41, 46, 49, 51, 55, 59"], ["java/plan/", "seven plans: order of work, risks and proof", "16, 17, 31, 43, 52, 55, 59"],
-    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48, 57, 59"], ["java/design/README.md", "all twelve diagrams, with an explanation", "20, 21"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55, 58, 59"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48, 56"], ["review/", "four reviews: findings, decisions and corrections", "36-38, 47-49, 56-59"]];
+    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48, 57, 59"], ["java/design/", "twelve diagrams in README.md, and architecture.md", "20, 21, 60"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55, 58, 59"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48, 56"], ["review/", "four reviews: findings, decisions and corrections", "36-38, 47-49, 56-59"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
   table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.2, 5.1, 3.8], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42] });
 }

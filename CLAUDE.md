@@ -12,7 +12,7 @@ first day, and nothing more.
 - `intent/`: what is wanted and why, one file for each request. `spec/spec.md`: exactly what the game
   must do now.
 - `java/plan/`: how the Java version is built, one file for each request. `java/design/`: its class
-  and sequence diagrams. `java/`: its code and tests.
+  and sequence diagrams, and its architecture. `java/`: its code and tests.
 - The intent and the spec name no programming language, so that other versions can share them.
 
 ## Working rules

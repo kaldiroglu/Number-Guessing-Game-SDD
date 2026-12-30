@@ -89,6 +89,7 @@ browser. There is no framework and no database.
   exchanges only data (JSON) with them.
 - The only library is Jackson, which reads and writes JSON. The tests use JUnit.
 - `java/plan/plan.md` records the decisions, and `java/design/` shows them as diagrams.
+- `java/design/architecture.md` explains the principles, the qualities and the weak points of this structure.
 
 ## Good to know for the host
 

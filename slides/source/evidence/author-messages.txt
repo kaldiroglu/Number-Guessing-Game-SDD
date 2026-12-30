@@ -332,3 +332,9 @@ nop, it is fine for now
 
 [about the release of version 4 with the tag v4.0]
 yes
+
+[after the release of version 4]
+What can you say about the architecture of the solution i.e. the code? Did you apply any principle or principles? Did you pay attention to any architectural property or quality?
+
+[about java/design/architecture.md and one slide about the architecture, without changing code]
+yup

@@ -13,7 +13,7 @@ from pptx import Presentation
 ROOT = Path(__file__).resolve().parents[2]
 playbook = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 PAGE_REFERENCES = {26: "second request", 27: "New files", 28: "only one spec.md", 30: "NG-Del.6", 31: "without losing", 33: "The tests failed first", 34: "REVIEW.md", 35: "independent reviewer", 36: "what the reviewer found", 37: "damaged letter", 38: "Deliberate mistakes", 39: "the author reviews the tests", 40: "Two requests", 41: "one decision led to another", 42: "Four places", 43: "tests reviewed before the code", 45: "Test results", 46: "The author's check", 47: "review-2.md", 48: "A repeated mistake", 49: "the tests after review 2",
-                   50: "The fifth intent", 51: "what changes when 4", 52: "reviewed before the code", 53: "with 2 and with 5 digits", 54: "35 of 37", 55: "The sixth intent", 56: "review-3.md", 57: "A second rule", 58: "the tests after review 3", 59: "The seventh intent",
+                   50: "The fifth intent", 51: "what changes when 4", 52: "reviewed before the code", 53: "with 2 and with 5 digits", 54: "35 of 37", 55: "The sixth intent", 56: "review-3.md", 57: "A second rule", 58: "the tests after review 3", 59: "The seventh intent", 60: "The architecture",
                    5: "Five questions", 12: "Four concerns", 8: "README.md", 9: "intent.md", 10: "spec.md", 14: "48 requirements",
                    16: "plan.md", 17: "Questions", 18: "without approval", 19: "CLAUDE.md", 20: "classes",
                    21: "One guess", 22: "Test-driven", 24: "Three kinds", 25: "One requirement"}
@@ -147,6 +147,19 @@ for claim in json.loads((ROOT / "slides/source/claims.json").read_text()):
         t = claim["tag"]
         found = subprocess.run(["git", "rev-parse", "--short", t["name"] + "^{commit}"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
         check(found == t["hash"] and t["name"] in on_slide and t["hash"] in on_slide, f"{where}the tag {t['name']} is at: {found}")
+    elif "uses" in claim:
+        code = ROOT / "java/src/main/java/dev/kaldiroglu/numbergame"
+        for package, expected in claim["uses"].items():
+            imports = {name for file in (code / package).glob("*.java") for name in re.findall(r"(?m)^import (?:static )?dev\.kaldiroglu\.numbergame\.([a-z]+)\.", file.read_text())}
+            check(sorted(imports - {package}) == expected, f"{where}{package or 'the root package'} uses {sorted(imports)}")
+    elif "largest_class" in claim:
+        files = (ROOT / "java/src/main/java").rglob("*.java")
+        found = max(files, key=lambda file: len(file.read_text().splitlines())).stem
+        check(found == claim["largest_class"], f"{where}the largest class is {found}")
+    elif "classes_named_in" in claim:
+        names = set(re.findall(r"`([A-Z][a-z]+(?:[A-Z][a-z]+)*)`", read(claim["classes_named_in"])))
+        missing = {name for name in names if not list((ROOT / "java/src").rglob(name + ".java"))}
+        check(names and not missing, f"{where}classes that do not exist: {missing}")
     elif "exists" in claim:
         check((ROOT / claim["exists"]).exists(), f"{where}missing file: {claim['exists']}")
 

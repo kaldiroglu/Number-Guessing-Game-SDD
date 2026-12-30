@@ -19,6 +19,7 @@ out differently, the diagram is updated in the same commit.
 - In a sequence diagram, `alt` means that one of several cases happens, `opt` means that something
   happens only under a condition, and `loop` means that it repeats.
 - Codes such as NG-End.2 are requirements in `spec/spec.md`.
+- `architecture.md` explains the principles behind this structure, and what could be better.
 
 A good order for a lesson: class diagram 1 for the overview, class diagram 2 for the rules, then
 sequence diagram 2, which shows those rules at work.
