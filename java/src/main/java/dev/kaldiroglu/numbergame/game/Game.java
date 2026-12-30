@@ -18,6 +18,9 @@ import java.util.function.Consumer;
  */
 public final class Game {
 
+    public static final Duration SHORTEST_TIME_LIMIT = Duration.ofSeconds(10);
+    public static final Duration LONGEST_TIME_LIMIT = Duration.ofSeconds(600);
+
     private final String id;
     private final PlayerName player;
     private final GameNumber secret;
@@ -42,6 +45,9 @@ public final class Game {
      */
     public Game(String id, PlayerName player, GameNumber secret, Duration timeLimit, Clock clock,
             Consumer<FinishedGame> whenEnded) {
+        if (!isAllowedTimeLimit(timeLimit)) {
+            throw new IllegalArgumentException("Not an allowed time limit: " + timeLimit.toSeconds() + " seconds");
+        }
         this.id = id;
         this.player = player;
         this.secret = secret;
@@ -51,6 +57,10 @@ public final class Game {
         this.startedAt = clock.instant();
         this.lastAnswerAt = startedAt;
         this.lastGuessAt = startedAt;
+    }
+
+    public static boolean isAllowedTimeLimit(Duration timeLimit) {
+        return timeLimit.compareTo(SHORTEST_TIME_LIMIT) >= 0 && timeLimit.compareTo(LONGEST_TIME_LIMIT) <= 0;
     }
 
     public String id() {

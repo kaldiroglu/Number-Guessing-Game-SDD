@@ -28,7 +28,7 @@ middle and everything technical is around them. It is not a complete example of 
 | Dependencies point to the rules | Technical code may use the rules, never the other way round. | `game` imports only the Java library. `PackageRuleTest` fails if this changes. |
 | Dependency inversion | The rules do not call technical code directly. They receive what they need from outside. | `Game` receives a clock, and a function to call when the game ends. It does not know that this function saves the game. |
 | One place where the parts are put together | A part does not search for the other parts. It receives them. | `Main` creates the history and the password, and gives them to the server. |
-| No invalid objects | A value that breaks the rules cannot be created, so nobody has to check it again. | `GameNumber`, `PlayerName`, `FinishedGame` |
+| No invalid objects | A value that breaks the rules cannot be created, so nobody has to check it again. | `GameNumber`, `PlayerName`, `FinishedGame`. A `Game` cannot be created with a time limit that is not allowed. |
 | Values that never change | A value that cannot change can be shared without risk. | `Answer`, `Turn` and `FinishedGame` are records. Only `Game` changes while it is played. |
 | Information hiding | A detail is known in one place only. | `SavedGame` defines which values of a game are in the file. `Replies` defines which values the browser receives. |
 | Simplicity | Build only what is needed now. | No framework and no database. There is no interface that has only one implementation. |
@@ -55,10 +55,8 @@ These are observations, not decisions. The author has not decided about them.
 1. **`GameServer` does too much.** It is the largest class. It reads requests, chooses the right action and also
    carries out the use cases. A package between `web` and `game`, with one class for each use case, would separate
    this. Then the use cases could be tested without a web server.
-2. **One rule is outside `game`.** The limits of 10 and 600 seconds are in `GameServer`. Another kind of program,
-   such as an app, would have to write them again.
-3. **`web` uses `GameHistory` directly, and `GameHistory` writes files.** For a second kind of storage, an interface
+2. **`web` uses `GameHistory` directly, and `GameHistory` writes files.** For a second kind of storage, an interface
    would be needed between them. Until then, it would be an interface with one implementation.
-4. **Each address that only the admin may use checks the sign-in itself.** Somebody who adds a new address could
+3. **Each address that only the admin may use checks the sign-in itself.** Somebody who adds a new address could
    forget the call of `requireAdmin`. One check in one place would be safer.
-5. **Only the rule about `game` has a test.** For example, no test notices if `history` starts to use `web`.
+4. **Only the rule about `game` has a test.** For example, no test notices if `history` starts to use `web`.

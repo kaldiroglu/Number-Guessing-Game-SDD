@@ -9,6 +9,7 @@ class Game {
   - timeLimit : Duration
   - clock : Clock
   - whenEnded : Consumer<FinishedGame>
+  + {static} isAllowedTimeLimit(timeLimit : Duration) : boolean
   + id() : String
   + player() : PlayerName
   + submit(input : String) : GuessOutcome

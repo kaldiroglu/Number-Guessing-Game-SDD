@@ -32,9 +32,6 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class GameServer {
 
-    static final int MIN_TIME_LIMIT = 10;
-    static final int MAX_TIME_LIMIT = 600;
-
     /** What is sent back: an HTTP status, the data, and a cookie or null. */
     private record Reply(int status, Object data, String cookie) {
         Reply(int status, Object data) {
@@ -176,7 +173,7 @@ public final class GameServer {
     private Reply startGame(JsonNode body) {
         PlayerName player = playerName(Request.text(body, "name"));
         JsonNode seconds = body.path("timeLimitSeconds");
-        if (!seconds.isInt() || seconds.asInt() < MIN_TIME_LIMIT || seconds.asInt() > MAX_TIME_LIMIT) {
+        if (!seconds.isInt() || !Game.isAllowedTimeLimit(Duration.ofSeconds(seconds.asInt()))) {
             throw RequestProblem.badRequest("TIME_LIMIT");
         }
         JsonNode choice = body.path("numberOfDigits");

@@ -2,6 +2,7 @@ package dev.kaldiroglu.numbergame.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import dev.kaldiroglu.numbergame.game.Game;
 import dev.kaldiroglu.numbergame.game.GameNumber;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -40,7 +41,7 @@ class HowToPlayTest {
     void showsTheTimeLimitsOfTheGame(String language) throws IOException {
         String suggested = SUGGESTED_TIME_LIMIT.matcher(read("index.html")).results().findFirst().orElseThrow().group(1);
 
-        assertEquals(List.of(suggested, "" + GameServer.MIN_TIME_LIMIT, "" + GameServer.MAX_TIME_LIMIT),
+        assertEquals(List.of(suggested, "" + Game.SHORTEST_TIME_LIMIT.toSeconds(), "" + Game.LONGEST_TIME_LIMIT.toSeconds()),
                 numbersIn(language, "timeLimitRange"));
     }
 

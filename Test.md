@@ -25,6 +25,7 @@ parts work together.
 | `GameNumberTest` | unit | valid and invalid numbers with 2 to 5 digits, and the random choice of the secret |
 | `AnswerTest` | unit | the answers, with the examples of the spec |
 | `GameTest` | unit | a whole game: tries, both kinds of time, the three results |
+| `TimeLimitTest` | unit | the allowed time limits, from 10 to 600 seconds |
 | `GameRaceTest` | unit | two actions that reach a game at the same moment, 500 times each |
 | `PlayerNameTest` | unit | the length of names, control characters, and the Turkish letter I |
 | `BestGameTest` | unit | which game is the best, with the example of the spec, and only among games with the same number of digits |
