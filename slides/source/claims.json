@@ -2378,6 +2378,14 @@
  },
  {
   "slide": 60,
+  "commit": {
+   "time": "12-30 12:42",
+   "hash": "b1d1129",
+   "subject": "Stage 5, version 4: the author accepts version 4 for release"
+  }
+ },
+ {
+  "slide": 60,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
@@ -2388,6 +2396,13 @@
   "tag": {
    "name": "v3.0",
    "hash": "59f86c1"
+  }
+ },
+ {
+  "slide": 60,
+  "tag": {
+   "name": "v4.0",
+   "hash": "b1d1129"
   }
  },
  {
