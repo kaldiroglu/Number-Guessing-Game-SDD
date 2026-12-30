@@ -5,6 +5,7 @@ title Use case 1, Play the game: making a guess
 actor Player
 participant "Browser page" as Page
 participant GameServer
+participant GamePlay
 participant "game : Game" as Game
 participant "GameNumber" as GameNumber
 participant GamesInProgress
@@ -12,11 +13,13 @@ participant GameHistory
 
 Player -> Page : plays with 4 digits, enters 1, 2, 3 and 4\nin the places, in any order (NG-Gue.7), and presses "Guess"
 Page -> GameServer : POST /api/games/{id}/guesses\n{guess: "1234"}
-GameServer -> Game : submit("1234")
+GameServer -> GamePlay : submit(id, "1234")
+GamePlay -> Game : submit("1234")
 activate Game
 
 alt the game has ended, or the time limit has just passed (NG-End.4, NG-End.5)
-  Game --> GameServer : GameOver
+  Game --> GamePlay : GameOver
+  GamePlay --> GameServer : GameOver, and how the game ended
   GameServer --> Page : 409 {result, secret}
   Page --> Player : shows how the game ended
 else the guess is invalid, or the same as the last one (NG-Gue.2, NG-Gue.11)
@@ -24,7 +27,8 @@ else the guess is invalid, or the same as the last one (NG-Gue.2, NG-Gue.11)
   GameNumber --> Game : a problem, or nothing
   Game -> Game : compare with the last guess\nthat got an answer
   Game -> Game : restart the time limit only
-  Game --> GameServer : Refused(problem)
+  Game --> GamePlay : Refused(problem)
+  GamePlay --> GameServer : Refused(problem)
   GameServer --> Page : 400 {error}
   Page --> Player : explains the problem
 else the guess is valid
@@ -40,13 +44,14 @@ else the guess is valid
       GamesInProgress -> GameHistory : save(finishedGame)
     end
   end
-  Game --> GameServer : Answered(turn)
+  Game --> GamePlay : Answered(turn)
   opt the game was won (NG-End.2, NG-Rec.1)
-    GameServer -> GameHistory : bestOf(player, 4)
-    GameHistory --> GameServer : is it this game?
-    GameServer -> GameHistory : bestOfAll(4)
-    GameHistory --> GameServer : the best game of all players with 4 digits
+    GamePlay -> GameHistory : bestOf(player, 4)
+    GameHistory --> GamePlay : is it this game?
+    GamePlay -> GameHistory : bestOfAll(4)
+    GameHistory --> GamePlay : the best game of all players with 4 digits
   end
+  GamePlay --> GameServer : Answered(turn), and the state of the game
   GameServer --> Page : 200 {turns, result, secret, ...}
   Page --> Player : shows the answer, or the congratulation
 end

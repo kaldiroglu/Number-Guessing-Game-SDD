@@ -1,6 +1,6 @@
 @startuml
 !include style.iuml
-title The classes around the game: start, web, history and admin
+title The classes around the game: start, web, play, history and admin
 skinparam nodesep 60
 skinparam ranksep 70
 
@@ -29,6 +29,23 @@ package "web" {
     + stop() : void
     + port() : int
   }
+  class AdminSessions {
+    + open() : String
+    + isOpen(token : String) : boolean
+    + close(token : String) : void
+    + closeAll() : void
+  }
+}
+
+package "play" {
+  class GamePlay {
+    + start(player : PlayerName, numberOfDigits : int, timeLimit : Duration) : Game
+    + recordsFor(player : PlayerName, numberOfDigits : int) : Records
+    + find(id : String) : Optional<GameState>
+    + submit(id : String, input : String) : Optional<GuessReply>
+    + giveUp(id : String) : Optional<GameState>
+    + endExpiredGames() : void
+  }
   class GamesInProgress {
     - unsaved : Map<String, FinishedGame>
     - notSaved : Map<String, Instant>
@@ -37,12 +54,6 @@ package "web" {
     + find(id : String) : Optional<Game>
     + endExpiredGames() : void
     - save(game : FinishedGame) : void
-  }
-  class AdminSessions {
-    + open() : String
-    + isOpen(token : String) : boolean
-    + close(token : String) : void
-    + closeAll() : void
   }
 }
 
@@ -90,7 +101,9 @@ Main --> FolderLock : keeps
 Main ..> GameServer : starts
 Main ..> GameHistory : creates
 Main ..> AdminPassword : creates
-GameServer *--> GamesInProgress
+GameServer *--> GamePlay
+GamePlay *--> GamesInProgress
+GamePlay --> GameHistory : finds ended games\nand records
 GameServer *--> AdminSessions
 GameServer --> GameHistory
 GameServer --> AdminPassword
@@ -103,6 +116,7 @@ note as helpers
   Small helpers are not shown:
   StartMessage (messages to the host),
   Request, Replies, RequestProblem and PageFiles
-  in web, and SavedGame in history.
+  in web, GameState, GuessReply and Records in play,
+  and SavedGame in history.
 end note
 @enduml

@@ -5,6 +5,8 @@ import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.Game;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Turn;
+import dev.kaldiroglu.numbergame.play.GameState;
+import dev.kaldiroglu.numbergame.play.Records;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,6 +42,11 @@ final class Replies {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record StartedView(String id, String player, BestView yourBest, BestView bestOfAll) {
+
+        static StartedView of(Game game, Records records) {
+            return new StartedView(game.id(), game.player().text(),
+                    BestView.of(records.ofPlayer()), BestView.of(records.ofAll()));
+        }
     }
 
     /** A game on the player's screen. The secret and the records are included only when it has ended. */
@@ -47,16 +54,23 @@ final class Replies {
     record GameView(String player, List<TurnView> turns, int tries, long elapsedMillis,
             String result, String secret, Boolean bestSoFar, BestView yourBest, BestView bestOfAll) {
 
-        static GameView playing(Game game) {
+        static GameView of(GameState state) {
+            return switch (state) {
+                case GameState.Playing(var game) -> playing(game);
+                case GameState.Ended(var game, var bestSoFar, var records) -> ended(game, bestSoFar, records);
+            };
+        }
+
+        private static GameView playing(Game game) {
             List<TurnView> turns = TurnView.of(game.turns());
             return new GameView(game.player().text(), turns, turns.size(),
                     game.elapsedTime().toMillis(), null, null, null, null, null);
         }
 
-        static GameView ended(FinishedGame game, boolean bestSoFar, BestView yourBest, BestView bestOfAll) {
+        private static GameView ended(FinishedGame game, boolean bestSoFar, Records records) {
             return new GameView(game.player().text(), TurnView.of(game.turns()), game.tries(),
                     game.totalTime().toMillis(), game.result().name(), game.secret().digits(), bestSoFar,
-                    yourBest, bestOfAll);
+                    BestView.of(records.ofPlayer()), BestView.of(records.ofAll()));
         }
     }
 

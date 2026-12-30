@@ -5,6 +5,7 @@ title Use case 1, Play the game: ending without a win
 actor Player
 participant "Browser page" as Page
 participant GameServer
+participant GamePlay
 participant GamesInProgress
 participant "game : Game" as Game
 participant GameHistory
@@ -12,12 +13,14 @@ participant GameHistory
 == The player gives up (NG-End.3) ==
 Player -> Page : presses "Give up"
 Page -> GameServer : POST /api/games/{id}/give-up
-GameServer -> Game : giveUp()
+GameServer -> GamePlay : giveUp(id)
+GamePlay -> Game : giveUp()
 Game -> Game : stop the clock, result = GIVEN_UP
 Game -> GamesInProgress : whenEnded: save(finishedGame)
 GamesInProgress -> GameHistory : save(finishedGame)
-GameServer -> GameHistory : bestOf(player, numberOfDigits),\nbestOfAll(numberOfDigits)
-GameHistory --> GameServer : the records for the top of the page
+GamePlay -> GameHistory : bestOf(player, numberOfDigits),\nbestOfAll(numberOfDigits)
+GameHistory --> GamePlay : the records for the top of the page
+GamePlay --> GameServer : how the game ended, with the records
 GameServer --> Page : 200 {result, secret, tries, ...}
 Page --> Player : shows the number and the tries
 
@@ -45,6 +48,8 @@ note over GamesInProgress, Game
 end note
 opt the page is still open
   Page -> GameServer : GET /api/games/{id}
+  GameServer -> GamePlay : find(id)
+  GamePlay --> GameServer : how the game ended, with the records
   GameServer --> Page : 200 {result, secret, ...}
   Page --> Player : shows the reason and the number
 end

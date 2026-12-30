@@ -8,7 +8,8 @@ sequence diagrams 5 and 7) were accepted with the second plan, 2026-12-28, and t
 (class diagrams 2 and 3, sequence diagrams 1 to 3) with plans 3 and 4, 2026-12-28. The changes for version 4
 (the same five diagrams) were accepted with plan 5, 2026-12-29. Sequence diagram 8 was accepted with
 plan 6, 2026-12-29. Sequence diagram 9 was accepted with plan 7,
-2026-12-30. The diagrams show the design that the files in `java/plan/` describe. If the code turns
+2026-12-30. Class diagrams 1 to 3 and sequence diagrams 1 to 3 changed with `plan-structure.md`, 2026-12-30.
+The diagrams show the design that the files in `java/plan/` describe. If the code turns
 out differently, the diagram is updated in the same commit.
 
 ## How to read them

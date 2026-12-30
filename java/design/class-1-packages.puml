@@ -1,6 +1,7 @@
 @startuml
 !include style.iuml
 title The packages and which one uses which
+skinparam nodesep 90
 
 package "dev.kaldiroglu.numbergame" as root {
   class Main
@@ -10,6 +11,9 @@ package "dev.kaldiroglu.numbergame.web" as web {
 }
 package "dev.kaldiroglu.numbergame.history" as history {
   class GameHistory
+}
+package "dev.kaldiroglu.numbergame.play" as play {
+  class GamePlay
 }
 package "dev.kaldiroglu.numbergame.admin" as admin {
   class AdminPassword
@@ -23,8 +27,11 @@ root ..> history
 root ..> admin
 root ..> game
 web ..> history
+web ..> play
 web ..> admin
 web ..> game
+play ..> history
+play ..> game
 history ..> game
 
 note bottom of game

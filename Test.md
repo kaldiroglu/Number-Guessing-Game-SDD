@@ -10,7 +10,7 @@ This file is part of Stage 4, Test. It answers one question: how do we know that
 
 | Kind | What it does | Where |
 |---|---|---|
-| Unit test | tests one class alone, without a server or a browser | `game/`, `history/`, `admin/` and the start options |
+| Unit test | tests one class alone, without a server or a browser | `game/`, `play/`, `history/`, `admin/` and the start options |
 | Integration test | starts the real server and sends requests to it, as a browser would | `web/GameServerTest` |
 | End-to-end test | starts the whole program, as the host does, and plays in a real browser, as a person would | `MainTest`, `java/src/test/browser/check-pages.mjs` |
 
@@ -37,6 +37,7 @@ parts work together.
 | `AboutTheDigitsTest` | unit | the page about the digits: counts the possible secrets and plays the games for the averages again |
 | `HowToPlayTest` | unit | the page that explains how to play: its example answers and time limits are those of the game |
 | `PagesTest` | unit | both languages are complete and match the tables of the spec |
+| `GamePlayTest` | unit | use case 1 without a web server: guesses, records, giving up, the time limit, and unknown games |
 | `GamesInProgressTest` | unit | a game that cannot be saved at once, and a lesson, in which no game is saved but the ending can still be shown |
 | `GameServerTest` | integration | use cases 1 to 4 through the server, the number of digits, requests to delete without a sign-in, broken input, and lessons |
 | `MainTest` | end-to-end | starting the program: the password, the port, the folder, different secrets, and `--show-secret` |

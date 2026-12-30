@@ -1,4 +1,4 @@
-package dev.kaldiroglu.numbergame.web;
+package dev.kaldiroglu.numbergame.play;
 
 import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.Game;

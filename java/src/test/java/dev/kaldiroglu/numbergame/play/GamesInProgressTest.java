@@ -1,4 +1,4 @@
-package dev.kaldiroglu.numbergame.web;
+package dev.kaldiroglu.numbergame.play;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;

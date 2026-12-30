@@ -5,6 +5,7 @@ title Use case 1, Play the game: starting a game
 actor Player
 participant "Browser page" as Page
 participant GameServer
+participant GamePlay
 participant GamesInProgress
 participant GameHistory
 participant "GameNumber" as GameNumber
@@ -17,11 +18,14 @@ alt the name, the time limit or the number of digits\nis not allowed (NG-Start.2
   GameServer --> Page : 400 {error}
   Page --> Player : explains the problem
 else all are allowed
-  GameServer -> GameHistory : bestOf(player, 4)
-  GameHistory --> GameServer : the player's best game with 4 digits (NG-Rec.4)
-  GameServer -> GameHistory : bestOfAll(4)
-  GameHistory --> GameServer : the best game of all players with 4 digits
-  GameServer -> GamesInProgress : start(player, 4, timeLimit)
+  GameServer -> GamePlay : recordsFor(player, 4)
+  GamePlay -> GameHistory : bestOf(player, 4)
+  GameHistory --> GamePlay : the player's best game with 4 digits (NG-Rec.4)
+  GamePlay -> GameHistory : bestOfAll(4)
+  GameHistory --> GamePlay : the best game of all players with 4 digits
+  GamePlay --> GameServer : both records
+  GameServer -> GamePlay : start(player, 4, timeLimit)
+  GamePlay -> GamesInProgress : start(player, 4, timeLimit)
   GamesInProgress -> GameHistory : knownAs(player)
   GameHistory --> GamesInProgress : the spelling used first (NG-Start.3)
   GamesInProgress -> GameNumber : random(random, 4)
@@ -32,7 +36,8 @@ else all are allowed
   opt the program was started with --show-secret (NG-Show.1, NG-Show.2)
     GamesInProgress -> Window : "Ada started a game. The secret is 5174."
   end
-  GamesInProgress --> GameServer : game
+  GamesInProgress --> GamePlay : game
+  GamePlay --> GameServer : game
   GameServer --> Page : 201 {id, player, yourBest, bestOfAll}
   note right of Page : The reply does not contain\nthe secret (NG-Sec.3).
   Page --> Player : shows the records, the clock\nand one empty place for each digit (NG-Gue.6)

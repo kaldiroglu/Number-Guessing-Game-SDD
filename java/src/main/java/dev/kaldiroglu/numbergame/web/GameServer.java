@@ -4,12 +4,15 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import dev.kaldiroglu.numbergame.admin.AdminPassword;
 import dev.kaldiroglu.numbergame.admin.PasswordChange;
-import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.Game;
 import dev.kaldiroglu.numbergame.game.GameNumber;
 import dev.kaldiroglu.numbergame.game.GuessOutcome;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.history.GameHistory;
+import dev.kaldiroglu.numbergame.play.GamePlay;
+import dev.kaldiroglu.numbergame.play.GameState;
+import dev.kaldiroglu.numbergame.play.GuessReply;
+import dev.kaldiroglu.numbergame.play.Records;
 import java.io.IOException;
 import java.net.BindException;
 import java.net.InetSocketAddress;
@@ -17,7 +20,6 @@ import java.net.Socket;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -27,8 +29,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Connects the browser with the game. Addresses under /api exchange data as JSON. All other addresses
- * are the files of the pages.
+ * Connects the browser with the game: reads a request, asks another class to do the work, and sends the
+ * reply. Addresses under /api exchange data as JSON. All other addresses are the files of the pages.
  */
 public final class GameServer {
 
@@ -41,7 +43,7 @@ public final class GameServer {
 
     private final GameHistory history;
     private final AdminPassword password;
-    private final GamesInProgress games;
+    private final GamePlay play;
     private final AdminSessions sessions = new AdminSessions();
     private final PageFiles pages = new PageFiles();
     private final JsonMapper json = JsonMapper.shared();
@@ -60,7 +62,7 @@ public final class GameServer {
             IntFunction<GameNumber> secrets, boolean showSecret) throws IOException {
         this.history = history;
         this.password = password;
-        this.games = new GamesInProgress(history, clock, secrets, showSecret);
+        this.play = new GamePlay(history, clock, secrets, showSecret);
         if (port != 0 && isUsedOnThisComputer(port)) {
             throw new BindException("Another program answers at port " + port);
         }
@@ -87,7 +89,7 @@ public final class GameServer {
 
     public void start() {
         server.start();
-        timer.scheduleAtFixedRate(games::endExpiredGames, 1, 1, TimeUnit.SECONDS);
+        timer.scheduleAtFixedRate(play::endExpiredGames, 1, 1, TimeUnit.SECONDS);
     }
 
     public void stop() {
@@ -181,54 +183,34 @@ public final class GameServer {
             throw RequestProblem.badRequest("NUMBER_OF_DIGITS");
         }
         int numberOfDigits = choice.asInt();
-        Replies.BestView yourBest = Replies.BestView.of(history.bestOf(player, numberOfDigits));
-        Replies.BestView bestOfAll = Replies.BestView.of(history.bestOfAll(numberOfDigits));
-        Game game = games.start(player, numberOfDigits, Duration.ofSeconds(seconds.asInt()));
-        return new Reply(201,
-                new Replies.StartedView(game.id(), game.player().text(), yourBest, bestOfAll));
+        Records records = play.recordsFor(player, numberOfDigits);
+        Game game = play.start(player, numberOfDigits, Duration.ofSeconds(seconds.asInt()));
+        return new Reply(201, Replies.StartedView.of(game, records));
     }
 
     private Reply showGame(String id) {
-        return games.find(id)
-                .map(game -> {
-                    game.endIfTimeLimitPassed();
-                    return new Reply(200, viewOf(game));
-                })
-                .or(() -> endedGame(id, 200))
-                .orElseThrow(() -> new RequestProblem(404, "UNKNOWN_GAME"));
+        return shown(play.find(id).orElseThrow(GameServer::unknownGame));
     }
 
     private Reply submitGuess(String id, String input) {
-        Game game = games.find(id).orElse(null);
-        if (game == null) {
-            return endedGame(id, 409).orElseThrow(() -> new RequestProblem(404, "UNKNOWN_GAME"));
-        }
-        return switch (game.submit(input)) {
-            case GuessOutcome.Answered _ -> new Reply(200, viewOf(game));
+        GuessReply reply = play.submit(id, input).orElseThrow(GameServer::unknownGame);
+        return switch (reply.outcome()) {
+            case GuessOutcome.Answered _ -> shown(reply.state());
             case GuessOutcome.Refused(var problem) -> throw RequestProblem.badRequest(problem.name());
-            case GuessOutcome.GameOver _ -> new Reply(409, viewOf(game));
+            case GuessOutcome.GameOver _ -> new Reply(409, Replies.GameView.of(reply.state()));
         };
     }
 
     private Reply giveUp(String id) {
-        games.find(id).ifPresent(Game::giveUp);
-        return showGame(id);
+        return shown(play.giveUp(id).orElseThrow(GameServer::unknownGame));
     }
 
-    /** A game that has ended and is no longer in progress is found in the history. */
-    private Optional<Reply> endedGame(String id, int status) {
-        return history.find(id).map(game -> new Reply(status, viewOf(game)));
+    private static Reply shown(GameState state) {
+        return new Reply(200, Replies.GameView.of(state));
     }
 
-    private Replies.GameView viewOf(Game game) {
-        return game.finished().map(this::viewOf).orElseGet(() -> Replies.GameView.playing(game));
-    }
-
-    private Replies.GameView viewOf(FinishedGame game) {
-        Optional<FinishedGame> yourBest = history.bestOf(game.player(), game.numberOfDigits());
-        boolean bestSoFar = yourBest.filter(best -> best.id().equals(game.id())).isPresent();
-        return Replies.GameView.ended(game, bestSoFar, Replies.BestView.of(yourBest),
-                Replies.BestView.of(history.bestOfAll(game.numberOfDigits())));
+    private static RequestProblem unknownGame() {
+        return new RequestProblem(404, "UNKNOWN_GAME");
     }
 
     // ---- Use case 2: see my history
@@ -241,7 +223,7 @@ public final class GameServer {
         return history.find(id)
                 .map(game -> new Reply(200, new Replies.DetailsView(
                         Replies.HistoryEntry.of(game), Replies.TurnView.of(game.turns()))))
-                .orElseThrow(() -> new RequestProblem(404, "UNKNOWN_GAME"));
+                .orElseThrow(GameServer::unknownGame);
     }
 
     // ---- Use case 3: see all history

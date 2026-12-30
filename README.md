@@ -81,6 +81,7 @@ browser. There is no framework and no database.
 | Package in `dev.kaldiroglu.numbergame` | Responsibility |
 |---|---|
 | `game` | the rules; uses none of the other packages |
+| `play` | the use case "Play the game": the games in progress, guesses, and the records at the end |
 | `history` | saves and reads finished games |
 | `admin` | the admin password |
 | `web` | the server that connects the browser with the other packages |

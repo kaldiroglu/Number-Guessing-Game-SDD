@@ -36,7 +36,8 @@ first day, and nothing more.
 ## Conventions
 
 - Java 25, Maven layout, root package `dev.kaldiroglu`. No framework.
-- `game/` holds pure rules: it must not use `history/`, `admin/` or `web/`.
+- `game/` holds pure rules: it must not use `play/`, `history/`, `admin/` or `web/`.
+- Class diagram 1 decides which package may use which. A test compares it with the code.
 - Time always comes from a `java.time.Clock` that is passed in, never from the system directly.
 - The secret never goes to the browser before the game has ended (NG-Sec.3).
 - A reply from the program may arrive late. Before it changes the page, the code checks that the person is
