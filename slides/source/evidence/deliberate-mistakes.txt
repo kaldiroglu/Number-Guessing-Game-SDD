@@ -139,3 +139,19 @@ going back empties the start page => NOTICED by the browser test: NG-How.5
 the page opens in the middle => NOTICED by the browser test: NG-How.1
 the table is too wide for a phone => NOTICED by the browser test: NG-How.6
 the button "How to play" is missing => NOTICED by the browser test: it cannot start
+
+STRUCTURE, four corrections after the release of version 4 (2026-12-30, on copies)
+history imports a class of web => NOTICED by PackageArrowsTest
+a new package that is not in class diagram 1 => NOTICED by PackageArrowsTest
+a time limit of 9 seconds is allowed => NOTICED by TimeLimitTest
+a game does not check its time limit => NOTICED by TimeLimitTest
+looking at a game does not end it after its time limit => NOTICED by GamePlayTest
+every win is called the best => NOTICED by GamePlayTest
+a late guess does not find the game in the history => NOTICED by GamePlayTest
+the records are always those with 4 digits => NOTICED by GamePlayTest
+no check of the admin's sign-in at all => NOTICED by AdminSignInTest
+a new address of the admin above the check => NOTICED by AdminSignInTest
+deleting a game above the check => NOTICED by AdminSignInTest
+the check also covers /api/administrator => NOTICED by AdminSignInTest
+an invented sign-in is accepted => NOTICED by AdminSignInTest
+signing out needs a sign-in => NOTICED by AdminSignInTest

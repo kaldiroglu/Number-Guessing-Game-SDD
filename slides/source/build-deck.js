@@ -381,7 +381,7 @@ page++;
 }
 {
   const s = slide(S3, S3, "One guess, from the player to the answer",
-    "This is a simplified picture for the slide. The complete diagram is java/design/sequence-2-make-a-guess.png. It also shows an invalid guess, a guess that comes too late, and a win.\n\nThe secret stays in the Java program. The browser receives only the answer.\n\nDrawing the complete diagram changed the design: it showed a third case, a guess that arrives just after the time limit.");
+    "This is a simplified picture for the slide. The complete diagram is java/design/sequence-2-make-a-guess.png. It also shows an invalid guess, a guess that comes too late, and a win.\n\nThe secret stays in the Java program. The browser receives only the answer.\n\nThis is the design of version 1. Since the corrections on page 61, a class GamePlay stands between GameServer and Game.\n\nDrawing the complete diagram changed the design: it showed a third case, a guess that arrives just after the time limit.");
   const h = 4.9, w = h * 1377 / 822;
   picture(s, "slide-sequence-guess.png", "Sequence diagram: the player enters 1234, the page sends it to GameServer, Game asks the secret for the answer, and +1 -1 goes back to the player", 0.6, 1.6, w, h);
   text(s, [{ text: "How to read it", options: { bold: true, color: GREEN, fontSize: 18, breakLine: true, paraSpaceAfter: 8 } }, ...bullets(["Time runs from top to bottom.", "A solid arrow is a request.", "A dashed arrow is a reply.", "The secret is 5174, so 1234 gives +1 -1."])], 9.3, 1.8, 3.4, 3.6);
@@ -1044,30 +1044,54 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
 {
   const ARCH = "java/design/architecture.md";
   const s = slide(SV4, "Version 4: the structure of the code", "The architecture: the rules know nothing about the rest",
-    "Open java/design/architecture.md, and then java/design/class-1-packages.svg, which also shows that Main uses all four packages.\n\nThe author asked about the architecture after the release: which principles were applied, and which qualities were considered? The plans describe the packages, but they do not name the principles. So this file was written afterwards, from the code.\n\nPorts and adapters is also called hexagonal architecture. The rules are in the middle, and everything technical is around them. This program is close to it, but it is not a complete example.\n\nAsk the class: which of these principles is protected by a test? Only the first one. No test would notice if history started to use web.\n\nThe weak points are Claude's own criticism of the code that it wrote. The file lists five of them. The author has not decided whether to change something. All tests are green, and the reviews did not name these points, because REVIEW.md does not ask about the structure.");
+    "Open java/design/architecture.md, and then java/design/class-1-packages.svg, which also shows that Main uses web, history, admin and game.\n\nThe author asked about the architecture after the release: which principles were applied, and which qualities were considered? The plans describe the packages, but they do not name the principles. So this file was written afterwards, from the code.\n\nPorts and adapters is also called hexagonal architecture. The rules are in the middle, and everything technical is around them. This program is close to it, but it is not a complete example.\n\nAsk the class: how can a test protect a picture? PackageArrowsTest reads the arrows of class diagram 1 and compares them with the imports in the code. So the diagram and the code cannot differ unnoticed.\n\nThis page shows the structure after the corrections on page 61. The last weak point stays on purpose: an interface with only one implementation would be more code without a benefit today.");
   const box = (name, what, x, y, w, dark) => {
-    s.addShape(pres.ShapeType.roundRect, { x, y, w, h: 0.8, rectRadius: 0.06, fill: { color: dark ? GREEN : C.background2 }, line: { color: dark ? GREEN : LINE, width: 1 }, objectName: named("Package") });
-    text(s, [{ text: name, options: { bold: true, fontSize: 16, fontFace: CODE, breakLine: true } }, { text: what, options: { fontSize: 13 } }], x + 0.1, y, w - 0.2, 0.8, { align: "center", valign: "middle", color: dark ? C.background1 : C.text1 });
+    s.addShape(pres.ShapeType.roundRect, { x, y, w, h: 0.62, rectRadius: 0.06, fill: { color: dark ? GREEN : C.background2 }, line: { color: dark ? GREEN : LINE, width: 1 }, objectName: named("Package") });
+    text(s, [{ text: name, options: { bold: true, fontSize: 16, fontFace: CODE, breakLine: true } }, { text: what, options: { fontSize: 13 } }], x + 0.1, y, w - 0.2, 0.62, { align: "center", valign: "middle", color: dark ? C.background1 : C.text1 });
   };
   const arrow = (x, from, to) => s.addShape(pres.ShapeType.line, { x, y: from, w: 0, h: to - from, line: { color: C.text2, width: 1.75, endArrowType: "triangle" }, objectName: named("Arrow") });
-  box("web", "the server for the browser", 0.6, 1.7, 5.3);
-  box("history", "saved games", 0.6, 3.0, 1.9);
-  box("admin", "the password", 4.0, 3.0, 1.9);
-  box("game", "the rules", 0.6, 4.3, 3.1, true);
-  arrow(1.55, 2.5, 3.0); arrow(4.95, 2.5, 3.0); arrow(1.55, 3.8, 4.3); arrow(3.2, 2.5, 4.3);
-  text(s, "An arrow means “uses”. No arrow leaves game.", 0.6, 5.2, 5.3, 0.35, { fontSize: 14, color: C.text2 });
+  const rows = [1.6, 2.6, 3.55, 4.5], bottom = (row) => rows[row] + 0.62;
+  box("web", "the server for the browser", 0.6, rows[0], 5.3);
+  box("play", "playing a game", 1.6, rows[1], 1.8);
+  box("admin", "the password", 4.3, rows[1], 1.6);
+  box("history", "saved games", 0.6, rows[2], 2.0);
+  box("game", "the rules", 0.6, rows[3], 3.5, true);
+  arrow(2.5, bottom(0), rows[1]); arrow(5.1, bottom(0), rows[1]); arrow(1.1, bottom(0), rows[2]); arrow(3.75, bottom(0), rows[3]);
+  arrow(2.1, bottom(1), rows[2]); arrow(3.0, bottom(1), rows[3]); arrow(1.6, bottom(2), rows[3]);
+  text(s, "An arrow means “uses”. No arrow leaves game.", 0.6, 5.25, 5.3, 0.35, { fontSize: 14, color: C.text2 });
   table(s, ["Principle", "Where to see it"], [
     ["Dependencies point to the rules", "game imports only the Java library, and a test checks this"],
     ["Dependency inversion", "Game receives a clock, and a function to call when the game ends"],
     ["No invalid objects", "a GameNumber that breaks the rules cannot be created"],
     ["Information hiding", "SavedGame defines the saved values, separate from the rules"],
   ], 6.3, 1.6, 6.4, [2.3, 4.1], { fontSize: 14, rowH: [0.38, 0.66, 0.66, 0.66, 0.66], columns: { 0: { bold: true, color: GREEN } } });
-  text(s, [{ text: "Qualities: ", options: { bold: true, color: GREEN } }, { text: "easy to test, reliable, secure, easy to change" }], 6.3, 5.2, 6.4, 0.35, { fontSize: 15 });
-  text(s, [{ text: "What could be better: ", options: { bold: true, color: RED } }, { text: "GameServer does too much, and the limits of 10 and 600 seconds are there and not in game." }], 0.6, 6.0, 12.1, 0.7, { fontSize: 18 });
-  claims.push({ slide: page, uses: { "": ["admin", "game", "history", "web"], web: ["admin", "game", "history"], history: ["game"], admin: [], game: [] } }, { slide: page, largest_class: "GameServer" }, { slide: page, classes_named_in: ARCH });
-  ["`game` imports only the Java library. `PackageRuleTest` fails if this changes.", "`Game` receives a clock, and a function to call when the game ends.", "`SavedGame` defines which values of a game are in the file.", "**`GameServer` does too much.** It is the largest class.", "The limits of 10 and 600 seconds are in `GameServer`.", "**Only the rule about `game` has a test.**"].forEach((q) => claims.push({ slide: page, text: q, source: ARCH, hidden: true }));
-  [["Clock clock,\n            Consumer<FinishedGame> whenEnded", "game/Game.java"], ["throw new IllegalArgumentException(\"Not a valid number: \"", "game/GameNumber.java"], ["record SavedGame(", "history/SavedGame.java"], ["static final int MIN_TIME_LIMIT = 10;\n    static final int MAX_TIME_LIMIT = 600;", "web/GameServer.java"]].forEach(([q, file]) => claims.push({ slide: page, text: q, source: "java/src/main/java/dev/kaldiroglu/numbergame/" + file, hidden: true }));
+  text(s, [{ text: "Qualities: ", options: { bold: true, color: GREEN } }, { text: "easy to test, reliable, secure, easy to change" }], 6.3, 5.25, 6.4, 0.35, { fontSize: 15 });
+  text(s, [{ text: "What could be better: ", options: { bold: true, color: RED } }, { text: "web and play use the class that writes the file directly. A second kind of storage would need an interface between them." }], 0.6, 6.0, 12.1, 0.7, { fontSize: 18 });
+  claims.push({ slide: page, uses: { "": ["admin", "game", "history", "web"], web: ["admin", "game", "history", "play"], play: ["game", "history"], history: ["game"], admin: [], game: [] } }, { slide: page, classes_named_in: ARCH });
+  ["`game` imports only the Java library. `PackageRuleTest` fails if this changes.", "`Game` receives a clock, and a function to call when the game ends.", "`SavedGame` defines which values of a game are in the file.", "**`web` and `play` use `GameHistory` directly, and `GameHistory` writes files.**", "`PackageArrowsTest` compares all arrows of the picture above with the code."].forEach((q) => claims.push({ slide: page, text: q, source: ARCH, hidden: true }));
+  [["Clock clock,\n            Consumer<FinishedGame> whenEnded", "game/Game.java"], ["throw new IllegalArgumentException(\"Not a valid number: \"", "game/GameNumber.java"], ["record SavedGame(", "history/SavedGame.java"]].forEach(([q, file]) => claims.push({ slide: page, text: q, source: "java/src/main/java/dev/kaldiroglu/numbergame/" + file, hidden: true }));
   claims.push({ slide: page, text: "Did you pay attention to any architectural property or quality?", source: MSG, hidden: true });
+}
+
+{
+  const ARCH = "java/design/architecture.md", PLANS = "java/plan/plan-structure.md", WEB = "java/src/main/java/dev/kaldiroglu/numbergame/web/";
+  const s = slide(SV4, "Version 4: the structure of the code", "Four weak points of the structure, corrected after the release",
+    "Open java/plan/plan-structure.md and the section 'What was corrected' in java/design/architecture.md.\n\nThe author asked about the architecture. Claude then criticized its own code and named five weak points. All tests were green, and the four reviews had not found these points, because REVIEW.md does not ask about the structure. The author agreed to correct four of them: 'yup, do them and then push them'.\n\nChanging the structure of code without changing what it does is called refactoring. It needs tests that do not know the structure. GameServerTest uses only the addresses of the server, and the browser test uses only the pages. Both stayed exactly the same, so they can show that the game stayed the same.\n\nThe admin's access is a risky step. So the author reviewed its failing tests before the code was written, as on page 39.\n\nAsk the class: how can a test find a mistake that somebody will make next year? AdminSignInTest asks for addresses that do not exist. The program must ask for the sign-in before it looks for the address. Then a new address is protected, even if nobody thinks of it. Such an unknown address is also the only case in which a reply of the program changed: from 'not found' to 'sign-in needed'.\n\n14 mistakes were made on purpose, and the new tests noticed all of them.");
+  table(s, ["Weak point", "Correction", "New test"], [
+    ["GameServer did too much", "GamePlay plays the game, and AdminRequests answers the admin", "GamePlayTest, without a web server"],
+    ["The limits of 10 and 600 seconds were not with the rules", "Game refuses any other time limit", "TimeLimitTest"],
+    ["Each address of the admin checked the sign-in itself", "one check for every address under /api/admin", "AdminSignInTest, reviewed by the author first"],
+    ["Only the rule about game had a test", "all arrows between the packages are checked", "PackageArrowsTest, compares the code with the diagram"],
+  ], 0.6, 1.65, 12.1, [3.9, 4.5, 3.7], { fontSize: 15, rowH: [0.38, 0.66, 0.66, 0.66, 0.66], columns: { 0: { bold: true, color: RED } } });
+  [["314 → 205", "lines in GameServer"], ["309", "Java tests, 32 of them new"], ["160", "browser checks, none changed"]].forEach(([n, label], i) => {
+    text(s, [{ text: n, options: { bold: true, fontSize: 26, color: GREEN, breakLine: true } }, { text: label, options: { fontSize: 15 } }], 0.6 + i * 4.1, 5.0, 3.9, 0.9);
+  });
+  text(s, [{ text: "The game stayed the same: ", options: { bold: true, color: GREEN } }, { text: "the tests that use the program from outside did not change, and they still pass." }], 0.6, 6.15, 12.1, 0.6, { fontSize: 18 });
+  claims.push({ slide: page, lines_of: { file: WEB + "GameServer.java", at: "087403f", lines: 314 } }, { slide: page, lines_of: { file: WEB + "GameServer.java", at: "29352d4", lines: 205 } }, { slide: page, mistakes_structure: [14, 14] }, { slide: page, same_tests: ["c0f77f5", "29352d4"] }, { slide: page, classes_named_in: PLANS });
+  claims.push({ slide: page, same_files: { from: "v4.0", files: ["java/src/test/java/dev/kaldiroglu/numbergame/web/GameServerTest.java", "java/src/test/browser/check-pages.mjs", "java/src/main/resources/web"] } });
+  ["Step 4, with the code: Tests run: 309, Failures: 0 / Browser checks: 160 ok, 0 failed", "With the new style: Tests run: 277, Failures: 0"].forEach((q) => claims.push({ slide: page, text: q, source: RUNS3, hidden: true }));
+  ["`AdminRequests` checks it once, for every address under `/api/admin`.", "`PackageArrowsTest` compares all packages and arrows with class diagram 1.", "They are in `Game`, with the other rules.", "The first version of this file named five weak points."].forEach((q) => claims.push({ slide: page, text: q, source: ARCH, hidden: true }));
+  claims.push({ slide: page, text: "**Step 4 is risky**", source: PLANS, hidden: true }, { slide: page, text: "yup, do them and then push them", source: MSG, hidden: true });
 }
 
 // ---- Summary
@@ -1094,15 +1118,15 @@ const [INTENT5, PLAN5] = ["intent/intent-5-choose-the-number-of-digits.md", "jav
   col(0.6, "The author", ["described the game and its rules", "answered questions and made the decisions", "corrected proposals and questioned the plan", "accepted each file, or did not"], true);
   col(6.8, "Claude", ["asked questions and pointed out gaps", "wrote the files, the code and the tests", "drew and updated the diagrams", "checked its work and reported mistakes"]);
   text(s, "Where the project is now", 0.6, 5.15, 6, 0.35, { bold: true, fontSize: 18 });
-  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: accepted on 2026-12-29 (pages 50 to 55), reviewed and corrected (56 to 58), one more page and a small review of it (59), accepted for release on 2026-12-30, tag v4.0."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
+  text(s, bullets(["Version 2: accepted for release by the author on 2026-12-28, tag v2.0.", "Version 3: changed once (page 46), reviewed and corrected (pages 47 to 49), accepted the same day, tag v3.0.", "Version 4: accepted on 2026-12-29 (pages 50 to 55), reviewed and corrected (56 to 58), one more page and a small review of it (59), accepted for release on 2026-12-30, tag v4.0. The structure was corrected afterwards (61)."]), 0.6, 5.55, 12.1, 1.3, { fontSize: 16 });
   claims.push({ slide: page, text: "the author asked for one more page; accepted by the author 2026-12-29 |", source: README, hidden: true }, { slide: page, text: "[23:03:11, about version 4 with the page about the digits] yup, it is ok", source: MSG, hidden: true });
   claims.push({ slide: page, text: "yup, I deleted xxx, I accept version 2", source: MSG, hidden: true }, { slide: page, text: "yup, I tried it, I accept it including D22 and D23", source: MSG, hidden: true }, { slide: page, text: "the author asked for one change after trying it; accepted by the author 2026-12-28 |", source: README, hidden: true }, { slide: page, text: "yup, I tried it, I accept version 3", source: MSG, hidden: true }, { slide: page, text: "about the release of version 3 with the tag v3.0", source: MSG, hidden: true }, { slide: page, text: "about the release of version 4 with the tag v4.0", source: MSG, hidden: true }, { slide: page, text: "nop, it is fine for now", source: MSG, hidden: true }, { slide: page, text: "on the same day, all findings corrected; accepted for release by the author 2026-12-30 |", source: README, hidden: true }, { slide: page, text: "all findings corrected or accepted; accepted for release by the author 2026-12-28", source: README, hidden: true });
 }
 {
   const s = slide(S5, S5, "Files to open during the lesson",
     "Open these files in this order. All paths start in the project folder NumberGame. The deck itself is in slides/, and slides/source/ holds the scripts that build and check it.");
-  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "seven requests, one file for each", "9, 26, 40, 46, 50, 55, 59"], ["spec/spec.md", "requirements, examples, concerns and gaps", "10-15, 28-30, 41, 46, 49, 51, 55, 59"], ["java/plan/", "seven plans: order of work, risks and proof", "16, 17, 31, 43, 52, 55, 59"],
-    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48, 57, 59"], ["java/design/", "twelve diagrams in README.md, and architecture.md", "20, 21, 60"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55, 58, 59"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48, 56"], ["review/", "four reviews: findings, decisions and corrections", "36-38, 47-49, 56-59"]];
+  const files = [["README.md", "the purpose, the stages and their status", "8"], ["intent/", "seven requests, one file for each", "9, 26, 40, 46, 50, 55, 59"], ["spec/spec.md", "requirements, examples, concerns and gaps", "10-15, 28-30, 41, 46, 49, 51, 55, 59"], ["java/plan/", "eight plans: order of work, risks and proof", "16, 17, 31, 43, 52, 55, 59, 61"],
+    ["CLAUDE.md", "the rules for this project", "19, 27, 39, 48, 57, 59"], ["java/design/", "twelve diagrams in README.md, and architecture.md", "20, 21, 60, 61"], ["java/src/main/java/", "start with game/GameNumber.java and game/Game.java", "25"], ["Test.md", "the kinds of tests and their results", "22, 24, 33, 45, 46, 49, 54, 55, 58, 59, 61"], ["REVIEW.md", "passes, levels and accepted limits", "34, 35, 47, 48, 56"], ["review/", "four reviews: findings, decisions and corrections", "36-38, 47-49, 56-59"]];
   files.forEach(([f]) => claims.push({ slide: page, exists: f }));
   table(s, ["File", "What to show", "Page"], files.map(([f, w, p]) => [{ text: f, options: { fontFace: CODE, bold: true, color: GREEN } }, w, p]), 0.6, 1.65, 12.1, [3.2, 5.1, 3.8], { fontSize: 15, rowH: [0.38, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42] });
 }

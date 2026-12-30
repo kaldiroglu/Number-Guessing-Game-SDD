@@ -338,3 +338,9 @@ What can you say about the architecture of the solution i.e. the code? Did you a
 
 [about java/design/architecture.md and one slide about the architecture, without changing code]
 yup
+
+[about a plan for four corrections of the structure, and doing them]
+yup, do them and then push them
+
+[about the failing tests for the admin's sign-in]
+yup

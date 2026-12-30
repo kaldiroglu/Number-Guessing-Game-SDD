@@ -78,3 +78,11 @@ Only the new texts in the spec: Tests run: 277, Failures: 1, because the page st
 With the new texts, the new check on the old style: 159 ok, 1 failed: the list of games was 377 pixels wide in English and 385 in Turkish
 With the new style: Tests run: 277, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
 Browser checks after review 4: 160 ok, 0 failed / ALL BROWSER CHECKS PASSED
+
+STRUCTURE, four corrections after the release of version 4 (2026-12-30)
+Step 1, only the tests: TimeLimitTest: Tests run: 8, Failures: 5
+Step 1, with the code: Tests run: 285, Failures: 0
+Step 3, only the tests: GamePlayTest: Tests run: 8, Errors: 7
+Step 3, with the code: Tests run: 295, Failures: 0 / Browser checks: 160 ok, 0 failed
+Step 4, only the tests: Tests run: 309, Failures: 5, because an unknown address under /api/admin was "not found"
+Step 4, with the code: Tests run: 309, Failures: 0 / Browser checks: 160 ok, 0 failed

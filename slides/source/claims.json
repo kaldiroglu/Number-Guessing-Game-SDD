@@ -2300,6 +2300,11 @@
    "web": [
     "admin",
     "game",
+    "history",
+    "play"
+   ],
+   "play": [
+    "game",
     "history"
    ],
    "history": [
@@ -2308,10 +2313,6 @@
    "admin": [],
    "game": []
   }
- },
- {
-  "slide": 60,
-  "largest_class": "GameServer"
  },
  {
   "slide": 60,
@@ -2337,19 +2338,13 @@
  },
  {
   "slide": 60,
-  "text": "**`GameServer` does too much.** It is the largest class.",
+  "text": "**`web` and `play` use `GameHistory` directly, and `GameHistory` writes files.**",
   "source": "java/design/architecture.md",
   "hidden": true
  },
  {
   "slide": 60,
-  "text": "The limits of 10 and 600 seconds are in `GameServer`.",
-  "source": "java/design/architecture.md",
-  "hidden": true
- },
- {
-  "slide": 60,
-  "text": "**Only the rule about `game` has a test.**",
+  "text": "`PackageArrowsTest` compares all arrows of the picture above with the code.",
   "source": "java/design/architecture.md",
   "hidden": true
  },
@@ -2373,18 +2368,105 @@
  },
  {
   "slide": 60,
-  "text": "static final int MIN_TIME_LIMIT = 10;\n    static final int MAX_TIME_LIMIT = 600;",
-  "source": "java/src/main/java/dev/kaldiroglu/numbergame/web/GameServer.java",
-  "hidden": true
- },
- {
-  "slide": 60,
   "text": "Did you pay attention to any architectural property or quality?",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
   "slide": 61,
+  "lines_of": {
+   "file": "java/src/main/java/dev/kaldiroglu/numbergame/web/GameServer.java",
+   "at": "087403f",
+   "lines": 314
+  }
+ },
+ {
+  "slide": 61,
+  "lines_of": {
+   "file": "java/src/main/java/dev/kaldiroglu/numbergame/web/GameServer.java",
+   "at": "29352d4",
+   "lines": 205
+  }
+ },
+ {
+  "slide": 61,
+  "mistakes_structure": [
+   14,
+   14
+  ]
+ },
+ {
+  "slide": 61,
+  "same_tests": [
+   "c0f77f5",
+   "29352d4"
+  ]
+ },
+ {
+  "slide": 61,
+  "classes_named_in": "java/plan/plan-structure.md"
+ },
+ {
+  "slide": 61,
+  "same_files": {
+   "from": "v4.0",
+   "files": [
+    "java/src/test/java/dev/kaldiroglu/numbergame/web/GameServerTest.java",
+    "java/src/test/browser/check-pages.mjs",
+    "java/src/main/resources/web"
+   ]
+  }
+ },
+ {
+  "slide": 61,
+  "text": "Step 4, with the code: Tests run: 309, Failures: 0 / Browser checks: 160 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 61,
+  "text": "With the new style: Tests run: 277, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 61,
+  "text": "`AdminRequests` checks it once, for every address under `/api/admin`.",
+  "source": "java/design/architecture.md",
+  "hidden": true
+ },
+ {
+  "slide": 61,
+  "text": "`PackageArrowsTest` compares all packages and arrows with class diagram 1.",
+  "source": "java/design/architecture.md",
+  "hidden": true
+ },
+ {
+  "slide": 61,
+  "text": "They are in `Game`, with the other rules.",
+  "source": "java/design/architecture.md",
+  "hidden": true
+ },
+ {
+  "slide": 61,
+  "text": "The first version of this file named five weak points.",
+  "source": "java/design/architecture.md",
+  "hidden": true
+ },
+ {
+  "slide": 61,
+  "text": "**Step 4 is risky**",
+  "source": "java/plan/plan-structure.md",
+  "hidden": true
+ },
+ {
+  "slide": 61,
+  "text": "yup, do them and then push them",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 62,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -2392,7 +2474,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -2400,7 +2482,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -2408,7 +2490,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -2416,7 +2498,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -2424,7 +2506,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -2432,7 +2514,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -2440,7 +2522,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-28 16:45",
    "hash": "6b807ce",
@@ -2448,7 +2530,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-28 19:17",
    "hash": "009d190",
@@ -2456,7 +2538,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-28 23:28",
    "hash": "59f86c1",
@@ -2464,7 +2546,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-29 19:32",
    "hash": "d28b674",
@@ -2472,7 +2554,7 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "commit": {
    "time": "12-30 12:42",
    "hash": "b1d1129",
@@ -2480,130 +2562,130 @@
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "tag": {
    "name": "v3.0",
    "hash": "59f86c1"
   }
  },
  {
-  "slide": 61,
+  "slide": 62,
   "tag": {
    "name": "v4.0",
    "hash": "b1d1129"
   }
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "the author asked for one more page; accepted by the author 2026-12-29 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "[23:03:11, about version 4 with the page about the digits] yup, it is ok",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "the author asked for one change after trying it; accepted by the author 2026-12-28 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "yup, I tried it, I accept version 3",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "about the release of version 3 with the tag v3.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "about the release of version 4 with the tag v4.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "nop, it is fine for now",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "on the same day, all findings corrected; accepted for release by the author 2026-12-30 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 62,
+  "slide": 63,
   "text": "all findings corrected or accepted; accepted for release by the author 2026-12-28",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 64,
   "exists": "README.md"
  },
  {
-  "slide": 63,
+  "slide": 64,
   "exists": "intent/"
  },
  {
-  "slide": 63,
+  "slide": 64,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 63,
+  "slide": 64,
   "exists": "java/plan/"
  },
  {
-  "slide": 63,
+  "slide": 64,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 63,
+  "slide": 64,
   "exists": "java/design/"
  },
  {
-  "slide": 63,
+  "slide": 64,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 63,
+  "slide": 64,
   "exists": "Test.md"
  },
  {
-  "slide": 63,
+  "slide": 64,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 63,
+  "slide": 64,
   "exists": "review/"
  }
 ]
