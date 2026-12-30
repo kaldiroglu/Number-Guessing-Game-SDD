@@ -118,6 +118,12 @@ counts the possible secrets and plays 365,000 games, which takes about one secon
 random numbers. Without this, the test could fail by chance. For this page, 14 more mistakes were made on
 purpose, and the tests noticed all of them.
 
+A test can compare the page *How to play* with the text in the spec, but it cannot see that both leave out the
+same rule. This happened, and a reviewer found it by comparing each sentence with the running game. The same
+review found a page that was wider than a phone. One new check now measures every page on a phone, in both
+languages and with a long name. It found that *My history* was too wide too. `review/review-4.md` has the
+details.
+
 No test uses the real saved games. Every test works in its own temporary folder.
 
 No test waits for a time limit of 60 seconds. The game receives its clock from outside, and the tests
@@ -137,6 +143,7 @@ use `TestClock`, which moves only when a test tells it to.
 | 4, with the page about the digits | 2026-12-29 | 257, all passed | 140, all passed |
 | 4, after review 3 | 2026-12-30 | 273, all passed | 146, all passed |
 | 4, with the page that explains how to play | 2026-12-30 | 277, all passed | 159, all passed |
+| 4, after review 4 | 2026-12-30 | 277, all passed | 160, all passed |
 
 ## Try the game yourself
 

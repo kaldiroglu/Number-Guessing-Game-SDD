@@ -72,3 +72,9 @@ Only the tests: Tests run: 277, Failures: 5, because the page had no example, no
 The new browser test on the old page: it stopped at the button "How to play", because there was no button.
 With the page: Tests run: 277, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
 Browser checks with the page "How to play": 159 ok, 0 failed / ALL BROWSER CHECKS PASSED
+
+REVIEW 4 (2026-12-30)
+Only the new texts in the spec: Tests run: 277, Failures: 1, because the page still had the old texts
+With the new texts, the new check on the old style: 159 ok, 1 failed: the list of games was 377 pixels wide in English and 385 in Turkish
+With the new style: Tests run: 277, Failures: 0, Errors: 0, Skipped: 0 / BUILD SUCCESS
+Browser checks after review 4: 160 ok, 0 failed / ALL BROWSER CHECKS PASSED

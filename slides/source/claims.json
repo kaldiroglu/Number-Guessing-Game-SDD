@@ -2218,6 +2218,30 @@
  },
  {
   "slide": 59,
+  "text": "**1 Important finding and 3 nits.** No sentence on the page is wrong in a normal game, but one rule is missing and two sentences are not exact.",
+  "source": "review/review-4.md",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "The test compares the page with the text in the spec, and both had the same gap.",
+  "source": "review/review-4.md",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "Nit 3 is the second page that is wider than a phone, after finding 2 of review 3.",
+  "source": "review/review-4.md",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "Every page fits a screen that is 360 pixels wide.",
+  "source": "CLAUDE.md",
+  "hidden": true
+ },
+ {
+  "slide": 59,
   "text": "With the page: Tests run: 277, Failures: 0",
   "source": "slides/source/evidence/test-runs.txt",
   "hidden": true
@@ -2225,6 +2249,18 @@
  {
   "slide": 59,
   "text": "Browser checks with the page \"How to play\": 159 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "Browser checks after review 4: 160 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 59,
+  "text": "With the new style: Tests run: 277, Failures: 0",
   "source": "slides/source/evidence/test-runs.txt",
   "hidden": true
  },

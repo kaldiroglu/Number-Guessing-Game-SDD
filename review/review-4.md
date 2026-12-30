@@ -3,7 +3,7 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-30
 
-Status: **decided by the author, 2026-12-30** ("yup, I agree with all your proposals").
+Status: **decided by the author, 2026-12-30** ("yup, I agree with all your proposals"). All are corrected.
 
 > **About this file.** Review 3 covered the whole of version 4. This small review covers only what changed
 > after it: the corrections, and the page *How to play*. The rules are in `REVIEW.md`.
@@ -65,6 +65,21 @@ Nit 3 is the second page that is wider than a phone, after finding 2 of review 3
 in `CLAUDE.md`. Proposed: "Every page fits a screen that is 360 pixels wide. The browser test checks each page in
 both languages, and with a name of 30 wide letters where a name is shown." The author agreed to this rule on
 2026-12-30.
+
+## How the findings were corrected
+
+| # | Correction | Commit | Tests |
+|---|---|---|---|
+| 1, nits 1 and 2 | The three texts are more exact, first in the spec and then on the page. | `bbac3f1`, `9ec1da1` | `PagesTest`, browser |
+| nit 3 | On a phone, the buttons of a game are on their own line below it. | `9ec1da1` | browser |
+
+**Nit 3 was larger than the review said.** The new check measures 11 pages and questions in both languages, with
+numbers of 5 digits and with all three results. With these, the list of games was 377 pixels wide in English and
+385 in Turkish, and also in *My history*, which every player can open. Less space, as proposed, was not enough
+for that. So on a phone each game now takes two lines: its data, and its buttons below.
+
+**Tests first.** `PagesTest` failed until the new texts were on the page, and the new check failed until the style
+was changed. Afterwards, all 277 Java tests and 160 browser checks passed.
 
 ## What was in order
 

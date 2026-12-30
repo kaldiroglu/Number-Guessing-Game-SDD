@@ -323,3 +323,6 @@ yup
 
 [about the page "How to play"]
 add this how to play page to the slide deck too
+
+[about the proposals for review 4, with the new texts and the new rule in CLAUDE.md]
+yup, I agree with all your proposals
