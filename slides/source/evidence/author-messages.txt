@@ -397,3 +397,6 @@ yup
 
 [about the proposals for review 5, with the new sentences in spec.md and the new rule in CLAUDE.md]
 yup
+
+[about version 5, after trying the corrected program]
+Yup, I tried it and accept v 5

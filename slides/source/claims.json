@@ -2994,6 +2994,18 @@
  },
  {
   "slide": 71,
+  "text": "Yup, I tried it and accept v 5",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 71,
+  "text": "all tests pass; tried and accepted by the author 2026-12-31",
+  "source": "README.md",
+  "hidden": true
+ },
+ {
+  "slide": 71,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true

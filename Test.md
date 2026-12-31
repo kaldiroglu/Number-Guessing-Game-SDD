@@ -283,6 +283,9 @@ child, has been reported.
 answered "nop, it is fine for now" to the question about changes, and accepted version 4 for release. No check on a
 real phone, and no check with a child, has been reported.
 
+**The author's check of version 5, 2026-12-31.** The author tried the program after the corrections of review 5, asked
+for no change, and accepted version 5. No check on a real phone has been reported.
+
 ## Run the tests
 
 Java tests. The last lines must contain `BUILD SUCCESS`:

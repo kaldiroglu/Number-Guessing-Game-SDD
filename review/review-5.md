@@ -5,7 +5,7 @@
 
 Status: **decided by the author, 2026-12-31** ("yup", to all proposals, including the new sentences for `spec.md` and
 the new rule in `CLAUDE.md`). All are corrected. After the correction, the tests notice all 12 deliberate mistakes
-of nits 2 and 3.
+of nits 2 and 3. The author then tried the corrected program and accepted version 5 on the same day.
 
 > **About this file.** This review covers what changed since version 4: the time limit without an upper bound, the
 > best games in the history, the crossed-out digits, and the questions about one digit. The rules are in `REVIEW.md`.

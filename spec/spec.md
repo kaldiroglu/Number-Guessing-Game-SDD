@@ -86,7 +86,8 @@ answers and records stay the same.
 **What the review of version 5 changed.** `review/review-5.md` led to three changes in section 4: the text about
 questions on the page *How to play* also tells which questions are refused, the Tab key goes from the chosen place to
 the buttons, and messages during a game are below the buttons. They follow from the author's decisions on 2026-12-31
-about finding 1 and nits 1 and 4. No requirement changed.
+about finding 1 and nits 1 and 4. No requirement changed. After the author had tried and accepted version 5, the
+sketch of the page *Game* was corrected too: the places have their own line above the three buttons.
 
 **What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
 every marked item.
@@ -703,7 +704,9 @@ Your best: 5 tries, 2:10        Best of all: Grace, 4 tries, 1:52
 ------------------------------------------------------------------
 Player: Ada                                           Time 0:43
 
-  Your guess   _ _ _ _   [Guess]   [Ask about one digit]   [Give up]
+  Your guess
+  _ _ _ _
+  [Guess]   [Ask about one digit]                       [Give up]
 
   Cross out digits as a note:
   X  1  2  3  4  5  X  7  X  X
