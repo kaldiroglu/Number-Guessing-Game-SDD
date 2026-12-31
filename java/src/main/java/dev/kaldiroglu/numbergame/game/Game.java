@@ -18,8 +18,9 @@ import java.util.function.Consumer;
  */
 public final class Game {
 
+    /** With this time limit, the game waits as long as the player wants. */
+    public static final Duration NO_TIME_LIMIT = Duration.ZERO;
     public static final Duration SHORTEST_TIME_LIMIT = Duration.ofSeconds(10);
-    public static final Duration LONGEST_TIME_LIMIT = Duration.ofSeconds(600);
 
     private final String id;
     private final PlayerName player;
@@ -60,7 +61,7 @@ public final class Game {
     }
 
     public static boolean isAllowedTimeLimit(Duration timeLimit) {
-        return timeLimit.compareTo(SHORTEST_TIME_LIMIT) >= 0 && timeLimit.compareTo(LONGEST_TIME_LIMIT) <= 0;
+        return timeLimit.equals(NO_TIME_LIMIT) || timeLimit.compareTo(SHORTEST_TIME_LIMIT) >= 0;
     }
 
     public String id() {
@@ -105,9 +106,13 @@ public final class Game {
     }
 
     public synchronized void endIfTimeLimitPassed() {
-        Instant deadline = lastGuessAt.plus(timeLimit);
-        if (finished == null && !clock.instant().isBefore(deadline)) {
-            end(Result.ABANDONED, deadline);
+        if (finished != null || timeLimit.equals(NO_TIME_LIMIT)) {
+            return;
+        }
+        // Only a limit that has passed is added to a date. Adding an enormous one would be an error.
+        Duration waited = Duration.between(lastGuessAt, clock.instant());
+        if (waited.compareTo(timeLimit) >= 0) {
+            end(Result.ABANDONED, lastGuessAt.plus(timeLimit));
         }
     }
 

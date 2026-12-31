@@ -37,11 +37,11 @@ class HowToPlayTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"en.json", "tr.json"})
-    @DisplayName("NG-How.3: the page names the suggested time limit and the range that the program accepts")
+    @DisplayName("NG-How.3: the page names the suggested time limit, the shortest one, and 0 for none")
     void showsTheTimeLimitsOfTheGame(String language) throws IOException {
         String suggested = SUGGESTED_TIME_LIMIT.matcher(read("index.html")).results().findFirst().orElseThrow().group(1);
 
-        assertEquals(List.of(suggested, "" + Game.SHORTEST_TIME_LIMIT.toSeconds(), "" + Game.LONGEST_TIME_LIMIT.toSeconds()),
+        assertEquals(List.of(suggested, "" + Game.SHORTEST_TIME_LIMIT.toSeconds(), "" + Game.NO_TIME_LIMIT.toSeconds()),
                 numbersIn(language, "timeLimitRange"));
     }
 
