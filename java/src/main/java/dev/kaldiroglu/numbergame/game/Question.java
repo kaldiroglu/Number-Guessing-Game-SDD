@@ -9,12 +9,22 @@ import java.util.Optional;
  */
 public record Question(String text) {
 
+    public Question {
+        problemIn(text, text.length()).ifPresent(problem -> {
+            throw new IllegalArgumentException("Not a question: " + problem);
+        });
+    }
+
     public int numberOfDigits() {
         return text.length();
     }
 
     /** Returns what is wrong with the input, or nothing if it is an allowed question. */
     public static Optional<TurnProblem> problemIn(String input, int numberOfDigits) {
-        return Optional.empty(); // Not written yet: the author reviews the tests first.
+        boolean fits = input.matches("[0-9_]{" + numberOfDigits + "}");
+        if (!fits || input.chars().filter(character -> character != '_').count() != 1) {
+            return Optional.of(TurnProblem.NOT_ONE_DIGIT);
+        }
+        return input.startsWith("0") ? Optional.of(TurnProblem.STARTS_WITH_ZERO) : Optional.empty();
     }
 }

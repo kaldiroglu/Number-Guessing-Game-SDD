@@ -2,6 +2,7 @@ package dev.kaldiroglu.numbergame.game;
 
 import java.util.Optional;
 import java.util.random.RandomGenerator;
+import java.util.stream.IntStream;
 
 /**
  * A number that follows the rules of the game: 2 to 5 digits, all different, not starting with 0.
@@ -75,7 +76,9 @@ public record GameNumber(String digits) {
 
     /** True if this number, which is the secret, has the digit of the question in the same place. */
     public boolean matches(Question question) {
-        return false; // Not written yet: the author reviews the tests first.
+        // An empty place is "_", which is never equal to a digit.
+        return IntStream.range(0, digits.length())
+                .anyMatch(place -> digits.charAt(place) == question.text().charAt(place));
     }
 
     private static void checkNumberOfDigits(int number) {

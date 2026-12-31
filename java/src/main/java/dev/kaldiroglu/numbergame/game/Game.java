@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 /**
  * One game being played.
  *
- * <p>A guess, a "give up" and the check of the time limit can arrive at the same moment from
+ * <p>A guess, a question, a "give up" and the check of the time limit can arrive at the same moment from
  * different threads. Every method is synchronized, so the game handles them one after another and
  * ends only once.
  */
@@ -32,10 +32,10 @@ public final class Game {
     private final Instant startedAt;
     private final List<Turn> turns = new ArrayList<>();
 
-    /** Start of the time taken: the last answer or, before the first one, the start of the game. */
+    /** Start of the time taken: the last answer or hint or, before the first one, the start of the game. */
     private Instant lastAnswerAt;
-    /** Start of the time limit: the last submitted guess, valid or not. */
-    private Instant lastGuessAt;
+    /** Start of the time limit: the last submitted guess or question, also a refused one. */
+    private Instant lastSubmitAt;
     /** Null while the game is being played. */
     private FinishedGame finished;
 
@@ -57,7 +57,7 @@ public final class Game {
         this.whenEnded = whenEnded;
         this.startedAt = clock.instant();
         this.lastAnswerAt = startedAt;
-        this.lastGuessAt = startedAt;
+        this.lastSubmitAt = startedAt;
     }
 
     public static boolean isAllowedTimeLimit(Duration timeLimit) {
@@ -79,7 +79,7 @@ public final class Game {
         }
 
         Instant now = clock.instant();
-        lastGuessAt = now;
+        lastSubmitAt = now;
         Optional<TurnProblem> problem = GameNumber.problemIn(input, secret.numberOfDigits());
         if (problem.isPresent()) {
             return new TurnOutcome.Refused(problem.get());
@@ -100,7 +100,26 @@ public final class Game {
 
     /** Answers whether one digit is in one place. This counts as a try, but never ends the game. */
     public synchronized TurnOutcome ask(String input) {
-        return new TurnOutcome.GameOver(); // Not written yet: the author reviews the tests first.
+        endIfTimeLimitPassed();
+        if (finished != null) {
+            return new TurnOutcome.GameOver();
+        }
+
+        Instant now = clock.instant();
+        lastSubmitAt = now;
+        Optional<TurnProblem> problem = Question.problemIn(input, secret.numberOfDigits());
+        if (problem.isPresent()) {
+            return new TurnOutcome.Refused(problem.get());
+        }
+
+        Question question = new Question(input);
+        if (wasAsked(question)) {
+            return new TurnOutcome.Refused(TurnProblem.ALREADY_ASKED);
+        }
+        Hint hint = new Hint(question, secret.matches(question), Duration.between(lastAnswerAt, now));
+        turns.add(hint);
+        lastAnswerAt = now;
+        return new TurnOutcome.Answered(hint);
     }
 
     public synchronized void giveUp() {
@@ -115,9 +134,9 @@ public final class Game {
             return;
         }
         // Only a limit that has passed is added to a date. Adding an enormous one would be an error.
-        Duration waited = Duration.between(lastGuessAt, clock.instant());
+        Duration waited = Duration.between(lastSubmitAt, clock.instant());
         if (waited.compareTo(timeLimit) >= 0) {
-            end(Result.ABANDONED, lastGuessAt.plus(timeLimit));
+            end(Result.ABANDONED, lastSubmitAt.plus(timeLimit));
         }
     }
 
@@ -135,9 +154,21 @@ public final class Game {
         return Optional.ofNullable(finished);
     }
 
-    /** Only a guess that got an answer is a turn, so an invalid guess in between changes nothing. */
+    /**
+     * Compares with the last guess that got an answer. An invalid guess is no turn, and a question is not a
+     * guess, so neither of them in between changes anything (D49).
+     */
     private boolean isLastGuess(GameNumber number) {
-        return !turns.isEmpty() && turns.getLast() instanceof Guess last && last.number().equals(number);
+        for (Turn turn : turns.reversed()) {
+            if (turn instanceof Guess last) {
+                return last.number().equals(number);
+            }
+        }
+        return false;
+    }
+
+    private boolean wasAsked(Question question) {
+        return turns.stream().anyMatch(turn -> turn instanceof Hint hint && hint.question().equals(question));
     }
 
     private void end(Result result, Instant endedAt) {
