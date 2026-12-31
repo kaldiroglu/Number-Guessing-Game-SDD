@@ -13,13 +13,17 @@ GameServer -> GameHistory : knownAs(player)
 GameHistory --> GameServer : the name as the player wrote it first
 GameServer -> GameHistory : gamesOf(player)
 GameHistory --> GameServer : the player's games, newest first
-GameServer --> Page : 200 {player, games: [{id, date, ...}, ...]}
-Page --> Player : shows the list (NG-His.3)
+loop for 2, 3, 4 and 5 digits (NG-His.6)
+  GameServer -> GameHistory : bestOf(player, numberOfDigits)
+  GameHistory --> GameServer : the best game, or nothing (NG-His.8)
+end
+GameServer --> Page : 200 {player, best: [...], games: [{id, date, ...}, ...]}
+Page --> Player : shows the best games and the list below them (NG-His.3)
 
 Player -> Page : presses "Details" next to a game
 Page -> GameServer : GET /api/history/{id}
 GameServer -> GameHistory : find(id)
 GameHistory --> GameServer : the finished game with its turns
-GameServer --> Page : 200 {turns: [{guess, answer, millis}, ...]}
-Page --> Player : shows each guess, answer and time (NG-His.4)
+GameServer --> Page : 200 {turns: [{guess, answer, millis},\n{guess: "__7_", hint: true, millis}, ...]}
+Page --> Player : shows each guess and each hint,\nwith its answer and time (NG-His.4)
 @enduml

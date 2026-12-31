@@ -25,7 +25,7 @@ alt the game has ended, or the time limit has just passed (NG-End.4, NG-End.5)
 else the guess is invalid, or the same as the last one (NG-Gue.2, NG-Gue.11)
   Game -> GameNumber : problemIn("1234", 4)
   GameNumber --> Game : a problem, or nothing
-  Game -> Game : compare with the last guess\nthat got an answer
+  Game -> Game : compare with the last guess that got an answer,\nalso if a question came after it (D49)
   Game -> Game : restart the time limit only
   Game --> GamePlay : Refused(problem)
   GamePlay --> GameServer : Refused(problem)
@@ -36,7 +36,7 @@ else the guess is valid
   GameNumber --> Game : nothing
   Game -> GameNumber : secret.answerTo(guess)
   GameNumber --> Game : Answer
-  Game -> Game : add a Turn with the time taken,\nrestart both times
+  Game -> Game : add a Guess with the time taken,\nrestart both times
   opt the guess is equal to the secret (NG-End.1)
     Game -> Game : stop the clock, result = WON
     Game -> GamesInProgress : whenEnded: save(finishedGame)

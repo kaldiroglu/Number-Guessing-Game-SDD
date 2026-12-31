@@ -12,7 +12,8 @@ class Game {
   + {static} isAllowedTimeLimit(timeLimit : Duration) : boolean
   + id() : String
   + player() : PlayerName
-  + submit(input : String) : GuessOutcome
+  + submit(guess : String) : TurnOutcome
+  + ask(question : String) : TurnOutcome
   + giveUp() : void
   + endIfTimeLimitPassed() : void
   + turns() : List<Turn>
@@ -24,16 +25,30 @@ class GameNumber <<record>> {
   + digits : String
   + numberOfDigits() : int
   + {static} isAllowedNumberOfDigits(number : int) : boolean
-  + {static} problemIn(input : String, numberOfDigits : int) : Optional<NumberProblem>
+  + {static} problemIn(input : String, numberOfDigits : int) : Optional<TurnProblem>
   + {static} random(random : RandomGenerator, numberOfDigits : int) : GameNumber
   + answerTo(guess : GameNumber) : Answer
+  + matches(question : Question) : boolean
 }
 
-enum NumberProblem {
+class Question <<record>> {
+  + text : String
+  + numberOfDigits() : int
+  + {static} problemIn(input : String, numberOfDigits : int) : Optional<TurnProblem>
+}
+note bottom of Question
+  One digit in one place, written
+  with "_" for each empty place:
+  "__7_" asks about 7 in the third place.
+end note
+
+enum TurnProblem {
   WRONG_NUMBER_OF_DIGITS
   STARTS_WITH_ZERO
   REPEATED_DIGIT
   SAME_AS_LAST_GUESS
+  NOT_ONE_DIGIT
+  ALREADY_ASKED
 }
 
 class Answer <<record>> {
@@ -42,9 +57,17 @@ class Answer <<record>> {
   + toString() : String
 }
 
-class Turn <<record>> {
-  + guess : GameNumber
+interface Turn <<sealed>> {
+  + timeTaken() : Duration
+}
+class Guess <<record>> {
+  + number : GameNumber
   + answer : Answer
+  + timeTaken : Duration
+}
+class Hint <<record>> {
+  + question : Question
+  + answer : boolean
   + timeTaken : Duration
 }
 
@@ -76,31 +99,37 @@ class BestGame {
   + {static} of(games : List<FinishedGame>, numberOfDigits : int) : Optional<FinishedGame>
 }
 
-interface GuessOutcome <<sealed>>
+interface TurnOutcome <<sealed>>
 class Answered <<record>> {
   + turn : Turn
 }
 class Refused <<record>> {
-  + problem : NumberProblem
+  + problem : TurnProblem
 }
 class GameOver <<record>>
 
-GuessOutcome <|.. Answered
-GuessOutcome <|.. Refused
-GuessOutcome <|.. GameOver
+TurnOutcome <|.. Answered
+TurnOutcome <|.. Refused
+TurnOutcome <|.. GameOver
+
+Turn <|.. Guess
+Turn <|.. Hint
 
 Game --> PlayerName : player
 Game --> GameNumber : secret
 Game *--> "0..*" Turn
-Game ..> GuessOutcome : returns
+Game ..> TurnOutcome : returns
 Game ..> FinishedGame : creates when it ends
-Turn --> GameNumber : guess
-Turn --> Answer
-GameNumber ..> NumberProblem
+Guess --> GameNumber : number
+Guess --> Answer
+Hint --> Question
+GameNumber ..> TurnProblem
+Question ..> TurnProblem
+GameNumber ..> Question : compares
 GameNumber ..> Answer : creates
 FinishedGame --> Result
 FinishedGame *--> "0..*" Turn
 BestGame ..> FinishedGame : compares
 Answered --> Turn
-Refused --> NumberProblem
+Refused --> TurnProblem
 @enduml

@@ -28,7 +28,7 @@ Page --> Player : shows the number and the tries
 loop every second
   GamesInProgress -> GamesInProgress : endExpiredGames()
   GamesInProgress -> Game : endIfTimeLimitPassed()
-  opt the time limit has passed
+  opt the game has a time limit, and it has passed
     Game -> Game : stop the clock, result = ABANDONED
     Game -> GamesInProgress : whenEnded: save(finishedGame)
     GamesInProgress -> GameHistory : save(finishedGame)
@@ -45,6 +45,8 @@ end note
 note over GamesInProgress, Game
   This runs in the program, not on the page,
   so it also works when the browser is closed (D11).
+  A game without a time limit does not end here. It waits until
+  the host stops the program, and is not saved (NG-End.6).
 end note
 opt the page is still open
   Page -> GameServer : GET /api/games/{id}

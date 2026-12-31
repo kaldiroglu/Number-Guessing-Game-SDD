@@ -1,0 +1,33 @@
+@startuml
+!include style.iuml
+title Use case 1, Play the game: crossing out digits
+
+actor Player
+participant "Browser page" as Page
+
+note over Player, Page
+  A game is being played, and its third place is chosen.
+end note
+
+Player -> Page : chooses the digit 6 below the places
+Page -> Page : remember that 6 is crossed out
+Page --> Player : shows an X over 6 (NG-Cross.2).\nThe third place is still chosen (NG-Cross.6).
+
+Player -> Page : chooses 6 again
+Page -> Page : forget the cross
+Page --> Player : shows 6 without an X
+
+opt the player sends a guess, asks a question or changes the language
+  Page --> Player : shows the same crosses as before (NG-Cross.3)
+end
+
+opt the player starts another game
+  Page -> Page : forget all crosses
+  Page --> Player : shows the digits 0 to 9 without an X (NG-Cross.3)
+end
+
+note over Player, Page
+  The game program is not asked and does not know the crosses. So they cannot change
+  the tries or the time limit, and are never saved (NG-Cross.4, NG-Cross.5).
+end note
+@enduml

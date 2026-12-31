@@ -12,7 +12,7 @@ participant "GameNumber" as GameNumber
 participant "game : Game" as Game
 participant "Host's window" as Window
 
-Player -> Page : enters a name and a time limit,\nchooses 4 digits (NG-Start.7),\npresses "Start game"
+Player -> Page : enters a name and a time limit,\nor 0 for no time limit (NG-Start.10),\nchooses 4 digits (NG-Start.7),\npresses "Start game"
 Page -> GameServer : POST /api/games\n{name, timeLimitSeconds, numberOfDigits}
 alt the name, the time limit or the number of digits\nis not allowed (NG-Start.2, NG-Start.5, NG-Start.9)
   GameServer --> Page : 400 {error}
@@ -32,7 +32,7 @@ else all are allowed
   GameNumber --> GamesInProgress : secret
   create Game
   GamesInProgress -> Game : new Game(player, secret, timeLimit, clock, ...)
-  note right of Game : The clock starts here\n(NG-Time.1).
+  note right of Game : The clock starts here\n(NG-Time.1). With the time\nlimit 0, it still runs (NG-Time.7).
   opt the program was started with --show-secret (NG-Show.1, NG-Show.2)
     GamesInProgress -> Window : "Ada started a game. The secret is 5174."
   end

@@ -46,7 +46,8 @@ package "play" {
     + start(player : PlayerName, numberOfDigits : int, timeLimit : Duration) : Game
     + recordsFor(player : PlayerName, numberOfDigits : int) : Records
     + find(id : String) : Optional<GameState>
-    + submit(id : String, input : String) : Optional<GuessReply>
+    + submit(id : String, guess : String) : Optional<TurnReply>
+    + ask(id : String, question : String) : Optional<TurnReply>
     + giveUp(id : String) : Optional<GameState>
     + endExpiredGames() : void
   }
@@ -122,7 +123,7 @@ note as helpers
   Small helpers are not shown:
   StartMessage (messages to the host),
   Request, Reply, Replies, RequestProblem and
-  PageFiles in web, GameState, GuessReply and Records in play,
+  PageFiles in web, GameState, TurnReply and Records in play,
   and SavedGame in history.
 end note
 @enduml

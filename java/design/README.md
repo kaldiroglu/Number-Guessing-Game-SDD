@@ -9,7 +9,9 @@ sequence diagrams 5 and 7) were accepted with the second plan, 2026-12-28, and t
 (the same five diagrams) were accepted with plan 5, 2026-12-29. Sequence diagram 8 was accepted with
 plan 6, 2026-12-29. Sequence diagram 9 was accepted with plan 7,
 2026-12-30. Class diagrams 1 to 3 and sequence diagrams 1 to 3
-and 5 to 7 changed with `plan-structure.md`, 2026-12-30.
+and 5 to 7 changed with `plan-structure.md`, 2026-12-30. The changes for version 5 (class diagrams 2 and 3,
+sequence diagrams 1 to 4, and the new sequence diagrams 10 and 11) were accepted with plans 8 to 11,
+2026-12-31.
 The diagrams show the design that the files in `java/plan/` describe. If the code turns
 out differently, the diagram is updated in the same commit.
 
@@ -53,6 +55,12 @@ A test, `PackageArrowsTest`, compares the packages and arrows of this diagram wi
 ![Making a guess](sequence-2-make-a-guess.svg)
 
 ![Ending without a win](sequence-3-end-without-a-win.svg)
+
+Crossing out digits needs only the page. The game program is not asked.
+
+![Crossing out digits](sequence-10-cross-out-digits.svg)
+
+![Asking about one digit](sequence-11-ask-about-one-digit.svg)
 
 ### Use case 2: See my history
 

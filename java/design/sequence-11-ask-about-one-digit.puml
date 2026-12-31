@@ -1,0 +1,51 @@
+@startuml
+!include style.iuml
+title Use case 1, Play the game: asking about one digit
+
+actor Player
+participant "Browser page" as Page
+participant GameServer
+participant GamePlay
+participant "game : Game" as Game
+participant "Question" as Question
+participant "secret : GameNumber" as Secret
+
+Player -> Page : enters 7 in the third place, leaves the others empty,\nand presses "Ask about one digit" (NG-Hint.1)
+Page -> GameServer : POST /api/games/{id}/questions\n{question: "__7_"}
+GameServer -> GamePlay : ask(id, "__7_")
+GamePlay -> Game : ask("__7_")
+activate Game
+
+alt the game has ended, or the time limit has just passed (NG-End.4, NG-End.5)
+  Game --> GamePlay : GameOver
+  GamePlay --> GameServer : GameOver, and how the game ended
+  GameServer --> Page : 409 {result, secret}
+  Page --> Player : shows how the game ended
+else the question is not allowed (NG-Hint.5)
+  Game -> Question : problemIn("__7_", 4)
+  Question --> Game : a problem, or nothing
+  Game -> Game : look for the same question\nin all turns of this game (D47)
+  Game -> Game : restart the time limit only (NG-Time.4)
+  Game --> GamePlay : Refused(problem)
+  GamePlay --> GameServer : Refused(problem)
+  GameServer --> Page : 400 {error}
+  Page --> Player : explains the problem, the digits stay (NG-Hint.6)
+else the question is allowed
+  Game -> Question : problemIn("__7_", 4)
+  Question --> Game : nothing
+  Game -> Secret : matches(question)
+  Secret --> Game : true or false (NG-Hint.2)
+  Game -> Game : add a Hint with the time taken,\nrestart both times
+  note right of Game : A hint is a turn, so it counts\nas a try (NG-Hint.4). It never\nends the game (NG-Hint.7).
+  Game --> GamePlay : Answered(hint)
+  GamePlay --> GameServer : Answered(hint), and the state of the game
+  GameServer --> Page : 200 {turns: [..., {guess: "__7_", hint: true, millis}], ...}
+  Page --> Player : adds "_ _ 7 _   true" to the list\nand empties the places (NG-Hint.6)
+end
+deactivate Game
+
+note over Page, Secret
+  The page does not know the secret, so only the program can answer (NG-Hint.8).
+  The reply says nothing about other places (NG-Hint.3).
+end note
+@enduml
