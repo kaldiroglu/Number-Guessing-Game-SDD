@@ -25,13 +25,15 @@ parts work together.
 | `GameNumberTest` | unit | valid and invalid numbers with 2 to 5 digits, and the random choice of the secret |
 | `AnswerTest` | unit | the answers, with the examples of the spec |
 | `GameTest` | unit | a whole game: tries, both kinds of time, the three results |
-| `TimeLimitTest` | unit | the allowed time limits, from 10 to 600 seconds |
+| `TimeLimitTest` | unit | the allowed time limits, from 10 seconds without an upper bound, and games without a time limit |
+| `HintTest` | unit | asking about one digit in one place: the answers, refused questions, tries, both kinds of time |
 | `GameRaceTest` | unit | two actions that reach a game at the same moment, 500 times each |
 | `PlayerNameTest` | unit | the length of names, control characters, and the Turkish letter I |
 | `BestGameTest` | unit | which game is the best, with the example of the spec, and only among games with the same number of digits |
 | `PackageRuleTest` | unit | the `game` package uses none of the others |
 | `PackageArrowsTest` | unit | the packages, and which one uses which, are as in class diagram 1 |
 | `GameHistoryTest` | unit | saving, reading again, deleting, a damaged file, and a deletion that fails |
+| `SavedHintsTest` | unit | how hints are saved, files from version 4, and damaged hints |
 | `AdminPasswordTest` | unit | setting, checking and changing the password, and how it is saved |
 | `OptionsTest`, `PasswordPromptTest`, `StartMessageTest` | unit | starting the program |
 | `AboutTheDigitsTest` | unit | the page about the digits: counts the possible secrets and plays the games for the averages again |
@@ -39,7 +41,7 @@ parts work together.
 | `PagesTest` | unit | both languages are complete and match the tables of the spec |
 | `GamePlayTest` | unit | use case 1 without a web server: guesses, records, giving up, the time limit, and unknown games |
 | `GamesInProgressTest` | unit | a game that cannot be saved at once, and a lesson, in which no game is saved but the ending can still be shown |
-| `GameServerTest` | integration | use cases 1 to 4 through the server, the number of digits, requests to delete without a sign-in, broken input, and lessons |
+| `GameServerTest` | integration | use cases 1 to 4 through the server, the number of digits, questions about one digit, the best games, requests to delete without a sign-in, broken input, and lessons |
 | `AdminSignInTest` | integration | every address under `/api/admin` needs a sign-in, also one that does not exist; only signing in and signing out do not |
 | `MainTest` | end-to-end | starting the program: the password, the port, the folder, different secrets, and `--show-secret` |
 | `RequirementCoverageTest` | unit | every requirement of the spec has a test |
@@ -60,8 +62,9 @@ Some requirements can be seen only on a page: the language switch (NG-Lang.1), a
 not affected by it (NG-Lang.3), the remembered language (NG-Lang.4), the question before deleting
 (NG-Del.3), the places for a guess (NG-Gue.6 to NG-Gue.10 and NG-Gue.12 to NG-Gue.14), the number of
 digits that is still chosen for the next game (NG-Start.8), the page about the digits (NG-Info.1 and
-NG-Info.3 to NG-Info.6), and most of the page that explains how to play (NG-How.1, NG-How.2, NG-How.5 and
-NG-How.6). Only the browser test checks them.
+NG-Info.3 to NG-Info.6), most of the page that explains how to play (NG-How.1, NG-How.2 and NG-How.5 to
+NG-How.7), the note about 0 as the time limit (NG-Start.12), times with hours (NG-Time.6), the crossed-out digits
+(NG-Cross.1 to NG-Cross.7), and the button for a question (NG-Hint.1, NG-Hint.6 and NG-Hint.10). Only the browser test checks them.
 
 ## How the tests were written
 
@@ -134,6 +137,15 @@ show this. The author reviewed the tests for the admin's sign-in before the code
 address that will be added next year. So the tests use addresses that do not exist: if the program asks for the
 sign-in before it looks for the address, a forgotten check cannot open anything.
 
+In version 5, the author reviewed the tests of two risky steps before the code was written: the time limit without an
+upper bound, and the hints with their place in the saved games. One accepted test was wrong: it said that the question
+`__7` is never allowed, but it is right in a game with 3 digits. The code was right, and the spec showed it. Claude
+did not change the test on its own. It stayed red until the author agreed to correct it.
+
+Before the review, 20 mistakes were made on purpose, on copies, and the tests noticed all of them. A copy of the real
+saved games was read and saved again with version 5, and every line stayed the same. The released version 4 was started
+with an invented game that has a hint: it skips this game and says so.
+
 No test uses the real saved games. Every test works in its own temporary folder.
 
 No test waits for a time limit of 60 seconds. The game receives its clock from outside, and the tests
@@ -155,6 +167,7 @@ use `TestClock`, which moves only when a test tells it to.
 | 4, with the page that explains how to play | 2026-12-30 | 277, all passed | 159, all passed |
 | 4, after review 4 | 2026-12-30 | 277, all passed | 160, all passed |
 | 4, with the corrected structure | 2026-12-30 | 309, all passed | 160, all passed |
+| 5 | 2026-12-31 | 384, all passed | 222, all passed |
 
 ## Try the game yourself
 
@@ -222,6 +235,19 @@ New in version 4:
 8. If you know a child who can read numbers: let the child play with 2 digits. No test can show whether
    this is fun.
 
+New in version 5:
+
+1. Enter 0 as the time limit and start a game. Leave it for some minutes, come back and guess. The game must go on.
+2. Start a game with a limit of 1000000. Give up and look at the details in **My history**.
+3. Look at **Best games** in **My history**. Compare the four lines with the games in the list below.
+4. During a game, click some digits below the buttons. Each one gets a red X, and a second click removes it. Send a
+   guess with a crossed digit: this must still be possible. In the next game, no digit may be crossed.
+5. Enter one digit in one place and press **Ask about one digit**. The list must show the question with true or false,
+   and it must count as one try. Ask the same again: the game must refuse it.
+6. Enter one digit and press the Enter key. This is a guess with missing digits, not a question, so it must cost no try.
+7. Win a game with some questions, and look at its details in **My history**, in both languages.
+8. Read the two new parts of **How to play** in both languages.
+
 The games are saved in the folder `NumberGuessingGame` in your home folder. To try the game without
 using that folder, start it with `--data` and the path of another one.
 
@@ -254,7 +280,7 @@ Java tests. The last lines must contain `BUILD SUCCESS`:
 cd java && mvn test
 ```
 
-Browser test. It needs Node.js and Google Chrome, and takes about 40 seconds. It uses its own port and
+Browser test. It needs Node.js and Google Chrome, and takes about 45 seconds. It uses its own port and
 a temporary folder, so it does not touch real saved games:
 
 ```bash
