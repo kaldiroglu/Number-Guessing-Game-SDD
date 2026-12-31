@@ -400,3 +400,6 @@ yup
 
 [about version 5, after trying the corrected program]
 Yup, I tried it and accept v 5
+
+[about the release of version 5 with the tag v5.0]
+yup

@@ -3006,6 +3006,18 @@
  },
  {
   "slide": 71,
+  "text": "reviewed 2026-12-31, all findings corrected; accepted for release by the author 2026-12-31 |",
+  "source": "README.md",
+  "hidden": true
+ },
+ {
+  "slide": 71,
+  "text": "about the release of version 5 with the tag v5.0",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 71,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
