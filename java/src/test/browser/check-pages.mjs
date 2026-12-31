@@ -1146,6 +1146,41 @@ try {
       check("NG-Hint.6", "a late answer does not appear in the next game", (await turns(page)).length === 0
         && (await places(page)) === "_ _ _ _, 1", (await turns(page)).join("; "));
     },
+    async () => {
+      // A reply for the last game must not enable the buttons of the next one while that one waits (review rule: late replies).
+      const page = await newPlayerPage();
+      const sends = [["a guess", () => guess(page, "1234")], ["a question", () => ask(page, 1, 1)]];
+      for (const [kind, send] of sends) {
+        await start(page, "Tess", "0");
+        await page.waitForSelector("#guess-form:not([hidden])");
+        await page.evaluate(() => {
+          const realFetch = window.fetch;
+          let count = 0;
+          window.fetch = async (address, options) => {
+            const response = await realFetch(address, options);
+            if (/guesses|questions/.test(address)) await new Promise((done) => setTimeout(done, [1200, 2500][count++] ?? 0));
+            return response;
+          };
+        });
+        await send();
+        await page.click("#give-up");
+        await page.waitForSelector("#ending:not([hidden])");
+        await page.click("#play-again");
+        await start(page, "Tess", "0");
+        await page.waitForSelector("#guess-form:not([hidden])");
+        await send();
+        await wait(1300); // The first reply has arrived, the second one has not.
+        const waiting = await page.$$eval("#guess-form [type=submit], #ask", (all) => all.map((e) => e.disabled).join());
+        check("NG-Hint.4, NG-Gue.5", `a late reply to ${kind} enables no button of the next game`, waiting === "true,true"
+          && (await turns(page)).length === 0, waiting);
+        await page.waitForFunction(() => !document.querySelector("#ask").disabled);
+        check("NG-Hint.4", `then the reply to ${kind} comes, and both buttons work`, (await turns(page)).length === 1
+          && !(await page.$eval("#guess-form [type=submit]", (e) => e.disabled)));
+        await page.click("#give-up");
+        await page.waitForSelector("#ending:not([hidden])");
+        await page.click("#play-again");
+      }
+    },
   );
   await Promise.all(partsAboutPlaying.map((part) => part()));
 

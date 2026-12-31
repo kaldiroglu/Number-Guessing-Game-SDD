@@ -269,23 +269,15 @@ function submitGuess() {
 }
 
 /** Only this button asks. The Enter key sends a guess, because a question costs a try (D48). */
-async function askAboutOneDigit() {
-  const submit = $("guess-form").querySelector("[type=submit]");
-  submit.disabled = true; // Then the Enter key sends nothing either.
-  await submitPlaces("questions", { question: placesAsText() });
-  submit.disabled = false;
+function askAboutOneDigit() {
+  return submitPlaces("questions", { question: placesAsText() });
 }
 
 async function submitPlaces(kind, body) {
   const game = state.game;
-  $("ask").disabled = true; // As the button for a guess, while the program answers.
   choosePlace(Math.max(game.digits.indexOf(""), 0));
   const reply = await send("POST", `/api/games/${game.id}/${kind}`, body);
-  if (reply.late) {
-    return; // show() has already enabled the buttons for the next game.
-  }
-  $("ask").disabled = false;
-  if (game.result) {
+  if (reply.late || game.result) {
     return;
   }
   const sentBefore = ["SAME_AS_LAST_GUESS", "ALREADY_ASKED"].includes(reply.data.error);
@@ -703,11 +695,23 @@ function button(textName, action, className = "") {
 function onSubmit(formId, action) {
   $(formId).addEventListener("submit", async (event) => {
     event.preventDefault();
-    const submit = event.target.querySelector("[type=submit]");
-    submit.disabled = true; // Prevents a second click while the first one is being answered.
-    await action();
-    submit.disabled = false;
+    await waitWith(event.target, action);
   });
+}
+
+/**
+ * Disables the buttons of the form that send something until the action is done. This prevents a second click,
+ * and the Enter key sends nothing either. If the person has left the screen meanwhile, show() has enabled the
+ * buttons, and they may already wait for another reply.
+ */
+async function waitWith(form, action) {
+  const visit = state.visit;
+  const buttons = form.querySelectorAll("[type=submit], #ask");
+  buttons.forEach((button) => { button.disabled = true; });
+  await action();
+  if (visit === state.visit) {
+    buttons.forEach((button) => { button.disabled = false; });
+  }
 }
 
 function onClick(id, action) {
@@ -727,7 +731,7 @@ async function open() {
   document.addEventListener("keydown", listenBesidePlaces);
   onSubmit("sign-in-form", signIn);
   onSubmit("password-form", changePassword);
-  onClick("ask", askAboutOneDigit);
+  onClick("ask", () => waitWith($("guess-form"), askAboutOneDigit));
   onClick("give-up", giveUp);
   onClick("play-again", () => show("start"));
   onClick("my-history", () => showHistory($("name").value, "start"));
