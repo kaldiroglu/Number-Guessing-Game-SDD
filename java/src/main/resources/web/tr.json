@@ -31,7 +31,7 @@
   "totalTime": "Saat, oyunun toplam süresini gösterir. Rakam sayısı ve deneme sayısı aynı olan iki kazanılmış oyundan daha kısa süren daha iyidir.",
   "helpDuringTheGame": "Oyun sırasında yardım",
   "aboutCrosses": "Tahmininizin altında 0'dan 9'a kadar rakamlar vardır. Bir rakamın üzerini çizmek için, örneğin gizli sayıda olmadığı için, o rakamı seçin. Çarpıyı kaldırmak için rakamı yeniden seçin. Çarpılar yalnızca sizin notlarınızdır.",
-  "aboutQuestions": "Bir yerdeki tek bir rakamı sorabilirsiniz. Rakamı o yere girin, diğer yerleri boş bırakın ve \"Bir rakamı sor\" düğmesini seçin. Oyun doğru veya yanlış yanıtını verir. Her soru bir deneme sayılır.",
+  "aboutQuestions": "Bir yerdeki tek bir rakamı sorabilirsiniz. Rakamı o yere girin, diğer yerleri boş bırakın ve \"Bir rakamı sor\" düğmesini seçin. Oyun doğru veya yanlış yanıtını verir. Her soru bir deneme sayılır. Aynı soruyu iki kez soramazsınız ve ilk yerde 0'ı soramazsınız. Geçersiz bir soru deneme sayılmaz.",
   "aboutFalse": "Yanlış yanıtı yalnızca rakamın o yerde olmadığını gösterir. Rakam yine de başka bir yerde olabilir.",
   "givingUp": "İstediğiniz zaman pes edebilirsiniz. O zaman oyun gizli sayıyı gösterir.",
   "startGame": "Oyunu başlat",

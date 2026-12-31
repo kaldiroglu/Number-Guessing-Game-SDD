@@ -91,6 +91,7 @@ dialog { max-width: 26rem; padding: 1.5rem; color: inherit; border: 0; border-ra
 dialog::backdrop { background: rgb(23 53 47 / 0.6); }
 dialog p { margin: 0.25rem 0; }
 
+#game #problem { margin: 0.75rem 0 0; }
 #problem { margin: 0 0 1rem; padding: 0.6rem 0.9rem; color: var(--red); background: #fbecea; border-radius: 0.4rem; }
 
 #records-title { margin: 0 0 0.5rem; font-size: 1.125rem; }

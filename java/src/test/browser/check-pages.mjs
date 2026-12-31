@@ -188,7 +188,7 @@ try {
   check("NG-Rec.3", "without a won game both records say so",
     (await textOf(ada, "#your-best")) === "No record yet" && (await textOf(ada, "#best-of-all")) === "No record yet");
   const before = await textOf(ada, "#clock");
-  await wait(2200);
+  await wait(2500); // The clock is drawn four times a second, so it can be a little late.
   const after = await textOf(ada, "#clock");
   check("NG-Time.1", "the clock moves every second", before === "0:00" && ["0:02", "0:03"].includes(after), `${before} ${after}`);
   await guess(ada, "1123");
@@ -941,6 +941,9 @@ try {
         [e.textContent, getComputedStyle(e).backgroundImage.split("linear-gradient").length - 1].join(":")).join());
       check("NG-Cross.2, NG-Cross.7", "the X has two lines, and the digit is still there",
         seen === "0:2,1:0,2:0,3:0,4:0,5:0,6:2,7:0,8:2,9:2", seen);
+      const farthest = await page.$eval("#crosses [aria-pressed=true]", (e) => // How far a line reaches from its middle
+        Math.max(...[...getComputedStyle(e).backgroundImage.matchAll(/([\d.]+)px/g)].map((found) => Number(found[1]))));
+      check("NG-Cross.7", "the lines of the X are thin, so the digit can be read", farthest > 0 && farthest <= 1.5, farthest);
       await shot(page, "31-crosses");
       await crossOut(page, [6]);
       check("NG-Cross.2", "chosen again, a digit loses its cross", (seen = await crosses(page)) === "X 1 2 3 4 5 6 7 X X", seen);
@@ -990,6 +993,51 @@ try {
       await start(page, "Rob", "0");
       await page.waitForSelector("#guess-form:not([hidden])");
       check("NG-Cross.3", "the next game has no crosses", (seen = await crosses(page)) === NO_CROSS, seen);
+
+      // From the first place to the digits, only with the keyboard (review 5)
+      for (let i = 0; i < 12 && (await focused()) !== "6"; i++) await page.keyboard.press("Tab");
+      await page.keyboard.press("Space");
+      await page.keyboard.type("7");
+      check("NG-Cross.6, NG-Cross.7", "with the keyboard too, the first place stays chosen while a digit is crossed out",
+        (seen = `${await places(page)} ${await crosses(page)}`) === "7 _ _ _, 2 0 1 2 3 4 5 X 7 8 9", seen);
+      await page.keyboard.press("Tab");
+      await page.keyboard.down("Shift");
+      await page.keyboard.press("Tab");
+      await page.keyboard.up("Shift");
+      check("NG-Gue.12", "back from the buttons, the Tab key comes to the chosen place", (seen = await places(page)) === "7 _ _ _, 2", seen);
+    },
+    async () => {
+      // Two quick taps or clicks on the same point of the screen, while a message disappears (review 5)
+      const page = await newPlayerPage();
+      const cases = [["phone", "english", 0.85, 0.5], ["phone", "turkish", 0.95, 0.5], ["computer", "english", 0.5, 0.85]];
+      for (const [device, language, fromLeft, fromTop] of cases) {
+        const phone = device === "phone";
+        await page.setViewport(phone ? { width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+          : { width: 900, height: 760, deviceScaleFactor: 2 });
+        await page.click("#" + language);
+        await start(page, "Rob", "0");
+        await page.waitForSelector("#game:not([hidden])");
+        await choose(page, 1);
+        await page.keyboard.type("5");
+        await page.click("#guess-form [type=submit]");
+        await page.waitForSelector("#problem:not([hidden])");
+        if (device === "phone") await shot(page, `36-message-phone-${language}`);
+        const [x, y] = await page.$eval("#ask", (e, left, top) => {
+          const { x, y, width, height } = e.getBoundingClientRect();
+          return [x + width * left, y + height * top];
+        }, fromLeft, fromTop);
+        for (let i = 0; i < 2; i++) {
+          await (phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y));
+          await wait(150);
+        }
+        await wait(200);
+        const seen = `${await visible(page, "#guess-form")} ${(await turns(page)).length} ${await crosses(page)}`;
+        check("NG-Hint.7, NG-End.3", `two quick taps on the question do nothing else, ${device}, ${language}`,
+          seen === "true 1 " + NO_CROSS, seen);
+        if (await visible(page, "#guess-form")) await page.click("#give-up");
+        await page.waitForSelector("#ending:not([hidden])");
+        await page.click("#play-again");
+      }
     },
     async () => {
       const page = await newPlayerPage();
@@ -1031,6 +1079,9 @@ try {
       rows.push(await buttonRows());
       await page.click("#english");
       check("NG-Hint.1", "on a computer, the three buttons are in one row, in both languages", rows.join() === "1,1", rows.join());
+      check("NG-Hint.1", "Guess comes first, and Give up last", (seen = await page.$$eval("#guess-form button", (all) =>
+        all.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map((e) => e.textContent).join()))
+        === "Guess,Ask about one digit,Give up", seen);
       await crossOut(page, [7]);
       await ask(page, 3, 7);
       const answers = [(await turns(page))[0]?.[2]];
@@ -1068,6 +1119,7 @@ try {
         "To ask, enter one digit and leave the other places empty.", "You have already asked this.",
         "To ask, enter one digit and leave the other places empty.", "The number cannot start with 0."].join(" | ")
         && (await turns(page)).length === askedSoFar, problems.join(" | "));
+      check("NG-Cross.3", "the crosses stay after a refused question", (seen = await crosses(page)) === "0 1 2 3 4 5 6 X 8 9", seen);
 
       await choose(page, 1);
       await page.keyboard.type("6");
@@ -1102,6 +1154,9 @@ try {
         seen.length === 5 && seen[0].slice(0, 3).join() === `1,_ _ 7 _,${answers[0]}` && seen[4][1] === "9876"
           && seen.every((row) => /^\d+:\d\d$/.test(row[3])), seen.join("; "));
       await shot(page, "35-hints-in-the-details");
+      await page.click("#turkish");
+      check("NG-Lang.2", "the hints in the details are in Turkish too", (seen = (await rowsOf(page, "#details-turns"))
+        .slice(0, 4).map((row) => row[2]).join()) === answers.map(inTurkishNow).join(), seen);
     },
     async () => {
       const page = await newPlayerPage();
@@ -1500,6 +1555,8 @@ try {
   const remains = (await passwords()) + (await boss.$$eval("main td, main h2", (all) => all.map((e) => e.textContent).join(" ")));
   check("NG-Adm.7", "after signing out no password and no player stays on the page",
     ["second-secret", "Zoe", "Grace"].every((part) => !remains.includes(part)), remains);
+  check("NG-Adm.7", "after signing out no best game stays on the page",
+    (await boss.$$eval("#best-of-each tr", (all) => all.length)) === 0);
 
   // Two windows of one browser, from review 1
   await signIn(boss, "second-secret");

@@ -242,12 +242,14 @@ class MainTest {
         assertEquals(2, Files.readAllLines(savedGames).size());
     }
 
-    /** Without the flag, the window shows nothing new during a game: no secret, in whatever words. */
+    /** Without the flag, the window shows nothing new during a game: no secret and no hint, in whatever words. */
     private static void playWithoutANewLine(Program program) throws Exception {
         program.waitFor("Press Ctrl+C");
         String shown = program.text();
         assertFalse(shown.contains(LESSON_WARNING), shown);
-        giveUp(program, newGame(program, "Ada"));
+        String id = newGame(program, "Ada");
+        assertTrue(post(program, "/api/games/" + id + "/questions", "{\"question\":\"__7_\"}").has("turns"));
+        giveUp(program, id);
         assertEquals(shown, program.text());
     }
 

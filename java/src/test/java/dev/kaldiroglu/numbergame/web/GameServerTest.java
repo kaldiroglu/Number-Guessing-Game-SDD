@@ -119,6 +119,24 @@ class GameServerTest {
         assertEquals("TIME_LIMIT", reply.error());
     }
 
+    @Test
+    @DisplayName("NG-Start.5: a request without a time limit is refused, and does not mean \"no time limit\"")
+    void refusesAMissingTimeLimit() {
+        assertEquals("TIME_LIMIT", post("/api/games", "{\"name\":\"Ada\",\"numberOfDigits\":4}").error());
+    }
+
+    @Test
+    @DisplayName("NG-Start.4, NG-Start.11: a time limit of 3 years is not made shorter")
+    void keepsALongTimeLimit() {
+        long threeYears = 3L * 365 * 24 * 60 * 60;
+        String id = startWithTimeLimit("" + threeYears).body().get("id").asString();
+        clock.advanceSeconds(threeYears - 1);
+        assertFalse(get("/api/games/" + id).body().has("result"));
+
+        clock.advanceSeconds(1);
+        assertEquals("ABANDONED", get("/api/games/" + id).body().get("result").asString());
+    }
+
     private Reply startWithTimeLimit(String seconds) {
         return post("/api/games",
                 "{\"name\":\"Ada\",\"numberOfDigits\":4,\"timeLimitSeconds\":" + seconds + "}");
@@ -574,8 +592,8 @@ class GameServerTest {
 
     /** The games of the example in section 3 of the spec. */
     private void saveAdasGames() {
+        history.save(ended("won-with-5", "Ada", "5174", Result.WON, 5, 185)); // The best one is not the latest one.
         history.save(ended("won-with-7", "Ada", "5174", Result.WON, 7, 130));
-        history.save(ended("won-with-5", "Ada", "5174", Result.WON, 5, 185));
         history.save(ended("given-up", "Ada", "5174", Result.GIVEN_UP, 2, 40));
         history.save(ended("easy", "Ada", "52", Result.WON, 6, 74));
         history.save(ended("difficult", "Ada", "51740", Result.ABANDONED, 4, 150));

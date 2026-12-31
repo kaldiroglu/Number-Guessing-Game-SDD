@@ -6,7 +6,7 @@ const state = {
   language: savedLanguage(),
   screen: "start",
   visit: 0,               // grows with every change of the screen, see send()
-  problem: null,          // code of the message at the top, for example "REPEATED_DIGIT"
+  problem: null,          // code of the message, for example "REPEATED_DIGIT"
   game: null,             // the game being played, as described in startGame()
   history: null,          // {player, best, games, details, backTo}
   players: [],
@@ -102,6 +102,11 @@ function show(screen) {
   }
   state.problem = null;
   state.passwordChanged = false;
+  if (screen === "game") {
+    $("guess-form").after($("problem")); // Below the buttons, so that a message never moves them under a finger.
+  } else {
+    document.querySelector("main").prepend($("problem"));
+  }
   render();
 }
 
@@ -154,7 +159,10 @@ function lastPlace() {
 
 function choosePlace(place) {
   state.game.place = place;
-  placeFields.forEach((field, index) => field.classList.toggle("chosen", index === place));
+  placeFields.forEach((field, index) => {
+    field.classList.toggle("chosen", index === place);
+    field.tabIndex = index === place ? 0 : -1; // The Tab key goes from here to the buttons, not to another place.
+  });
   placeFields[place].focus();
   placeFields[place].select(); // The next digit then replaces the one that is there.
 }
@@ -226,7 +234,7 @@ function listenToPlace(field, place) {
   });
 }
 
-/** The Tab key also moves to another place. */
+/** Some phones have keys that go to the next or the last field. */
 function choosePlaceOnce(place) {
   if (state.game.place !== place) {
     choosePlace(place);

@@ -31,7 +31,7 @@
   "totalTime": "The clock shows the time of the whole game. If two won games with the same number of digits have the same number of tries, the faster one is better.",
   "helpDuringTheGame": "Help during the game",
   "aboutCrosses": "Below your guess, you see the digits 0 to 9. Choose a digit to cross it out, for example because it is not in the secret. Choose it again to remove the cross. The crosses are only your notes.",
-  "aboutQuestions": "You can ask about one digit in one place. Enter the digit in this place, leave the other places empty and choose \"Ask about one digit\". The game answers true or false. Each question counts as one try.",
+  "aboutQuestions": "You can ask about one digit in one place. Enter the digit in this place, leave the other places empty and choose \"Ask about one digit\". The game answers true or false. Each question counts as one try. You cannot ask the same question twice, or ask about 0 in the first place. A question that is not allowed does not count as a try.",
   "aboutFalse": "False means only that the digit is not in this place. It can still be in another place.",
   "givingUp": "You can give up at any time. Then the game shows the secret.",
   "startGame": "Start game",

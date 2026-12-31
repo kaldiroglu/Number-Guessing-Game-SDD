@@ -170,6 +170,15 @@ class HintTest {
         assertEquals(Optional.of(withoutHints), BestGame.of(List.of(withHints, withoutHints), 4));
     }
 
+    @Test
+    @DisplayName("NG-Hint.4, NG-Rec.2: a win with 3 guesses and 1 hint is better than one with 5 guesses")
+    void canBeTheRecordWithHints() {
+        FinishedGame withAHint = wonWith(3, 1, 90);
+        FinishedGame withoutHints = wonWith(5, 0, 30);
+
+        assertEquals(Optional.of(withAHint), BestGame.of(List.of(withoutHints, withAHint), 4));
+    }
+
     private static FinishedGame wonWith(int guesses, int hints, int seconds) {
         GameNumber secret = new GameNumber("5174");
         List<Turn> turns = new ArrayList<>();
@@ -210,6 +219,18 @@ class HintTest {
         clock.advanceSeconds(10);
         game.endIfTimeLimitPassed();
         assertEquals(Duration.ofSeconds(110), saved.getFirst().totalTime());
+    }
+
+    @Test
+    @DisplayName("NG-Time.4: a question that was already asked restarts the time limit too")
+    void restartsTheTimeLimitAlsoIfItWasAsked() {
+        ask(game, "__7_");
+        clock.advanceSeconds(50);
+        game.ask("__7_");
+        clock.advanceSeconds(50);
+        game.endIfTimeLimitPassed();
+
+        assertEquals(Optional.empty(), game.finished());
     }
 
     @Test

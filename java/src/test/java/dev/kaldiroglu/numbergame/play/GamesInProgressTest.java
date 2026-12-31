@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -61,6 +62,19 @@ class GamesInProgressTest {
         assertEquals(2, history.gamesOf(ADA).size());
         assertEquals(game.id(), history.gamesOf(ADA).getFirst().id());
         assertTrue(games.find(game.id()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("NG-Start.10, NG-End.6: a game without a time limit can still be played after 30 days")
+    void keepsAGameWithoutATimeLimit() {
+        TestClock clock = new TestClock();
+        games = new GamesInProgress(history, clock, numberOfDigits -> new GameNumber("5174"), false);
+        Game game = games.start(ADA, 4, Game.NO_TIME_LIMIT);
+        clock.advanceSeconds(30L * 24 * 60 * 60);
+        games.endExpiredGames();
+
+        assertEquals(Optional.of(game), games.find(game.id()));
+        assertEquals(List.of(), history.gamesOf(ADA));
     }
 
     @Test
