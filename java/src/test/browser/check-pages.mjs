@@ -179,7 +179,8 @@ try {
   check("NG-Start.2", "an empty name is explained", (await textOf(ada, "#problem")).includes("1 to 30"));
   await start(ada, "Ada", "5");
   await wait(200);
-  check("NG-Start.5", "a wrong time limit is explained", (await textOf(ada, "#problem")).includes("10 to 600"));
+  check("NG-Start.5", "a wrong time limit is explained", (await textOf(ada, "#problem"))
+    === "Enter 0 for no time limit, or a whole number from 10.", await textOf(ada, "#problem"));
 
   // Playing
   await start(ada, "Ada", "60");
@@ -800,6 +801,85 @@ try {
     },
   ].map((part) => part()));
 
+  // The time limit without an upper bound, version 5. Each part has its own browser, so they run together.
+  /** Lets the page's own clock jump ahead. The program's clock goes on as usual. */
+  const jumpAhead = (page, seconds) => page.evaluate((millis) => {
+    const realNow = performance.now.bind(performance);
+    performance.now = () => realNow() + millis;
+  }, seconds * 1000);
+  /** Counts the requests of the page from now on. The returned function gives the count. */
+  const countRequests = (page) => {
+    let count = 0;
+    page.on("request", () => count++);
+    return () => count;
+  };
+  await Promise.all([
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      check("NG-Start.12", "the page says what 0 means", (seen = await textOf(page, "#limit-note"))
+        === "10 or more. 0 means no time limit.", seen);
+      await start(page, "Pia", "0");
+      await page.waitForSelector("#game:not([hidden])");
+      const requests = countRequests(page);
+      await wait(1500);
+      check("NG-Start.10", "without a time limit, the page does not ask whether the time has passed", requests() === 0, requests());
+      check("NG-Time.7", "without a time limit, the clock runs", (seen = await textOf(page, "#clock")) === "0:01", seen);
+      const shown = [];
+      let ahead = 1;
+      for (const total of [3599, 3600, 7540, 1000000]) {
+        await jumpAhead(page, total - ahead);
+        ahead = total;
+        await wait(400);
+        shown.push(await textOf(page, "#clock"));
+      }
+      // The clock runs on between two looks, so a few seconds more are right too.
+      const expected = [/^59:59$|^1:00:0\d$/, /^1:00:0\d$/, /^2:05:4\d$/, /^277:46:4\d$/];
+      check("NG-Time.6", "from one hour on, the clock shows hours", shown.every((time, i) => expected[i].test(time)), shown.join());
+      await guess(page, "1234");
+      check("NG-Start.10", "the game goes on with the next guess", (await turns(page)).length === 1
+        && (await visible(page, "#guess-form")), (await turns(page)).join());
+    },
+    async () => {
+      const page = await newPlayerPage();
+      // The texts for exact times, as the program would send them for saved games.
+      await page.evaluate(() => {
+        window.fetch = async () => Response.json({ player: "Pia", games: [74, 3599, 3600, 7540, 1000000].map((seconds) =>
+          ({ id: "x", date: "2026-12-31", secret: "5174", result: "WON", tries: 5, totalMillis: seconds * 1000 + 999 })) });
+      });
+      await page.click("#my-history");
+      await page.waitForSelector("#history:not([hidden])");
+      const seen = (await rowsOf(page, "#games")).map((row) => row[4]).join();
+      check("NG-Time.6", "times are shown as in the table of the spec", seen === "1:14,59:59,1:00:00,2:05:40,277:46:40", seen);
+    },
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      for (const limit of ["1000000", "9".repeat(400)]) {
+        await start(page, "Pia", limit);
+        await page.waitForSelector("#guess-form:not([hidden])");
+        check("NG-Start.4", `all ${limit.length} digits of a time limit can be entered`,
+          (seen = await page.$eval("#time-limit", (e) => e.value)) === limit, seen);
+        const requests = countRequests(page);
+        await wait(600);
+        await guess(page, "1234");
+        check("NG-Start.4, NG-Start.11", `a time limit with ${limit.length} digits works, and nothing goes wrong`,
+          (seen = (await turns(page)).length) === 1 && requests() === 1 && !(await visible(page, "#problem")),
+          `${seen} turns, ${requests()} requests`);
+        await page.click("#give-up");
+        await page.waitForSelector("#ending:not([hidden])");
+        await page.click("#play-again");
+      }
+      for (const limit of ["-1", "1", "9", "10.5", ""]) {
+        await type(page, "#time-limit", "10");
+        await start(page, "Pia", limit);
+        await wait(200);
+        check("NG-Start.5", `the time limit "${limit}" is refused`, (await visible(page, "#start"))
+          && (await textOf(page, "#problem")).startsWith("Enter 0 for no time limit"), await textOf(page, "#problem"));
+      }
+    },
+  ].map((part) => part()));
+
   // The page about the digits, version 4
   const digitsPage = "#about-the-digits";
   await Promise.all([
@@ -983,13 +1063,13 @@ try {
       const realFetch = window.fetch;
       window.fetch = async (address, options) => {
         const data = await (await realFetch(address, options)).json();
-        return Response.json({ ...data, bestOfAll: { player: name, tries: 12, totalMillis: 754000 } });
+        return Response.json({ ...data, bestOfAll: { player: name, tries: 12, totalMillis: 1e9 } });
       };
     }, longName);
     await start(page, "Ada", "600");
     await page.waitForSelector("#guess-form:not([hidden])");
     check("NG-Rec.1", "the long name is shown completely as the best of all",
-      (await textOf(page, "#best-of-all")) === longName + ", 12 tries, 12:34", await textOf(page, "#best-of-all"));
+      (await textOf(page, "#best-of-all")) === longName + ", 12 tries, 277:46:40", await textOf(page, "#best-of-all"));
     widths.push(await width());
     await shot(page, "24-long-record-phone");
     check("NG-Gue.14", "a long name makes no page wider than the screen", widths.every((w) => w === 360), widths.join());
@@ -1027,7 +1107,7 @@ try {
         if (!/history\?/.test(address)) return response;
         const { games, ...rest } = await response.json();
         return Response.json({ ...rest, games: ["WON", "GIVEN_UP", "ABANDONED"].map((result) =>
-          ({ ...games[0], secret: "98765", result, tries: 12, totalMillis: 754000 })) });
+          ({ ...games[0], secret: "98765", result, tries: 12, totalMillis: 1e9 })) });
       };
     });
     const openDetails = async (page) => {
@@ -1046,10 +1126,12 @@ try {
         await measure(page, "how to play");
         await page.click("#how-back");
         await chooseDigits(page, 5);
-        await start(page, longName, "600");
+        await start(page, longName, "0");
         await page.waitForSelector("#game:not([hidden])");
         await guess(page, "12345");
         await guess(page, "12345");
+        await jumpAhead(page, 1000000);
+        await wait(300);
         await measure(page, "game");
         await page.click("#give-up");
         await page.waitForSelector("#ending:not([hidden])");

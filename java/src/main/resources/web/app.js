@@ -61,9 +61,13 @@ function countedText(name, tries, values = {}) {
   return text(name + (tries === 1 ? "One" : "Many"), { tries, ...values });
 }
 
-function minutesAndSeconds(millis) {
-  const seconds = Math.floor(millis / 1000);
-  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+/** For example 1:14 or, from one hour on, 2:05:40. */
+function timeText(millis) {
+  const allSeconds = Math.floor(millis / 1000);
+  const hours = Math.floor(allSeconds / 3600);
+  const minutes = Math.floor(allSeconds / 60) % 60;
+  const seconds = String(allSeconds % 60).padStart(2, "0");
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, "0")}:${seconds}` : `${minutes}:${seconds}`;
 }
 
 // ---- Talking to the program
@@ -111,11 +115,12 @@ function showProblem(reply) {
 
 async function startGame() {
   const seconds = $("time-limit").value.trim();
-  const timeLimitSeconds = /^\d+$/.test(seconds) ? Number(seconds) : null;
+  // JavaScript writes a larger number in a form that the program does not accept.
+  const timeLimitSeconds = /^\d+$/.test(seconds) ? Math.min(Number(seconds), Number.MAX_SAFE_INTEGER) : null;
   const numberOfDigits = Number(document.querySelector("[name=number-of-digits]:checked").value);
   const reply = await send("POST", "/api/games", { name: $("name").value, timeLimitSeconds, numberOfDigits });
   if (reply.late) {
-    return; // Nobody plays this game. Its time limit ends it.
+    return; // Nobody plays this game. Its time limit ends it, if it has one.
   }
   if (!reply.ok) {
     showProblem(reply);
@@ -309,9 +314,10 @@ async function tick() {
   if (!game || game.result || state.screen !== "game") {
     return;
   }
-  $("clock").textContent = minutesAndSeconds(performance.now() - game.startedAt);
+  $("clock").textContent = timeText(performance.now() - game.startedAt);
   const waited = performance.now() - game.lastGuessAt;
-  if (waited >= game.timeLimitSeconds * 1000 && !askingWhetherItEnded) {
+  const mayHaveEnded = game.timeLimitSeconds > 0 && waited >= game.timeLimitSeconds * 1000; // 0: no time limit
+  if (mayHaveEnded && !askingWhetherItEnded) {
     askingWhetherItEnded = true;
     updateGame(await send("GET", `/api/games/${game.id}`));
     askingWhetherItEnded = false;
@@ -553,7 +559,7 @@ function renderGame(game) {
   $("best-of-all").textContent = game.bestOfAll
     ? game.bestOfAll.player + ", " + recordText(game.bestOfAll) : text("noRecord");
   $("player").textContent = game.player;
-  $("clock").textContent = minutesAndSeconds(
+  $("clock").textContent = timeText(
     game.result ? game.elapsedMillis : performance.now() - game.startedAt);
   fillTable("turns", game.turns.map((turn, index) => [index + 1, turn.guess, turn.answer]));
 
@@ -571,7 +577,7 @@ function renderGame(game) {
   $("secret").replaceChildren(...[...game.secret].map((digit) => element("span", digit)));
   $("best-so-far").hidden = !game.bestSoFar;
   $("best-so-far").textContent = text("bestSoFar", { digits: game.numberOfDigits });
-  const values = { player: game.player, secret: game.secret, time: minutesAndSeconds(game.elapsedMillis),
+  const values = { player: game.player, secret: game.secret, time: timeText(game.elapsedMillis),
     seconds: game.timeLimitSeconds };
   if (game.result === "WON") {
     $("ending-title").textContent = text("won", values);
@@ -586,7 +592,7 @@ function renderGame(game) {
 }
 
 function recordText(best) {
-  return countedText("record", best.tries, { time: minutesAndSeconds(best.totalMillis) });
+  return countedText("record", best.tries, { time: timeText(best.totalMillis) });
 }
 
 function renderHistory(history) {
@@ -600,7 +606,7 @@ function renderHistory(history) {
       buttons.push(button("delete", () => ask({ player: history.player, game }), "delete"));
     }
     return [game.date, game.secret, text("result." + game.result), game.tries,
-      minutesAndSeconds(game.totalMillis), rowButtons(...buttons)];
+      timeText(game.totalMillis), rowButtons(...buttons)];
   }));
   $("delete-player").hidden = !forAdmin || history.games.length === 0;
   document.querySelector("#history .sign-out").hidden = !forAdmin;
@@ -608,7 +614,7 @@ function renderHistory(history) {
   if (history.details) {
     $("details-title").textContent = text("detailsOf", history.details.game);
     fillTable("details-turns", history.details.turns.map((turn, index) =>
-      [index + 1, turn.guess, turn.answer, minutesAndSeconds(turn.millis)]));
+      [index + 1, turn.guess, turn.answer, timeText(turn.millis)]));
   }
 }
 
