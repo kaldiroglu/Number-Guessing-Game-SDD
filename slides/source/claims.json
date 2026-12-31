@@ -2961,6 +2961,14 @@
  },
  {
   "slide": 70,
+  "commit": {
+   "time": "12-31 15:32",
+   "hash": "ee7876b",
+   "subject": "Stage 5, version 5: the author accepts version 5 for release"
+  }
+ },
+ {
+  "slide": 70,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
@@ -2978,6 +2986,13 @@
   "tag": {
    "name": "v4.0",
    "hash": "b1d1129"
+  }
+ },
+ {
+  "slide": 70,
+  "tag": {
+   "name": "v5.0",
+   "hash": "ee7876b"
   }
  },
  {
