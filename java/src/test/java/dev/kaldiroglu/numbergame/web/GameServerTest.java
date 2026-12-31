@@ -97,14 +97,14 @@ class GameServerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"10", "600"})
-    @DisplayName("NG-Start.4: the time limit can be 10 to 600 seconds")
+    @ValueSource(strings = {"0", "10", "601", "1000000", "3000000000", "9007199254740991", "99999999999999999999999999"})
+    @DisplayName("NG-Start.4, NG-Start.11: the time limit can be 0, or any whole number from 10")
     void acceptsTheAllowedTimeLimits(String seconds) {
         assertEquals(201, startWithTimeLimit(seconds).status());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"9", "601", "60.5", "\"60\"", "null"})
+    @ValueSource(strings = {"-99999999999999999999999999", "-1", "1", "9", "60.5", "\"60\"", "null"})
     @DisplayName("NG-Start.5: any other time limit is refused")
     void refusesOtherTimeLimits(String seconds) {
         Reply reply = startWithTimeLimit(seconds);

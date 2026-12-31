@@ -13,6 +13,7 @@ import dev.kaldiroglu.numbergame.play.GameState;
 import dev.kaldiroglu.numbergame.play.GuessReply;
 import dev.kaldiroglu.numbergame.play.Records;
 import java.io.IOException;
+import java.math.BigInteger;
 import java.net.BindException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -151,18 +152,29 @@ public final class GameServer {
 
     private Reply startGame(JsonNode body) {
         PlayerName player = Request.playerName(Request.text(body, "name"));
-        JsonNode seconds = body.path("timeLimitSeconds");
-        if (!seconds.isInt() || !Game.isAllowedTimeLimit(Duration.ofSeconds(seconds.asInt()))) {
-            throw RequestProblem.badRequest("TIME_LIMIT");
-        }
+        Duration timeLimit = timeLimitIn(body);
         JsonNode choice = body.path("numberOfDigits");
         if (!choice.isInt() || !GameNumber.isAllowedNumberOfDigits(choice.asInt())) {
             throw RequestProblem.badRequest("NUMBER_OF_DIGITS");
         }
         int numberOfDigits = choice.asInt();
         Records records = play.recordsFor(player, numberOfDigits);
-        Game game = play.start(player, numberOfDigits, Duration.ofSeconds(seconds.asInt()));
+        Game game = play.start(player, numberOfDigits, timeLimit);
         return new Reply(201, Replies.StartedView.of(game, records));
+    }
+
+    private static Duration timeLimitIn(JsonNode body) {
+        JsonNode seconds = body.path("timeLimitSeconds");
+        if (seconds.isIntegralNumber()) {
+            // A number that is too large for a Duration becomes the largest one. Nobody can wait that long anyway.
+            BigInteger fitting = seconds.bigIntegerValue()
+                    .min(BigInteger.valueOf(Long.MAX_VALUE)).max(BigInteger.valueOf(Long.MIN_VALUE));
+            Duration timeLimit = Duration.ofSeconds(fitting.longValueExact());
+            if (Game.isAllowedTimeLimit(timeLimit)) {
+                return timeLimit;
+            }
+        }
+        throw RequestProblem.badRequest("TIME_LIMIT");
     }
 
     private Reply showGame(String id) {
