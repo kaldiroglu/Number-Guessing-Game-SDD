@@ -72,30 +72,30 @@ public final class Game {
         return player;
     }
 
-    public synchronized GuessOutcome submit(String input) {
+    public synchronized TurnOutcome submit(String input) {
         endIfTimeLimitPassed();
         if (finished != null) {
-            return new GuessOutcome.GameOver();
+            return new TurnOutcome.GameOver();
         }
 
         Instant now = clock.instant();
         lastGuessAt = now;
-        Optional<NumberProblem> problem = GameNumber.problemIn(input, secret.numberOfDigits());
+        Optional<TurnProblem> problem = GameNumber.problemIn(input, secret.numberOfDigits());
         if (problem.isPresent()) {
-            return new GuessOutcome.Refused(problem.get());
+            return new TurnOutcome.Refused(problem.get());
         }
 
-        GameNumber guess = new GameNumber(input);
-        if (isLastGuess(guess)) {
-            return new GuessOutcome.Refused(NumberProblem.SAME_AS_LAST_GUESS);
+        GameNumber number = new GameNumber(input);
+        if (isLastGuess(number)) {
+            return new TurnOutcome.Refused(TurnProblem.SAME_AS_LAST_GUESS);
         }
-        Turn turn = new Turn(guess, secret.answerTo(guess), Duration.between(lastAnswerAt, now));
-        turns.add(turn);
+        Guess guess = new Guess(number, secret.answerTo(number), Duration.between(lastAnswerAt, now));
+        turns.add(guess);
         lastAnswerAt = now;
-        if (guess.equals(secret)) {
+        if (number.equals(secret)) {
             end(Result.WON, now);
         }
-        return new GuessOutcome.Answered(turn);
+        return new TurnOutcome.Answered(guess);
     }
 
     public synchronized void giveUp() {
@@ -131,8 +131,8 @@ public final class Game {
     }
 
     /** Only a guess that got an answer is a turn, so an invalid guess in between changes nothing. */
-    private boolean isLastGuess(GameNumber guess) {
-        return !turns.isEmpty() && turns.getLast().guess().equals(guess);
+    private boolean isLastGuess(GameNumber number) {
+        return !turns.isEmpty() && turns.getLast() instanceof Guess last && last.number().equals(number);
     }
 
     private void end(Result result, Instant endedAt) {

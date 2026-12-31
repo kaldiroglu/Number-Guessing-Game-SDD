@@ -37,14 +37,14 @@ class GameNumberTest {
         "1231, REPEATED_DIGIT"
     })
     @DisplayName("NG-Gue.2: an invalid guess is explained")
-    void explainsInvalidNumbers(String input, NumberProblem expected) {
+    void explainsInvalidNumbers(String input, TurnProblem expected) {
         assertEquals(Optional.of(expected), GameNumber.problemIn(input, 4));
     }
 
     @ParameterizedTest(name = "\"{0}\" gives {1}")
     @CsvSource({"0012, STARTS_WITH_ZERO", "00a, WRONG_NUMBER_OF_DIGITS"})
     @DisplayName("NG-Gue.2: when several problems apply, the first one in the spec is reported")
-    void reportsTheFirstProblem(String input, NumberProblem expected) {
+    void reportsTheFirstProblem(String input, TurnProblem expected) {
         assertEquals(Optional.of(expected), GameNumber.problemIn(input, 4));
     }
 
@@ -96,7 +96,7 @@ class GameNumberTest {
         "51745, 5, REPEATED_DIGIT"
     })
     @DisplayName("NG-Gue.2: an invalid guess is explained for every number of digits")
-    void explainsInvalidNumbersForEveryNumberOfDigits(String input, int numberOfDigits, NumberProblem expected) {
+    void explainsInvalidNumbersForEveryNumberOfDigits(String input, int numberOfDigits, TurnProblem expected) {
         assertEquals(Optional.of(expected), GameNumber.problemIn(input, numberOfDigits));
     }
 

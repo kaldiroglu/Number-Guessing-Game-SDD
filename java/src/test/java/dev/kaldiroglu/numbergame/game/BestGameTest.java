@@ -53,13 +53,13 @@ class BestGameTest {
 
     private static FinishedGame gameWith(String secret, int tries) {
         GameNumber number = new GameNumber(secret);
-        Turn turn = new Turn(number, new Answer(secret.length(), 0), Duration.ofSeconds(1));
+        Turn turn = new Guess(number, new Answer(secret.length(), 0), Duration.ofSeconds(1));
         return new FinishedGame(secret, new PlayerName("Ada"), LocalDate.of(2026, 12, 29), number, Result.WON,
                 Duration.ofSeconds(tries), Collections.nCopies(tries, turn));
     }
 
     private static FinishedGame game(String id, Result result, int tries, int seconds) {
-        Turn turn = new Turn(new GameNumber("1234"), new Answer(1, 1), Duration.ofSeconds(1));
+        Turn turn = new Guess(new GameNumber("1234"), new Answer(1, 1), Duration.ofSeconds(1));
         return new FinishedGame(id, new PlayerName("Ada"), LocalDate.of(2026, 12, 27),
                 new GameNumber("5174"), result, Duration.ofSeconds(seconds), Collections.nCopies(tries, turn));
     }

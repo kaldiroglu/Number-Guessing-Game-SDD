@@ -9,10 +9,11 @@ import dev.kaldiroglu.numbergame.TestClock;
 import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.Game;
 import dev.kaldiroglu.numbergame.game.GameNumber;
-import dev.kaldiroglu.numbergame.game.GuessOutcome;
-import dev.kaldiroglu.numbergame.game.NumberProblem;
+import dev.kaldiroglu.numbergame.game.Guess;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Result;
+import dev.kaldiroglu.numbergame.game.TurnOutcome;
+import dev.kaldiroglu.numbergame.game.TurnProblem;
 import dev.kaldiroglu.numbergame.history.GameHistory;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -45,7 +46,7 @@ class GamePlayTest {
         return play.start(player, 4, Duration.ofSeconds(60));
     }
 
-    private GuessReply submit(Game game, String input) {
+    private TurnReply submit(Game game, String input) {
         return play.submit(game.id(), input).orElseThrow();
     }
 
@@ -62,20 +63,21 @@ class GamePlayTest {
     void answersAGuess() {
         Game game = start(ADA);
 
-        GuessReply reply = submit(game, "1234");
+        TurnReply reply = submit(game, "1234");
 
-        assertInstanceOf(GuessOutcome.Answered.class, reply.outcome());
+        assertInstanceOf(TurnOutcome.Answered.class, reply.outcome());
         Game playing = assertInstanceOf(GameState.Playing.class, reply.state()).game();
-        assertEquals(List.of("+1 -1"), playing.turns().stream().map(turn -> turn.answer().toString()).toList());
+        assertEquals(List.of("+1 -1"), playing.turns().stream()
+                .map(turn -> assertInstanceOf(Guess.class, turn).answer().toString()).toList());
         assertInstanceOf(GameState.Playing.class, play.find(game.id()).orElseThrow());
     }
 
     @Test
     @DisplayName("NG-Gue.2: an invalid guess is refused, and the game goes on")
     void refusesAnInvalidGuess() {
-        GuessReply reply = submit(start(ADA), "1123");
+        TurnReply reply = submit(start(ADA), "1123");
 
-        assertEquals(new GuessOutcome.Refused(NumberProblem.REPEATED_DIGIT), reply.outcome());
+        assertEquals(new TurnOutcome.Refused(TurnProblem.REPEATED_DIGIT), reply.outcome());
         assertInstanceOf(GameState.Playing.class, reply.state());
     }
 
@@ -134,13 +136,13 @@ class GamePlayTest {
     void refusesALateGuess() {
         Game game = start(ADA);
         clock.advanceSeconds(60);
-        GuessReply atOnce = submit(game, "5174");
-        assertEquals(new GuessOutcome.GameOver(), atOnce.outcome());
+        TurnReply atOnce = submit(game, "5174");
+        assertEquals(new TurnOutcome.GameOver(), atOnce.outcome());
         assertEquals(Result.ABANDONED, ended(atOnce.state()).game().result());
 
         play.endExpiredGames();
-        GuessReply later = submit(game, "5174");
-        assertEquals(new GuessOutcome.GameOver(), later.outcome());
+        TurnReply later = submit(game, "5174");
+        assertEquals(new TurnOutcome.GameOver(), later.outcome());
         assertEquals(Result.ABANDONED, ended(later.state()).game().result());
     }
 

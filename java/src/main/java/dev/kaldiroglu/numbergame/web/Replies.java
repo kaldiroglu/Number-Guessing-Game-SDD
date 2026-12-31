@@ -3,6 +3,7 @@ package dev.kaldiroglu.numbergame.web;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.Game;
+import dev.kaldiroglu.numbergame.game.Guess;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Turn;
 import dev.kaldiroglu.numbergame.play.GameState;
@@ -25,10 +26,14 @@ final class Replies {
     record TurnView(String guess, String answer, long millis) {
 
         static List<TurnView> of(List<Turn> turns) {
-            return turns.stream()
-                    .map(turn -> new TurnView(turn.guess().digits(), turn.answer().toString(),
-                            turn.timeTaken().toMillis()))
-                    .toList();
+            return turns.stream().map(TurnView::of).toList();
+        }
+
+        private static TurnView of(Turn turn) {
+            return switch (turn) {
+                case Guess(var number, var answer, var timeTaken) ->
+                        new TurnView(number.digits(), answer.toString(), timeTaken.toMillis());
+            };
         }
     }
 

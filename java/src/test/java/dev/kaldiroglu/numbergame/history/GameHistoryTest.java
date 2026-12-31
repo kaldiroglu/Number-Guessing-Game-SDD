@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.kaldiroglu.numbergame.game.Answer;
 import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.GameNumber;
+import dev.kaldiroglu.numbergame.game.Guess;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Result;
 import dev.kaldiroglu.numbergame.game.Turn;
@@ -461,7 +462,7 @@ class GameHistoryTest {
         GameNumber number = new GameNumber(secret);
         return new FinishedGame(player + "-" + secret, new PlayerName(player), LocalDate.of(2026, 12, 29), number,
                 Result.WON, Duration.ofSeconds(9),
-                List.of(new Turn(number, new Answer(secret.length(), 0), Duration.ofSeconds(9))));
+                List.of(new Guess(number, new Answer(secret.length(), 0), Duration.ofSeconds(9))));
     }
 
     private Path newFile() {
@@ -474,8 +475,8 @@ class GameHistoryTest {
 
     private static FinishedGame wonGame(String id, String player, int tries) {
         List<Turn> turns = new ArrayList<>(Collections.nCopies(tries - 1,
-                new Turn(new GameNumber("1234"), new Answer(1, 1), Duration.ofSeconds(10))));
-        turns.add(new Turn(new GameNumber("5174"), new Answer(4, 0), Duration.ofSeconds(10)));
+                new Guess(new GameNumber("1234"), new Answer(1, 1), Duration.ofSeconds(10))));
+        turns.add(new Guess(new GameNumber("5174"), new Answer(4, 0), Duration.ofSeconds(10)));
         return new FinishedGame(id, new PlayerName(player), LocalDate.of(2026, 12, 28),
                 new GameNumber("5174"), Result.WON, Duration.ofSeconds(10L * tries), turns);
     }
@@ -483,7 +484,7 @@ class GameHistoryTest {
     private static FinishedGame game(String id, String player, Result result, int seconds) {
         return new FinishedGame(id, new PlayerName(player), LocalDate.of(2026, 12, 27),
                 new GameNumber("5174"), result, Duration.ofSeconds(seconds), List.of(
-                        new Turn(new GameNumber("1234"), new Answer(1, 1), Duration.ofMillis(18_250)),
-                        new Turn(new GameNumber("6890"), new Answer(0, 0), Duration.ofSeconds(25))));
+                        new Guess(new GameNumber("1234"), new Answer(1, 1), Duration.ofMillis(18_250)),
+                        new Guess(new GameNumber("6890"), new Answer(0, 0), Duration.ofSeconds(25))));
     }
 }

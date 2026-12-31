@@ -10,6 +10,7 @@ import dev.kaldiroglu.numbergame.TestClock;
 import dev.kaldiroglu.numbergame.admin.AdminPassword;
 import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.GameNumber;
+import dev.kaldiroglu.numbergame.game.Guess;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Result;
 import dev.kaldiroglu.numbergame.game.Turn;
@@ -509,7 +510,7 @@ class GameServerTest {
 
     private static FinishedGame ended(String id, String player, String secret, Result result, int tries, int seconds) {
         GameNumber number = new GameNumber(secret);
-        Turn turn = new Turn(number, number.answerTo(number), Duration.ofSeconds(1));
+        Turn turn = new Guess(number, number.answerTo(number), Duration.ofSeconds(1));
         return new FinishedGame(id, new PlayerName(player), LocalDate.of(2026, 12, 31), number, result,
                 Duration.ofSeconds(seconds), Collections.nCopies(tries, turn));
     }

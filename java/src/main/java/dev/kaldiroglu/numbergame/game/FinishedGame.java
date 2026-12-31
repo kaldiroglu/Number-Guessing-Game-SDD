@@ -25,7 +25,10 @@ public record FinishedGame(
         Objects.requireNonNull(totalTime, "totalTime");
         turns = List.copyOf(turns);
         for (Turn turn : turns) {
-            if (turn.guess().numberOfDigits() != secret.numberOfDigits()) {
+            int numberOfDigits = switch (turn) {
+                case Guess guess -> guess.number().numberOfDigits();
+            };
+            if (numberOfDigits != secret.numberOfDigits()) {
                 throw new IllegalArgumentException("A guess and the secret have different numbers of digits");
             }
         }

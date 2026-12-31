@@ -67,7 +67,7 @@ class TimeLimitTest {
         Game game = gameWith(0);
         clock.advanceSeconds(THIRTY_DAYS);
 
-        assertInstanceOf(GuessOutcome.Answered.class, game.submit("1234"));
+        assertInstanceOf(TurnOutcome.Answered.class, game.submit("1234"));
         assertEquals(List.of(Duration.ofDays(30)), game.turns().stream().map(Turn::timeTaken).toList());
     }
 
@@ -117,7 +117,7 @@ class TimeLimitTest {
         Game game = gameWith(Long.MAX_VALUE);
         clock.advanceSeconds(THIRTY_DAYS);
         game.endIfTimeLimitPassed();
-        assertInstanceOf(GuessOutcome.Answered.class, game.submit("1234"));
+        assertInstanceOf(TurnOutcome.Answered.class, game.submit("1234"));
         game.giveUp();
 
         assertEquals(Result.GIVEN_UP, saved.getFirst().result());

@@ -28,15 +28,15 @@ public record GameNumber(String digits) {
     }
 
     /** Returns what is wrong with the input, or nothing if it is a valid number. */
-    public static Optional<NumberProblem> problemIn(String input, int numberOfDigits) {
+    public static Optional<TurnProblem> problemIn(String input, int numberOfDigits) {
         if (!input.matches("[0-9]{" + numberOfDigits + "}")) {
-            return Optional.of(NumberProblem.WRONG_NUMBER_OF_DIGITS);
+            return Optional.of(TurnProblem.WRONG_NUMBER_OF_DIGITS);
         }
         if (input.startsWith("0")) {
-            return Optional.of(NumberProblem.STARTS_WITH_ZERO);
+            return Optional.of(TurnProblem.STARTS_WITH_ZERO);
         }
         if (input.chars().distinct().count() < numberOfDigits) {
-            return Optional.of(NumberProblem.REPEATED_DIGIT);
+            return Optional.of(TurnProblem.REPEATED_DIGIT);
         }
         return Optional.empty();
     }

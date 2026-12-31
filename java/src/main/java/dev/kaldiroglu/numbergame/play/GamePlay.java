@@ -3,8 +3,8 @@ package dev.kaldiroglu.numbergame.play;
 import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.Game;
 import dev.kaldiroglu.numbergame.game.GameNumber;
-import dev.kaldiroglu.numbergame.game.GuessOutcome;
 import dev.kaldiroglu.numbergame.game.PlayerName;
+import dev.kaldiroglu.numbergame.game.TurnOutcome;
 import dev.kaldiroglu.numbergame.history.GameHistory;
 import java.time.Clock;
 import java.time.Duration;
@@ -48,13 +48,13 @@ public final class GamePlay {
     }
 
     /** Submits a guess, or returns nothing if the game is unknown. */
-    public Optional<GuessReply> submit(String id, String input) {
+    public Optional<TurnReply> submit(String id, String input) {
         return games.find(id)
                 .map(game -> {
-                    GuessOutcome outcome = game.submit(input);
-                    return new GuessReply(outcome, stateOf(game));
+                    TurnOutcome outcome = game.submit(input);
+                    return new TurnReply(outcome, stateOf(game));
                 })
-                .or(() -> endedGame(id).map(state -> new GuessReply(new GuessOutcome.GameOver(), state)));
+                .or(() -> endedGame(id).map(state -> new TurnReply(new TurnOutcome.GameOver(), state)));
     }
 
     /** Ends the game, if it has not ended yet, and returns it, or nothing if it is unknown. */

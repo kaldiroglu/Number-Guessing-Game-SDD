@@ -2,6 +2,9 @@ package dev.kaldiroglu.numbergame.game;
 
 import java.time.Duration;
 
-/** One valid guess, its answer, and how long the player needed for it. */
-public record Turn(GameNumber guess, Answer answer, Duration timeTaken) {
+/** One try of the player: something that was sent to the game and got an answer. */
+public sealed interface Turn permits Guess {
+
+    /** How long the player needed for it. */
+    Duration timeTaken();
 }

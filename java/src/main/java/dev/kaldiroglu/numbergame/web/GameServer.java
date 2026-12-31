@@ -5,13 +5,13 @@ import com.sun.net.httpserver.HttpServer;
 import dev.kaldiroglu.numbergame.admin.AdminPassword;
 import dev.kaldiroglu.numbergame.game.Game;
 import dev.kaldiroglu.numbergame.game.GameNumber;
-import dev.kaldiroglu.numbergame.game.GuessOutcome;
 import dev.kaldiroglu.numbergame.game.PlayerName;
+import dev.kaldiroglu.numbergame.game.TurnOutcome;
 import dev.kaldiroglu.numbergame.history.GameHistory;
 import dev.kaldiroglu.numbergame.play.GamePlay;
 import dev.kaldiroglu.numbergame.play.GameState;
-import dev.kaldiroglu.numbergame.play.GuessReply;
 import dev.kaldiroglu.numbergame.play.Records;
+import dev.kaldiroglu.numbergame.play.TurnReply;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.BindException;
@@ -183,11 +183,11 @@ public final class GameServer {
     }
 
     private Reply submitGuess(String id, String input) {
-        GuessReply reply = play.submit(id, input).orElseThrow(GameServer::unknownGame);
+        TurnReply reply = play.submit(id, input).orElseThrow(GameServer::unknownGame);
         return switch (reply.outcome()) {
-            case GuessOutcome.Answered _ -> shown(reply.state());
-            case GuessOutcome.Refused(var problem) -> throw RequestProblem.badRequest(problem.name());
-            case GuessOutcome.GameOver _ -> new Reply(409, Replies.GameView.of(reply.state()));
+            case TurnOutcome.Answered _ -> shown(reply.state());
+            case TurnOutcome.Refused(var problem) -> throw RequestProblem.badRequest(problem.name());
+            case TurnOutcome.GameOver _ -> new Reply(409, Replies.GameView.of(reply.state()));
         };
     }
 

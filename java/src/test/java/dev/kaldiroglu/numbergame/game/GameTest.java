@@ -29,15 +29,21 @@ class GameTest {
         game.submit("6890");
 
         assertEquals(List.of("1234 +1 -1", "6890 0"),
-                game.turns().stream().map(turn -> turn.guess().digits() + " " + turn.answer()).toList());
+                game.turns().stream().map(GameTest::written).toList());
+    }
+
+    private static String written(Turn turn) {
+        return switch (turn) {
+            case Guess(var number, var answer, _) -> number.digits() + " " + answer;
+        };
     }
 
     @Test
     @DisplayName("NG-Gue.2: an invalid guess is refused and does not count as a try")
     void refusesInvalidGuesses() {
-        GuessOutcome outcome = game.submit("1123");
+        TurnOutcome outcome = game.submit("1123");
 
-        assertEquals(new GuessOutcome.Refused(NumberProblem.REPEATED_DIGIT), outcome);
+        assertEquals(new TurnOutcome.Refused(TurnProblem.REPEATED_DIGIT), outcome);
         assertEquals(List.of(), game.turns());
     }
 
@@ -64,16 +70,16 @@ class GameTest {
             """)
     @DisplayName("NG-Gue.11: the same guess as the last answered one is refused and is not a try")
     void refusesTheSameGuessTwiceInARow(String guesses, int tries, String lastGuess) {
-        GuessOutcome outcome = null;
+        TurnOutcome outcome = null;
         for (String guess : guesses.split(", ")) {
             outcome = game.submit(guess);
         }
 
         assertEquals(tries, game.turns().size());
         if (lastGuess.equals("REFUSED")) {
-            assertEquals(new GuessOutcome.Refused(NumberProblem.SAME_AS_LAST_GUESS), outcome);
+            assertEquals(new TurnOutcome.Refused(TurnProblem.SAME_AS_LAST_GUESS), outcome);
         } else {
-            assertInstanceOf(GuessOutcome.Answered.class, outcome);
+            assertInstanceOf(TurnOutcome.Answered.class, outcome);
         }
     }
 
@@ -84,9 +90,9 @@ class GameTest {
         clock.advanceSeconds(40);
         game.submit("1234");
         clock.advanceSeconds(30);
-        GuessOutcome outcome = game.submit("6890");
+        TurnOutcome outcome = game.submit("6890");
 
-        assertInstanceOf(GuessOutcome.Answered.class, outcome);
+        assertInstanceOf(TurnOutcome.Answered.class, outcome);
         assertEquals(Duration.ofSeconds(70), game.turns().getLast().timeTaken());
     }
 
@@ -95,7 +101,7 @@ class GameTest {
     void hasNoLimitOnTries() {
         for (int i = 0; i < 1000; i++) {
             String guess = i % 2 == 0 ? "1234" : "6890";
-            assertInstanceOf(GuessOutcome.Answered.class, game.submit(guess));
+            assertInstanceOf(TurnOutcome.Answered.class, game.submit(guess));
         }
         assertEquals(1000, game.turns().size());
     }
@@ -118,9 +124,9 @@ class GameTest {
         clock.advanceSeconds(40);
         game.submit("1123");
         clock.advanceSeconds(30);
-        GuessOutcome outcome = game.submit("1234");
+        TurnOutcome outcome = game.submit("1234");
 
-        assertInstanceOf(GuessOutcome.Answered.class, outcome);
+        assertInstanceOf(TurnOutcome.Answered.class, outcome);
         assertEquals(Duration.ofSeconds(70), game.turns().getFirst().timeTaken());
     }
 
@@ -128,9 +134,9 @@ class GameTest {
     @DisplayName("NG-Time.4: a guess after 59 of 60 seconds is accepted and restarts the time limit")
     void acceptsAGuessJustInTime() {
         clock.advanceSeconds(59);
-        assertInstanceOf(GuessOutcome.Answered.class, game.submit("1234"));
+        assertInstanceOf(TurnOutcome.Answered.class, game.submit("1234"));
         clock.advanceSeconds(59);
-        assertInstanceOf(GuessOutcome.Answered.class, game.submit("6890"));
+        assertInstanceOf(TurnOutcome.Answered.class, game.submit("6890"));
     }
 
     @Test
@@ -194,7 +200,7 @@ class GameTest {
     void lateGuessIsNotAccepted() {
         clock.advanceSeconds(90);
 
-        assertInstanceOf(GuessOutcome.GameOver.class, game.submit("5174"));
+        assertInstanceOf(TurnOutcome.GameOver.class, game.submit("5174"));
         assertEquals(Result.ABANDONED, saved.getFirst().result());
         // The total time stops at the limit, not when somebody noticed it.
         assertEquals(Duration.ofSeconds(60), saved.getFirst().totalTime());
@@ -214,7 +220,7 @@ class GameTest {
     void refusesGuessesAfterTheEnd() {
         game.submit("5174");
 
-        assertInstanceOf(GuessOutcome.GameOver.class, game.submit("1234"));
+        assertInstanceOf(TurnOutcome.GameOver.class, game.submit("1234"));
         game.giveUp();
         clock.advanceSeconds(600);
         game.endIfTimeLimitPassed();
@@ -242,7 +248,7 @@ class GameTest {
 
         played.submit(secret);
         assertEquals(Result.WON, played.finished().orElseThrow().result());
-        assertEquals(winningAnswer, played.turns().getLast().answer().toString());
+        assertEquals(winningAnswer, assertInstanceOf(Guess.class, played.turns().getLast()).answer().toString());
         assertEquals(secret.length(), played.finished().orElseThrow().numberOfDigits());
         assertEquals(1, saved.size());
     }
@@ -253,7 +259,7 @@ class GameTest {
     void refusesAnotherNumberOfDigits(String secret, String guess) {
         Game played = gameWith(secret);
 
-        assertEquals(new GuessOutcome.Refused(NumberProblem.WRONG_NUMBER_OF_DIGITS), played.submit(guess));
+        assertEquals(new TurnOutcome.Refused(TurnProblem.WRONG_NUMBER_OF_DIGITS), played.submit(guess));
         assertEquals(List.of(), played.turns());
     }
 }

@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.kaldiroglu.numbergame.admin.PasswordChange;
-import dev.kaldiroglu.numbergame.game.NumberProblem;
 import dev.kaldiroglu.numbergame.game.Result;
+import dev.kaldiroglu.numbergame.game.TurnProblem;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -76,7 +76,7 @@ class PagesTest {
     @DisplayName("NG-Lang.2, NG-Lang.5: every code sent by the program has a text")
     void everyCodeHasAText() {
         Stream<String> problems = Stream.concat(
-                Arrays.stream(NumberProblem.values()).map(Enum::name),
+                Arrays.stream(TurnProblem.values()).map(Enum::name),
                 Stream.of("NAME_LENGTH", "TIME_LIMIT", "NUMBER_OF_DIGITS", "UNKNOWN_GAME", "SIGN_IN_NEEDED", "INTERNAL",
                         PasswordChange.WRONG_PASSWORD.name(), PasswordChange.TOO_SHORT.name()));
         problems.forEach(code -> assertTrue(english.containsKey("problem." + code), code));
