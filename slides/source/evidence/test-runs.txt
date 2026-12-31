@@ -86,3 +86,18 @@ Step 3, only the tests: GamePlayTest: Tests run: 8, Errors: 7
 Step 3, with the code: Tests run: 295, Failures: 0 / Browser checks: 160 ok, 0 failed
 Step 4, only the tests: Tests run: 309, Failures: 5, because an unknown address under /api/admin was "not found"
 Step 4, with the code: Tests run: 309, Failures: 0 / Browser checks: 160 ok, 0 failed
+
+VERSION 5 (2026-12-31)
+Plan 11, step 3, only the tests of the hints: Tests run: 375, Failures: 47. 45 of the 48 new tests failed, and 2 older tests waited for the texts and tests of the next steps.
+Plan 11, step 3, with the code: Tests run: 375, Failures: 3. One of them was the wrong case "__7" in an accepted test.
+The wrong case replaced, with the author's agreement: Tests run: 384, Failures: 0
+Browser checks before the review: 222 ok, 0 failed / ALL BROWSER CHECKS PASSED
+A copy of the author's real saved games, read and saved again with version 5: every line is the same, warnings 0.
+Version 4 with an invented file: it skipped the game with a hint and said so.
+
+REVIEW 5 (2026-12-31)
+Finding 1, repeated on commit 3d6dfb3: two quick taps at 85% of the button gave up the game in English, at 95% also in Turkish.
+Finding 1, with the message below the buttons: 14 trials, no game lost.
+Only the new tests: Tests run: 389, Failures: 1, because the page had the old text. Browser: 8 checks failed, 7 of them new or with the new texts. The other one allowed too little time for the clock.
+With the corrections: Tests run: 389, Failures: 0, Errors: 0, Skipped: 0
+Browser checks after review 5: 232 ok, 0 failed / ALL BROWSER CHECKS PASSED

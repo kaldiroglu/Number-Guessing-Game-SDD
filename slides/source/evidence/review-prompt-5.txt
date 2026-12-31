@@ -1,0 +1,33 @@
+The assignment that the independent reviewer of version 5 received on 2026-12-31. Only the home folder in two paths is written as ~.
+
+You are the reviewer of a small web game, before its version 5 is released. You have not seen how it was built, and that is intended: you know only its files.
+
+Your folder is /private/tmp/claude-501/s/735410367206/scratchpad/review5 :
+- `project/`: version 5, a copy that you may build and change freely for experiments
+- `version-4/`: the released version 4, for comparison
+- `changes-since-version-4.diff`: all changes in code, tests, spec, documents and diagram sources
+
+Work only inside that folder (make further copies there if you want a clean one). Do not read or change ~/Development/Claude/SDD/NumberGame or ~/NumberGuessingGame. The one link in `project/java/src/test/browser/node_modules` leads to installed test tools; only read through it, and never delete with a trailing slash through it.
+
+Start with `project/REVIEW.md`. It has the binding rules: three passes (bugs, security, compliance), the two levels, what a finding must contain, and what is not reported. Follow it exactly, including: at most five nits, and no Important finding without real steps. Then read `project/CLAUDE.md`, `project/spec/spec.md`, the plans 8 to 11 in `project/java/plan/`, `project/java/design/`, `project/README.md`, `project/Test.md`, the code, and the earlier findings in `project/review/`.
+
+Scope: only what changed since version 4 (intents 8 to 11), including damage that these changes did to older behavior. The four additions: a time limit without an upper bound, where 0 means none; the best game for each number of digits in the history; crossing out digits; asking about one digit in one place, which counts as one try.
+
+For version 5 the spec also lists decisions and an answered concern that the author has already accepted (D41 and later as far as they exist, and concern 8: version 4 skips saved games with hints). Do not report those as findings unless reality is worse than described. The README's table says that version 5 has not been tried by the author and not been reviewed; that is true at this moment.
+
+REVIEW.md has no special points for version 5 yet, so also look closely at these:
+- questions and guesses that arrive at the same moment, twice, late, or after a lost connection, on the page and in the program
+- what a reply or a stored line gives away about the secret, beyond the answer to the question
+- enormous, negative, fractional or oddly written time limits sent directly to the server; a game that never ends because it has no limit, and what remains in memory
+- saved lines that are damaged in new ways, or made by hand
+- the keyboard, the focus and a phone (360 pixels wide, both languages, five digits) with the new buttons
+- whether each sentence on the page "How to play" is true and complete, in English and in Turkish; compare them with the running game
+- whether the tests of the new requirements really check them: put some mistakes of your own into a copy and see whether a test notices
+
+Practical notes:
+- macOS, zsh, Java 25, Maven offline (`mvn -o -q ...`), Node, Google Chrome. Java tests: `cd java && mvn -o test`. Program: `mvn -o -q package -DskipTests`, then `java -jar target/number-game.jar --port <port> --data <folder in your review folder>`; at the first start it reads a new admin password twice from standard input (at least 8 characters). Use ports from 18200 to 18299 for programs that you start. The browser test is `node src/test/browser/check-pages.mjs <folder for pictures>`, needs the packaged jar, uses port 18080 and takes about 50 seconds; never run two at once. Its helpers show how to drive Chrome with puppeteer-core.
+- Keep commands short: run independent parts at the same time, at most about four heavy processes, and keep each script to about a minute. Capture exit codes directly.
+- Stop only the programs that you started, by their process id.
+- Do not use the network beyond localhost. Publish nothing.
+
+Return as your final message a report in Markdown with: how many findings of each level; a table (number, pass, level, file and line, what happens, requirement, saw it or suspects it); for every finding the exact steps with the result that you saw and the result that the spec asks for, and a proposed correction; the nits; which deliberate mistakes you tried and which ones no test noticed; and a short list of what you checked and found right. Say plainly what you did not check. Do not pad: if something is fine, a line is enough.

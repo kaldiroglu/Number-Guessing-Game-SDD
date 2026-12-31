@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 playbook = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 PAGE_REFERENCES = {26: "second request", 27: "New files", 28: "only one spec.md", 30: "NG-Del.6", 31: "without losing", 33: "The tests failed first", 34: "REVIEW.md", 35: "independent reviewer", 36: "what the reviewer found", 37: "damaged letter", 38: "Deliberate mistakes", 39: "the author reviews the tests", 40: "Two requests", 41: "one decision led to another", 42: "Four places", 43: "tests reviewed before the code", 45: "Test results", 46: "The author's check", 47: "review-2.md", 48: "A repeated mistake", 49: "the tests after review 2",
                    50: "The fifth intent", 51: "what changes when 4", 52: "reviewed before the code", 53: "with 2 and with 5 digits", 54: "35 of 37", 55: "The sixth intent", 56: "review-3.md", 57: "A second rule", 58: "the tests after review 3", 59: "The seventh intent", 60: "The architecture", 61: "Four weak points",
+                   62: "Intents 8 to 11", 63: "Intent 11", 64: "spec.md, version 5", 65: "A turn is", 66: "An accepted test", 67: "crosses and questions", 68: "review-5.md", 69: "the tests after review 5",
+                   70: "The git history", 71: "What the author did", 72: "Files to open",
                    5: "Five questions", 12: "Four concerns", 8: "README.md", 9: "intent.md", 10: "spec.md", 14: "48 requirements",
                    16: "plan.md", 17: "Questions", 18: "without approval", 19: "CLAUDE.md", 20: "classes",
                    21: "One guess", 22: "Test-driven", 24: "Three kinds", 25: "One requirement"}
@@ -131,12 +133,16 @@ for claim in json.loads((ROOT / "slides/source/claims.json").read_text()):
         found = [len(lines), sum("=> NOTICED" in line for line in lines)]
         check(found == claim["mistakes_intent7"], f"{where}mistakes for intent 7, noticed: {found}")
     elif "mistakes_structure" in claim:
-        lines = [line for line in read("slides/source/evidence/deliberate-mistakes.txt").split("STRUCTURE,")[1].splitlines() if " => " in line]
+        lines = [line for line in read("slides/source/evidence/deliberate-mistakes.txt").split("STRUCTURE,")[1].split("VERSION 5,")[0].splitlines() if " => " in line]
         found = [len(lines), sum("=> NOTICED" in line for line in lines)]
         check(found == claim["mistakes_structure"], f"{where}mistakes in the structure, noticed: {found}")
+    elif "mistakes_version5" in claim:
+        before, after = (part.splitlines() for part in read("slides/source/evidence/deliberate-mistakes.txt").split("VERSION 5,")[1].split("REVIEW 5,"))
+        found = [sum("=> NOTICED" in line for line in lines) for lines in (before, after)]
+        check(found == claim["mistakes_version5"], f"{where}mistakes in version 5, noticed: {found}")
     elif "same_files" in claim:
         c = claim["same_files"]
-        check(all((ROOT / file).exists() for file in c["files"]) and git("diff", c["from"], "--", *c["files"]) == "", f"{where}changed since {c['from']}: {c['files']}")
+        check(all((ROOT / file).exists() for file in c["files"]) and git("diff", c["from"], c["to"], "--", *c["files"]) == "", f"{where}changed since {c['from']}: {c['files']}")
     elif "lines_of" in claim:
         c = claim["lines_of"]
         found = len(read(c["file"], c.get("at")).splitlines())
@@ -179,7 +185,7 @@ for number, words in PAGE_REFERENCES.items():
 if playbook:
     check(not re.search(r"spec-driven|\bSDD\b", playbook.read_text(), re.I), "the playbook uses the term spec-driven development")
 diagrams = list((ROOT / "java/design").glob("*.puml"))
-check(sorted(sum(1 for d in diagrams if d.name.startswith(k)) for k in ("class", "sequence")) == [3, 9], "not 3 class and 9 sequence diagrams")
+check(sorted(sum(1 for d in diagrams if d.name.startswith(k)) for k in ("class", "sequence")) == [3, 11], "not 3 class and 11 sequence diagrams")
 
 print("\n".join(failures) or "No claim failed.")
 print(f"{checked} checks, {len(failures)} failed")

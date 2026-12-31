@@ -1,4 +1,4 @@
-Messages the author typed from 2026-12-27 to 2026-12-29, with their times.
+Messages the author typed from 2026-12-27 to 2026-12-31. The first ones have their times.
 Typing mistakes were corrected later, at the author's request. The wording was not changed.
 The messages up to 14:48:20 on 2026-12-28, exactly as they were typed: git show v2.0:slides/source/evidence/author-messages.txt
 
@@ -343,4 +343,57 @@ yup
 yup, do them and then push them
 
 [about the failing tests for the admin's sign-in]
+yup
+
+2026-12-31, version 5
+
+[a new request: the time limit]
+First one, for the time limit, there shall be no upper bound, which is 600 now, the player can put there any number such as 1000000 or 0, which means no time limit at all.
+
+[about a game without a time limit that the player leaves: it never ends by itself and is not saved; the rest of the message is about another program and is left out]
+Yup, let's go with A.
+
+[about times with hours, and a new request: the best games in the history]
+Yup, showing with hours is ok. But there are more improvements I need to tell you about. When the player looks at her history she should be able to see best scores. They might be like: best one for 2 digits, best one for 3 digits, etc. Or you can make the "Tries" and "Time" columns sortable, so when a player clicks on the "Time" or "Tries" header, the table is sorted by that column. How about that?
+
+[about the best game for each number of digits above the list]
+Yup, let's go with your idea 1.
+
+[about the ninth intent, and a new request: crossing out digits]
+Accept so far but there are two more improvements: We need to put somewhere under the page all digits from 0 to 9 so that when the player clicks on a digit, it is crossed with like an X over it, meaning that that number is not in the secret number. Otherwise the players need to use pen and paper. Clicking on a crossed number should make it clear, meaning that it can be part of the secret number. Get it?
+
+[a new request: a hint]
+And last one for tonight is that a player, especially a new learner, may be able to get a hint from the game. I thought it can be via asking about a hypothesis. Here is how it works: the player puts a digit into the guess, but only one digit, and then clicks a button for confirmation from the game. If that digit is there in the secret number, then the hypothesis holds true, otherwise it is false. Get it?
+
+[after Claude described a question about a digit anywhere in the secret]
+Actually I thought that it should give less information than you have understood. The player asks about that specific number in a specific digit, not just the number. You get it now?
+
+[about a hint that counts as one try, and about the tenth intent]
+yup, a hint counts as one try, I accept 10. We can record it for the history then.
+
+[about the number of hints]
+Do you think we should limit the number of hypotheses? I don't think so
+
+[about the eleventh intent]
+yup
+
+[about the page "How to play"]
+Yes, we need to update the rules page to include those new additions too
+
+[about version 5 of spec.md]
+yup
+
+[about plans 8 to 11 with their diagrams, and the changes to older tests]
+yup.
+
+[about the failing tests for the time limit]
+yup
+
+[about the failing tests for the hints]
+yup
+
+[about replacing "__7" with "__a_" in an accepted test]
+yup
+
+[about the proposals for review 5, with the new sentences in spec.md and the new rule in CLAUDE.md]
 yup

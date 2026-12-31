@@ -221,7 +221,8 @@
  {
   "slide": 10,
   "text": "The game shall refuse guesses after it has ended.",
-  "source": "spec/spec.md"
+  "source": "spec/spec.md",
+  "at": "5258178"
  },
  {
   "slide": 11,
@@ -2410,6 +2411,7 @@
   "slide": 61,
   "same_files": {
    "from": "v4.0",
+   "to": "29352d4",
    "files": [
     "java/src/test/java/dev/kaldiroglu/numbergame/web/GameServerTest.java",
     "java/src/test/browser/check-pages.mjs",
@@ -2467,6 +2469,394 @@
  },
  {
   "slide": 62,
+  "text": "there shall be no upper bound, which is 600 now",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 62,
+  "text": "But then 0 would not really mean \"no time limit\".",
+  "source": "intent/intent-8-no-upper-time-limit.md",
+  "hidden": true
+ },
+ {
+  "slide": 62,
+  "text": "It is not saved, so it is not in the history.",
+  "source": "intent/intent-8-no-upper-time-limit.md",
+  "hidden": true
+ },
+ {
+  "slide": 62,
+  "text": "The author chose the first idea on 2026-12-31. The section *Out of scope* says why the second one was left out.",
+  "source": "intent/intent-9-best-games-in-the-history.md",
+  "hidden": true
+ },
+ {
+  "slide": 62,
+  "text": "Can the player still use a crossed digit in a guess?",
+  "source": "intent/intent-10-cross-out-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 62,
+  "text": "The crosses are only the notes of the player.",
+  "source": "intent/intent-10-cross-out-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 62,
+  "text": "The hint counts as one try.",
+  "source": "intent/intent-11-ask-about-one-digit.md",
+  "hidden": true
+ },
+ {
+  "slide": 62,
+  "text": "There is no limit on the number of hints.",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 62,
+  "text": "Do you think we should limit the number of hypotheses? I don't think so",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 63,
+  "text": "The player asks about that specific number in a specific digit, not just the number.",
+  "source": "slides/source/evidence/author-messages.txt"
+ },
+ {
+  "slide": 63,
+  "text": "Claude first understood that the question is about a digit anywhere in the secret. The author corrected this:",
+  "source": "intent/intent-11-ask-about-one-digit.md",
+  "hidden": true
+ },
+ {
+  "slide": 63,
+  "text": "| `7 _ _ _` | false | The first digit is not 7. It can still be in another place. |",
+  "source": "intent/intent-11-ask-about-one-digit.md",
+  "hidden": true
+ },
+ {
+  "slide": 63,
+  "text": "With the answer false, the game shall not say whether the digit is in another place.",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 63,
+  "text": "it should give less information than you have understood",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 64,
+  "text": "A hint counts as one try.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 64,
+  "text": "Only the button asks a question. The Enter key always sends a guess.",
+  "source": "spec/spec.md"
+ },
+ {
+  "slide": 64,
+  "unchanged": 76,
+  "changed": 12,
+  "added": 28,
+  "from": "v4.0",
+  "to": "3d6dfb3"
+ },
+ {
+  "slide": 64,
+  "coverage": 116,
+  "at": "3d6dfb3"
+ },
+ {
+  "slide": 64,
+  "counts": {
+   "none": 24,
+   "(*)": 21,
+   "*": 71
+  },
+  "at": "3d6dfb3"
+ },
+ {
+  "slide": 64,
+  "text": "The time limit 0 means no time limit. Such a game never ends by itself.",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 64,
+  "text": "would mean that 0 is a time limit after all",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 64,
+  "text": "If hints were free, a player could ask until the whole secret is known",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 64,
+  "text": "a game with 3 tries appears with 2",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 64,
+  "text": "Answer: save hints among\n   the guesses.",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 64,
+  "text": "it skipped the game with a hint and said so",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 65,
+  "text": "public sealed interface Turn permits Guess, Hint {",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/game/Turn.java"
+ },
+ {
+  "slide": 65,
+  "text": "Duration timeTaken();",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/game/Turn.java"
+ },
+ {
+  "slide": 65,
+  "text": "public record Guess(GameNumber number, Answer answer, Duration timeTaken)",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/game/Guess.java"
+ },
+ {
+  "slide": 65,
+  "text": "implements Turn { }",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/game/Guess.java"
+ },
+ {
+  "slide": 65,
+  "text": "public record Hint(Question question, boolean answer, Duration timeTaken)",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/game/Hint.java"
+ },
+ {
+  "slide": 65,
+  "text": "implements Turn { }",
+  "source": "java/src/main/java/dev/kaldiroglu/numbergame/game/Hint.java"
+ },
+ {
+  "slide": 65,
+  "text": "are still the number of turns. So the records work with hints without any change.",
+  "source": "java/plan/plan-11-ask-about-one-digit.md",
+  "hidden": true
+ },
+ {
+  "slide": 65,
+  "text": "*Sealed* means that there can be no third kind.",
+  "source": "java/plan/plan-11-ask-about-one-digit.md",
+  "hidden": true
+ },
+ {
+  "slide": 65,
+  "text": "This is a commit of its own.",
+  "source": "java/plan/plan-11-ask-about-one-digit.md",
+  "hidden": true
+ },
+ {
+  "slide": 65,
+  "commit": {
+   "time": "12-31 11:05",
+   "hash": "bd74c49",
+   "subject": "Plan 11, step 2: names that also fit questions, without a change of behavior"
+  }
+ },
+ {
+  "slide": 65,
+  "commit": {
+   "time": "12-31 11:11",
+   "hash": "ee005e1",
+   "subject": "Plan 11, step 3: the hints and how they are saved; the author accepted the tests"
+  }
+ },
+ {
+  "slide": 66,
+  "text": "@ValueSource(strings = {\"____\", \"5_7_\", \"0___\", \"__7\"})",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/HintTest.java",
+  "at": "7c32618"
+ },
+ {
+  "slide": 66,
+  "text": "@ValueSource(strings = {\"____\", \"5_7_\", \"0___\", \"__a_\"})",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/HintTest.java"
+ },
+ {
+  "slide": 66,
+  "text": "a question that is not allowed cannot be created",
+  "source": "java/src/test/java/dev/kaldiroglu/numbergame/game/HintTest.java",
+  "hidden": true
+ },
+ {
+  "slide": 66,
+  "text": "An accepted test changes only when the author agrees.",
+  "source": "CLAUDE.md",
+  "hidden": true
+ },
+ {
+  "slide": 66,
+  "text": "the player enters the digit in this place, leaves the other places empty",
+  "source": "spec/spec.md",
+  "hidden": true
+ },
+ {
+  "slide": 66,
+  "commit": {
+   "time": "12-31 11:37",
+   "hash": "a01ced7",
+   "subject": "Plan 11: correct a test case that contradicted the spec, with the author's agreement"
+  }
+ },
+ {
+  "slide": 66,
+  "text": "[about replacing \"__7\" with \"__a_\" in an accepted test]\nyup",
+  "source": "slides/source/evidence/author-messages.txt",
+  "hidden": true
+ },
+ {
+  "slide": 66,
+  "text": "One of them was the wrong case \"__7\" in an accepted test.",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 67,
+  "mistakes_version5": [
+   20,
+   12
+  ]
+ },
+ {
+  "slide": 67,
+  "text": "true for a digit anywhere in the secret => NOTICED by HintTest",
+  "source": "slides/source/evidence/deliberate-mistakes.txt",
+  "hidden": true
+ },
+ {
+  "slide": 67,
+  "text": "with the author's agreement: Tests run: 384, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 67,
+  "text": "Browser checks before the review: 222 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 67,
+  "text": "read and saved again with version 5: every line is the same",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 67,
+  "text": "The game never crosses out a digit by itself",
+  "source": "intent/intent-10-cross-out-digits.md",
+  "hidden": true
+ },
+ {
+  "slide": 68,
+  "text": "1 Important finding and 5 nits.",
+  "source": "review/review-5.md"
+ },
+ {
+  "slide": 68,
+  "text": "On a phone, a double tap on *Ask about one digit* can press *Give up*.",
+  "source": "review/review-5.md",
+  "hidden": true
+ },
+ {
+  "slide": 68,
+  "text": "Everything below it moves up by 60 pixels, and *Give up* is then under the finger.",
+  "source": "review/review-5.md",
+  "hidden": true
+ },
+ {
+  "slide": 68,
+  "text": "the browser test never clicked twice on the same point of the screen",
+  "source": "review/review-5.md",
+  "hidden": true
+ },
+ {
+  "slide": 68,
+  "text": "during a game, show the message below the three buttons",
+  "source": "review/review-5.md",
+  "hidden": true
+ },
+ {
+  "slide": 68,
+  "text": "A real phone, a screen reader, other browsers, Windows and Linux.",
+  "source": "review/review-5.md",
+  "hidden": true
+ },
+ {
+  "slide": 68,
+  "exists": "slides/source/evidence/review-prompt-5.txt"
+ },
+ {
+  "slide": 69,
+  "text": "The page *How to play* tells every reason for which a guess or a question is refused. If the spec gets a new reason, the text on the page changes in the same commit.",
+  "source": "CLAUDE.md",
+  "hidden": true
+ },
+ {
+  "slide": 69,
+  "text": "With the corrections: Tests run: 389, Failures: 0",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 69,
+  "text": "Browser checks after review 5: 232 ok, 0 failed",
+  "source": "slides/source/evidence/test-runs.txt",
+  "hidden": true
+ },
+ {
+  "slide": 69,
+  "text": "the tests notice all 12 deliberate mistakes",
+  "source": "review/review-5.md",
+  "hidden": true
+ },
+ {
+  "slide": 69,
+  "text": "The history shows the latest won game instead of the best one. In the test, both are the same game.",
+  "source": "review/review-5.md",
+  "hidden": true
+ },
+ {
+  "slide": 69,
+  "text": "Finding 1 of review 4 was of the same kind: the page left out a rule.",
+  "source": "review/review-5.md",
+  "hidden": true
+ },
+ {
+  "slide": 69,
+  "coverage": 116,
+  "at": "36b2419"
+ },
+ {
+  "slide": 69,
+  "mistakes_version5": [
+   20,
+   12
+  ]
+ },
+ {
+  "slide": 70,
   "commit": {
    "time": "12-27 01:05",
    "hash": "e752d94",
@@ -2474,7 +2864,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-27 01:24",
    "hash": "30482df",
@@ -2482,7 +2872,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-27 16:58",
    "hash": "4ddde13",
@@ -2490,7 +2880,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-28 11:20",
    "hash": "3129b9d",
@@ -2498,7 +2888,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-28 12:04",
    "hash": "1d45964",
@@ -2506,7 +2896,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-28 12:09",
    "hash": "2a4f55b",
@@ -2514,7 +2904,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-28 14:48",
    "hash": "b5f74f8",
@@ -2522,7 +2912,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-28 16:45",
    "hash": "6b807ce",
@@ -2530,7 +2920,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-28 19:17",
    "hash": "009d190",
@@ -2538,7 +2928,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-28 23:28",
    "hash": "59f86c1",
@@ -2546,7 +2936,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-29 19:32",
    "hash": "d28b674",
@@ -2554,7 +2944,7 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "commit": {
    "time": "12-30 12:42",
    "hash": "b1d1129",
@@ -2562,130 +2952,138 @@
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
+  "commit": {
+   "time": "12-31 10:51",
+   "hash": "40f7794",
+   "subject": "Stage 3, version 5: accept plans 8 to 11 with their diagrams"
+  }
+ },
+ {
+  "slide": 70,
   "tag": {
    "name": "v2.0",
    "hash": "b5f74f8"
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "tag": {
    "name": "v3.0",
    "hash": "59f86c1"
   }
  },
  {
-  "slide": 62,
+  "slide": 70,
   "tag": {
    "name": "v4.0",
    "hash": "b1d1129"
   }
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "the author asked for one more page; accepted by the author 2026-12-29 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "[23:03:11, about version 4 with the page about the digits] yup, it is ok",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "yup, I deleted xxx, I accept version 2",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "yup, I tried it, I accept it including D22 and D23",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "the author asked for one change after trying it; accepted by the author 2026-12-28 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "yup, I tried it, I accept version 3",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "about the release of version 3 with the tag v3.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "about the release of version 4 with the tag v4.0",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "nop, it is fine for now",
   "source": "slides/source/evidence/author-messages.txt",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "on the same day, all findings corrected; accepted for release by the author 2026-12-30 |",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 63,
+  "slide": 71,
   "text": "all findings corrected or accepted; accepted for release by the author 2026-12-28",
   "source": "README.md",
   "hidden": true
  },
  {
-  "slide": 64,
+  "slide": 72,
   "exists": "README.md"
  },
  {
-  "slide": 64,
+  "slide": 72,
   "exists": "intent/"
  },
  {
-  "slide": 64,
+  "slide": 72,
   "exists": "spec/spec.md"
  },
  {
-  "slide": 64,
+  "slide": 72,
   "exists": "java/plan/"
  },
  {
-  "slide": 64,
+  "slide": 72,
   "exists": "CLAUDE.md"
  },
  {
-  "slide": 64,
+  "slide": 72,
   "exists": "java/design/"
  },
  {
-  "slide": 64,
+  "slide": 72,
   "exists": "java/src/main/java/"
  },
  {
-  "slide": 64,
+  "slide": 72,
   "exists": "Test.md"
  },
  {
-  "slide": 64,
+  "slide": 72,
   "exists": "REVIEW.md"
  },
  {
-  "slide": 64,
+  "slide": 72,
   "exists": "review/"
  }
 ]

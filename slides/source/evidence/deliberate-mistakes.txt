@@ -155,3 +155,39 @@ deleting a game above the check => NOTICED by AdminSignInTest
 the check also covers /api/administrator => NOTICED by AdminSignInTest
 an invented sign-in is accepted => NOTICED by AdminSignInTest
 signing out needs a sign-in => NOTICED by AdminSignInTest
+
+VERSION 5, before the review (2026-12-31, on copies of commit 39c162c)
+a hint is no try => NOTICED by HintTest and GameServerTest
+a hint does not restart the time taken => NOTICED by HintTest
+a question does not restart the time limit => NOTICED by HintTest
+two threads can ask and guess at once => NOTICED by HintTest
+only the last question is compared with a new one => NOTICED by HintTest
+only the last turn is compared with a new guess => NOTICED by HintTest
+a question after the end gets an answer => NOTICED by HintTest
+true for a digit anywhere in the secret => NOTICED by HintTest
+two digits are a question => NOTICED by HintTest
+0 in the first place is allowed => NOTICED by HintTest
+every hint is saved as true => NOTICED by SavedHintsTest
+empty parts are saved => NOTICED by SavedHintsTest
+a time limit of 10 seconds is refused => NOTICED by TimeLimitTest
+the time limit 0 ends the game at once => NOTICED by TimeLimitTest
+the history shows the best games of all players => NOTICED by GameServerTest
+the hints are not translated => NOTICED by the browser test: NG-Lang.2
+a lost answer to a question is not fetched => NOTICED by the browser test: NG-Hint.5
+the crosses disappear after a guess or a question => NOTICED by the browser test: NG-Cross.3
+a time of exactly one hour has no hours => NOTICED by the browser test: NG-Time.6
+Guess can be pressed while a question waits => NOTICED by the browser test: NG-Hint.4
+
+REVIEW 5, NITS 2 AND 3 (2026-12-31, on copies of commit 91bc571; no test noticed them before the review)
+the history shows the latest won game instead of the best => NOTICED by GameServerTest
+a win with hints is never a record => NOTICED by HintTest
+a question that was already asked does not restart the time limit => NOTICED by HintTest
+a game without a time limit is forgotten after one day => NOTICED by GamesInProgressTest
+a missing time limit means no time limit => NOTICED by GameServerTest
+a long time limit is cut to one year => NOTICED by GameServerTest
+the program prints the hints => NOTICED by MainTest
+the X hides the digit => NOTICED by the browser test: NG-Cross.7
+the crosses disappear after a refused question => NOTICED by the browser test: NG-Cross.3
+the hints in the details are not translated => NOTICED by the browser test: NG-Lang.2
+the best games stay on the page after signing out => NOTICED by the browser test: NG-Adm.7
+Ask and Give up are exchanged => NOTICED by the browser test: NG-Hint.1
