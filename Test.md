@@ -146,6 +146,14 @@ Before the review, 20 mistakes were made on purpose, on copies, and the tests no
 saved games was read and saved again with version 5, and every line stayed the same. The released version 4 was started
 with an invented game that has a hint: it skips this game and says so.
 
+The review of version 5 found a mistake that no test could see, because no test pressed twice on the same point of the
+screen: on a phone, a message disappeared, the buttons moved, and the second tap gave up the game. The browser test now
+does this too. The reviewer also made 12 mistakes that no test noticed. Tests were added, and each mistake was made
+again to prove that it is noticed now. `review/review-5.md` has the details.
+
+Two checks in the browser test failed only sometimes, when the computer was busy or by chance. In each case the page
+was right and the check allowed too little time.
+
 No test uses the real saved games. Every test works in its own temporary folder.
 
 No test waits for a time limit of 60 seconds. The game receives its clock from outside, and the tests
@@ -168,6 +176,7 @@ use `TestClock`, which moves only when a test tells it to.
 | 4, after review 4 | 2026-12-30 | 277, all passed | 160, all passed |
 | 4, with the corrected structure | 2026-12-30 | 309, all passed | 160, all passed |
 | 5 | 2026-12-31 | 384, all passed | 222, all passed |
+| 5, after review 5 | 2026-12-31 | 389, all passed | 232, all passed |
 
 ## Try the game yourself
 
@@ -247,6 +256,8 @@ New in version 5:
 6. Enter one digit and press the Enter key. This is a guess with missing digits, not a question, so it must cost no try.
 7. Win a game with some questions, and look at its details in **My history**, in both languages.
 8. Read the two new parts of **How to play** in both languages.
+9. On a real phone, press **Guess** with one digit, so that a message appears. Then tap the right part of **Ask about one
+   digit** twice, quickly. The game must go on. The browser test only simulates a phone.
 
 The games are saved in the folder `NumberGuessingGame` in your home folder. To try the game without
 using that folder, start it with `--data` and the path of another one.
