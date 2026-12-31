@@ -135,7 +135,7 @@ class HintTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"____", "5_7_", "0___", "__7"})
+    @ValueSource(strings = {"____", "5_7_", "0___", "__a_"})
     @DisplayName("NG-Hint.5: a question that is not allowed cannot be created")
     void cannotBeCreated(String text) {
         assertThrows(IllegalArgumentException.class, () -> new Question(text));
