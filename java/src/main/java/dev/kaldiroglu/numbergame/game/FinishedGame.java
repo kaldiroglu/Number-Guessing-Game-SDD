@@ -27,6 +27,7 @@ public record FinishedGame(
         for (Turn turn : turns) {
             int numberOfDigits = switch (turn) {
                 case Guess guess -> guess.number().numberOfDigits();
+                case Hint hint -> hint.question().numberOfDigits();
             };
             if (numberOfDigits != secret.numberOfDigits()) {
                 throw new IllegalArgumentException("A guess and the secret have different numbers of digits");

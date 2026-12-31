@@ -35,6 +35,7 @@ class GameTest {
     private static String written(Turn turn) {
         return switch (turn) {
             case Guess(var number, var answer, _) -> number.digits() + " " + answer;
+            case Hint(var question, var answer, _) -> question.text() + " " + answer;
         };
     }
 

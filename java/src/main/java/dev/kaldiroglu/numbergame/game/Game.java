@@ -98,6 +98,11 @@ public final class Game {
         return new TurnOutcome.Answered(guess);
     }
 
+    /** Answers whether one digit is in one place. This counts as a try, but never ends the game. */
+    public synchronized TurnOutcome ask(String input) {
+        return new TurnOutcome.GameOver(); // Not written yet: the author reviews the tests first.
+    }
+
     public synchronized void giveUp() {
         endIfTimeLimitPassed();
         if (finished == null) {

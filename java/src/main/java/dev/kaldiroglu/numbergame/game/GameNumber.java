@@ -73,6 +73,11 @@ public record GameNumber(String digits) {
         return new Answer(inPlace, misplaced);
     }
 
+    /** True if this number, which is the secret, has the digit of the question in the same place. */
+    public boolean matches(Question question) {
+        return false; // Not written yet: the author reviews the tests first.
+    }
+
     private static void checkNumberOfDigits(int number) {
         if (!isAllowedNumberOfDigits(number)) {
             throw new IllegalArgumentException("A number cannot have " + number + " digits");

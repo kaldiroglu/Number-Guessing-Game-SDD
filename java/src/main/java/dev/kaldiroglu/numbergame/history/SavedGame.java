@@ -4,6 +4,7 @@ import dev.kaldiroglu.numbergame.game.Answer;
 import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.GameNumber;
 import dev.kaldiroglu.numbergame.game.Guess;
+import dev.kaldiroglu.numbergame.game.Hint;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Result;
 import dev.kaldiroglu.numbergame.game.Turn;
@@ -33,6 +34,8 @@ record SavedGame(String id, String player, String date, String secret, Result re
         return switch (turn) {
             case Guess(var number, var answer, var timeTaken) -> new SavedTurn(number.digits(), answer.inPlace(),
                     answer.misplaced(), timeTaken.toMillis());
+            // Not written yet: the author reviews the tests first.
+            case Hint(var question, _, var timeTaken) -> new SavedTurn(question.text(), 0, 0, timeTaken.toMillis());
         };
     }
 

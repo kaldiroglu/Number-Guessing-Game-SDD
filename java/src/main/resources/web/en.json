@@ -95,6 +95,8 @@
   "problem.STARTS_WITH_ZERO": "The number cannot start with 0.",
   "problem.REPEATED_DIGIT": "All digits must be different.",
   "problem.SAME_AS_LAST_GUESS": "This is the same as your last guess. Change at least one digit.",
+  "problem.NOT_ONE_DIGIT": "To ask, enter one digit and leave the other places empty.",
+  "problem.ALREADY_ASKED": "You have already asked this.",
   "problem.NAME_LENGTH": "Enter a name of 1 to 30 visible characters.",
   "problem.TIME_LIMIT": "Enter 0 for no time limit, or a whole number from 10.",
   "problem.NUMBER_OF_DIGITS": "Choose 2, 3, 4 or 5 digits.",

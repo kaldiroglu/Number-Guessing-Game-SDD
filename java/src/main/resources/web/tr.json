@@ -95,6 +95,8 @@
   "problem.STARTS_WITH_ZERO": "Sayı 0 ile başlayamaz.",
   "problem.REPEATED_DIGIT": "Bütün rakamlar farklı olmalı.",
   "problem.SAME_AS_LAST_GUESS": "Bu, son tahmininizle aynı. En az bir rakamı değiştirin.",
+  "problem.NOT_ONE_DIGIT": "Sormak için bir rakam girin ve diğer yerleri boş bırakın.",
+  "problem.ALREADY_ASKED": "Bunu daha önce sordunuz.",
   "problem.NAME_LENGTH": "1 ile 30 arasında görünür karakterden oluşan bir ad girin.",
   "problem.TIME_LIMIT": "Süre sınırı istemiyorsanız 0, istiyorsanız 10 veya daha büyük bir tam sayı girin.",
   "problem.NUMBER_OF_DIGITS": "2, 3, 4 veya 5 rakam seçin.",

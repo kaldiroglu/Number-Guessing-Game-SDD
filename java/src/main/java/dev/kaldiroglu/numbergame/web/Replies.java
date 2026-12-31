@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.Game;
 import dev.kaldiroglu.numbergame.game.Guess;
+import dev.kaldiroglu.numbergame.game.Hint;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Turn;
 import dev.kaldiroglu.numbergame.play.GameState;
@@ -33,6 +34,8 @@ final class Replies {
             return switch (turn) {
                 case Guess(var number, var answer, var timeTaken) ->
                         new TurnView(number.digits(), answer.toString(), timeTaken.toMillis());
+                // Not written yet: see plan 11, step 4.
+                case Hint(var question, _, var timeTaken) -> new TurnView(question.text(), "", timeTaken.toMillis());
             };
         }
     }
