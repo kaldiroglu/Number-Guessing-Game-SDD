@@ -133,6 +133,7 @@ async function startGame() {
     turns: [],
     digits: emptyPlaces(numberOfDigits), // the places of the next guess, see enterDigits()
     place: 0,             // the chosen place, counted from 0
+    crossed: new Set(),   // the digits that the player has crossed out, only a note (NG-Cross.4)
     result: null,
     startedAt: performance.now(),
     lastGuessAt: performance.now(),
@@ -239,6 +240,23 @@ function listenBesidePlaces(event) {
   if (playing && digit && ![...placeFields].includes(document.activeElement)) {
     choosePlace(state.game.place); // The browser then enters the digit there.
   }
+}
+
+const crossButtons = document.querySelectorAll("#crosses button");
+
+/** Crosses out a digit, or removes its cross. The program does not know the crosses. */
+function toggleCross(digit) {
+  const { crossed } = state.game;
+  if (!crossed.delete(digit)) {
+    crossed.add(digit);
+  }
+  render();
+}
+
+function listenToCross(crossButton) {
+  crossButton.addEventListener("click", () => toggleCross(crossButton.textContent));
+  // The cursor stays in the chosen place, so a phone does not close its keyboard.
+  crossButton.addEventListener("mousedown", (event) => event.preventDefault());
 }
 
 async function submitGuess() {
@@ -568,7 +586,9 @@ function renderGame(game) {
     field.value = game.digits[place] ?? "";
     field.setAttribute("aria-label", text("place", { place: place + 1 }));
   });
+  crossButtons.forEach((each) => each.setAttribute("aria-pressed", game.crossed.has(each.textContent)));
   $("guess-form").hidden = Boolean(game.result);
+  $("crosses").hidden = Boolean(game.result);
   $("ending").hidden = !game.result;
   if (!game.result) {
     return;
@@ -676,6 +696,7 @@ async function open() {
   onSubmit("start-form", startGame);
   onSubmit("guess-form", submitGuess);
   placeFields.forEach(listenToPlace);
+  crossButtons.forEach(listenToCross);
   document.addEventListener("keydown", listenBesidePlaces);
   onSubmit("sign-in-form", signIn);
   onSubmit("password-form", changePassword);

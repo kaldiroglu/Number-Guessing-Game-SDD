@@ -914,6 +914,102 @@ try {
       }
     },
   );
+
+  // Crossing out digits, version 5
+  /** The digits 0 to 9 that a person can see. X stands for a crossed one, for example "X 1 2 3 4 5 6 7 8 9". */
+  const crosses = (page) => page.$$eval("#crosses button", (all) => all.filter((e) => e.offsetParent !== null)
+    .map((e) => (e.getAttribute("aria-pressed") === "true" ? "X" : e.textContent)).join(" "));
+  const crossOut = async (page, digits) => {
+    for (const digit of digits) await (await page.$$("#crosses button"))[digit].click();
+  };
+  const NO_CROSS = "0 1 2 3 4 5 6 7 8 9";
+  partsAboutPlaying.push(
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      await start(page, "Rob", "0");
+      await page.waitForSelector("#game:not([hidden])");
+      const requests = countRequests(page);
+      check("NG-Cross.1, NG-Cross.3", "a new game shows the digits 0 to 9 without a cross", (seen = await crosses(page)) === NO_CROSS, seen);
+      check("NG-Cross.1", "they are below the places and above the list of guesses", await page.evaluate(() => {
+        const [places, digits, list] = [".places", "#crosses", "#turns"].map((e) => document.querySelector(e).getBoundingClientRect());
+        return places.bottom < digits.top && digits.bottom < list.top;
+      }));
+      await crossOut(page, [6, 8, 9, 0]);
+      check("NG-Cross.2", "the chosen digits are crossed out", (seen = await crosses(page)) === "X 1 2 3 4 5 X 7 X X", seen);
+      seen = await page.$$eval("#crosses button", (all) => all.map((e) =>
+        [e.textContent, getComputedStyle(e).backgroundImage.split("linear-gradient").length - 1].join(":")).join());
+      check("NG-Cross.2, NG-Cross.7", "the X has two lines, and the digit is still there",
+        seen === "0:2,1:0,2:0,3:0,4:0,5:0,6:2,7:0,8:2,9:2", seen);
+      await shot(page, "31-crosses");
+      await crossOut(page, [6]);
+      check("NG-Cross.2", "chosen again, a digit loses its cross", (seen = await crosses(page)) === "X 1 2 3 4 5 6 7 X X", seen);
+      await choose(page, 3);
+      await crossOut(page, [6]);
+      check("NG-Cross.6", "crossing out a digit enters nothing, and the third place is still chosen",
+        (seen = await places(page)) === "_ _ _ _, 3" && (await marked(page)) === "3", seen);
+      await page.keyboard.type("7");
+      check("NG-Cross.6", "the next digit goes into the third place", (seen = await places(page)) === "_ _ 7 _, 4", seen);
+      check("NG-Cross.5", "crossing out digits sends nothing to the program", requests() === 0, requests());
+      await page.keyboard.press("Enter");
+      await wait(200);
+      check("NG-Cross.3", "the crosses stay after an invalid guess", (await visible(page, "#problem"))
+        && (seen = await crosses(page)) === "X 1 2 3 4 5 X 7 X X", seen);
+      await guess(page, "8123");
+      check("NG-Cross.4", "a guess with a crossed digit is valid, and the crosses stay", (await turns(page)).length === 1
+        && !(await visible(page, "#problem")) && (seen = await crosses(page)) === "X 1 2 3 4 5 X 7 X X", seen);
+      await page.click("#turkish");
+      check("NG-Cross.3, NG-Lang.2", "the crosses stay when the language is switched, and the note is in Turkish",
+        (seen = await crosses(page)) === "X 1 2 3 4 5 X 7 X X"
+          && (await textOf(page, "#crosses-label")) === "Not olarak rakamların üzerini çizin:", seen);
+      await page.click("#english");
+
+      // Only with the keyboard
+      await choose(page, 4);
+      const focused = () => page.evaluate(() => (document.activeElement.closest("#crosses") ? document.activeElement.textContent : "-"));
+      for (let i = 0; i < 6 && (await focused()) !== "0"; i++) await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      const before = requests();
+      await page.keyboard.press("Space");
+      seen = (await focused()) + " " + await crosses(page);
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Enter");
+      await wait(200);
+      check("NG-Cross.7", "the keyboard crosses out digits, and Enter then sends no guess", requests() === before
+        && seen === "1 X X 2 3 4 5 X 7 X X" && (seen = await crosses(page)) === "X X X 3 4 5 X 7 X X", seen);
+      await page.keyboard.type("5");
+      check("NG-Cross.6", "a digit that is typed then goes into the chosen place", (seen = await places(page)) === "_ _ _ 5, 1", seen);
+      check("NG-Cross.7", "a screen reader hears what the digits are for", await page.$eval("#crosses", (e) =>
+        e.getAttribute("role") === "group" && document.getElementById(e.getAttribute("aria-labelledby")).textContent
+          === "Cross out digits as a note:"));
+
+      await page.click("#give-up");
+      await page.waitForSelector("#ending:not([hidden])");
+      check("NG-Cross.1", "after the game the digits are no longer shown", (seen = await crosses(page)) === "", seen);
+      await page.click("#play-again");
+      await start(page, "Rob", "0");
+      await page.waitForSelector("#guess-form:not([hidden])");
+      check("NG-Cross.3", "the next game has no crosses", (seen = await crosses(page)) === NO_CROSS, seen);
+    },
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      await page.setViewport({ width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+      await chooseDigits(page, 5);
+      await start(page, "Rob", "0");
+      await page.waitForSelector("#game:not([hidden])");
+      await (await page.$$("#crosses button"))[7].tap();
+      check("NG-Cross.2, NG-Cross.6", "on a phone, touching a digit crosses it out, and the place stays chosen",
+        (await crosses(page)) === "0 1 2 3 4 5 6 X 8 9" && (seen = await places(page)) === "_ _ _ _ _, 1", seen);
+      const boxes = await page.$$eval("#crosses button", (all) => all.map((e) => {
+        const { left, right, top, width, height } = e.getBoundingClientRect();
+        return { row: top, right: left >= 0 && right <= innerWidth, large: width >= 44 && height >= 44 };
+      }));
+      check("NG-Cross.7", "on a phone, the digits are in two rows, large enough and completely on the screen",
+        new Set(boxes.map((box) => box.row)).size === 2 && boxes.every((box) => box.right && box.large), JSON.stringify(boxes));
+      await shot(page, "32-crosses-phone");
+    },
+  );
   await Promise.all(partsAboutPlaying.map((part) => part()));
 
   // The page about the digits, version 4. Its parts run together with those of the next page.

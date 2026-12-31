@@ -110,6 +110,15 @@ dialog p { margin: 0.25rem 0; }
 .place::selection { color: inherit; background: transparent; }
 #give-up { margin-left: auto; }
 
+#crosses-label { margin: 1.25rem 0 0.5rem; color: var(--muted); font-size: 0.9375rem; }
+.digits { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.digits button { width: 2.9rem; height: 2.9rem; padding: 0; font-size: 1.1875rem; }
+/* Two thin lines from corner to corner. The digit can still be read. */
+.digits button[aria-pressed="true"] {
+  --thin: transparent calc(50% - 1px), var(--red) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px);
+  background-image: linear-gradient(to top right, var(--thin)), linear-gradient(to bottom right, var(--thin));
+}
+
 table { width: 100%; margin: 1.25rem 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th { color: var(--muted); font-size: 0.9375rem; font-weight: 600; }
 th, td { padding: 0.45rem 0.6rem 0.45rem 0; text-align: left; border-bottom: 1px solid var(--line); }
@@ -151,6 +160,7 @@ th, td { padding: 0.45rem 0.6rem 0.45rem 0; text-align: left; border-bottom: 1px
 @media (max-width: 34rem) {
   main { margin: 0; border-radius: 0; padding: 1.25rem; }
   #ending { padding: 1.5rem 0.5rem; }
+  .digits { display: grid; grid-template-columns: repeat(5, 2.9rem); }
   th, td { padding-right: 0.4rem; font-size: 0.9375rem; }
   .row-buttons button { padding: 0.25rem 0.5rem; font-size: 0.875rem; }
   /* The list of games uses the whole width for its five columns. The buttons of a game are on the line below. */
