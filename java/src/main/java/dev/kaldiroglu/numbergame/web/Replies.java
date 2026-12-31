@@ -24,7 +24,9 @@ final class Replies {
     record Error(String error) {
     }
 
-    record TurnView(String guess, String answer, long millis) {
+    /** A guess with its answer such as "+1 -1", or a question such as "__7_" with its hint, true or false. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record TurnView(String guess, String answer, Boolean hint, long millis) {
 
         static List<TurnView> of(List<Turn> turns) {
             return turns.stream().map(TurnView::of).toList();
@@ -33,9 +35,9 @@ final class Replies {
         private static TurnView of(Turn turn) {
             return switch (turn) {
                 case Guess(var number, var answer, var timeTaken) ->
-                        new TurnView(number.digits(), answer.toString(), timeTaken.toMillis());
-                // Not written yet: see plan 11, step 4.
-                case Hint(var question, _, var timeTaken) -> new TurnView(question.text(), "", timeTaken.toMillis());
+                        new TurnView(number.digits(), answer.toString(), null, timeTaken.toMillis());
+                case Hint(var question, var answer, var timeTaken) ->
+                        new TurnView(question.text(), null, answer, timeTaken.toMillis());
             };
         }
     }

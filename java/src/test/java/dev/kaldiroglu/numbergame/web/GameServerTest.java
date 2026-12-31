@@ -277,6 +277,79 @@ class GameServerTest {
         assertEquals(List.of(), turnsOf(get("/api/games/" + id)));
     }
 
+    // ---- Asking about one digit
+
+    private Reply ask(String id, String question) {
+        return post("/api/games/" + id + "/questions", "{\"question\":\"" + question + "\"}");
+    }
+
+    @Test
+    @DisplayName("NG-Hint.8, NG-Hint.2, NG-Hint.4: the program answers a question, and it counts as a try")
+    void answersAQuestion() {
+        String id = startGame("Ada");
+        guess(id, "1234");
+        clock.advanceSeconds(9);
+        Reply reply = ask(id, "__7_");
+
+        assertEquals(200, reply.status());
+        assertEquals(2, reply.body().get("tries").asInt());
+        assertEquals("{\"guess\":\"__7_\",\"hint\":true,\"millis\":9000}", reply.body().get("turns").get(1).toString());
+        assertEquals("{\"guess\":\"1234\",\"answer\":\"+1 -1\",\"millis\":0}", reply.body().get("turns").get(0).toString());
+        assertFalse(reply.body().has("result"));
+    }
+
+    @Test
+    @DisplayName("NG-Hint.3: the reply is the same for a digit in another place and for one that is not in the secret")
+    void saysNothingAboutOtherPlaces() {
+        String elsewhere = ask(startGame("Ada"), "7___").text();
+        String nowhere = ask(startGame("Ada"), "6___").text();
+
+        assertTrue(elsewhere.contains("\"hint\":false"), elsewhere);
+        assertEquals(elsewhere.replace("7___", "6___"), nowhere);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"____, NOT_ONE_DIGIT", "5_7_, NOT_ONE_DIGIT", "0___, STARTS_WITH_ZERO", "_1__, ALREADY_ASKED", "'', NOT_ONE_DIGIT"})
+    @DisplayName("NG-Hint.5: a refused question is explained and does not count")
+    void explainsRefusedQuestions(String question, String code) {
+        String id = startGame("Ada");
+        ask(id, "_1__");
+        Reply reply = ask(id, question);
+
+        assertEquals(400, reply.status());
+        assertEquals(code, reply.error());
+        assertEquals(1, get("/api/games/" + id).body().get("tries").asInt());
+    }
+
+    @Test
+    @DisplayName("NG-End.5: after the end, a question gets no answer, only the ending")
+    void answersNoQuestionAfterTheEnd() {
+        String id = startGame("Ada");
+        win(id);
+        Reply reply = ask(id, "__7_");
+
+        assertEquals(409, reply.status());
+        assertEquals("WON", reply.body().get("result").asString());
+        assertEquals(1, reply.body().get("tries").asInt());
+        assertEquals(404, ask("unknown", "__7_").status());
+    }
+
+    @Test
+    @DisplayName("NG-His.4, NG-Hint.9: the details of a saved game show the guesses and hints in their order")
+    void showsTheHintsInTheHistory() {
+        String id = startGame("Ada");
+        guess(id, "1234");
+        clock.advanceSeconds(4);
+        ask(id, "7___");
+        win(id);
+
+        JsonNode details = get("/api/history/" + id).body();
+        assertEquals(3, details.get("game").get("tries").asInt());
+        assertEquals("""
+                [{"guess":"1234","answer":"+1 -1","millis":0},{"guess":"7___","hint":false,"millis":4000},\
+                {"guess":"5174","answer":"+4","millis":0}]""", details.get("turns").toString());
+    }
+
     @Test
     @DisplayName("NG-End.1, NG-End.2: a win shows the number, the tries, the time and the best game")
     void showsAWin() {

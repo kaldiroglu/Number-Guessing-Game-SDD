@@ -9,6 +9,7 @@ import dev.kaldiroglu.numbergame.history.GameHistory;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 
 /**
@@ -48,10 +49,19 @@ public final class GamePlay {
     }
 
     /** Submits a guess, or returns nothing if the game is unknown. */
-    public Optional<TurnReply> submit(String id, String input) {
+    public Optional<TurnReply> submit(String id, String guess) {
+        return reply(id, game -> game.submit(guess));
+    }
+
+    /** Asks about one digit in one place, or returns nothing if the game is unknown. */
+    public Optional<TurnReply> ask(String id, String question) {
+        return reply(id, game -> game.ask(question));
+    }
+
+    private Optional<TurnReply> reply(String id, Function<Game, TurnOutcome> action) {
         return games.find(id)
                 .map(game -> {
-                    TurnOutcome outcome = game.submit(input);
+                    TurnOutcome outcome = action.apply(game);
                     return new TurnReply(outcome, stateOf(game));
                 })
                 .or(() -> endedGame(id).map(state -> new TurnReply(new TurnOutcome.GameOver(), state)));

@@ -20,6 +20,7 @@ import java.net.Socket;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -138,7 +139,9 @@ public final class GameServer {
         } else if (request.is("GET", "/api/games/{id}")) {
             return showGame(request.pathPart(2));
         } else if (request.is("POST", "/api/games/{id}/guesses")) {
-            return submitGuess(request.pathPart(2), Request.text(request.body(), "guess"));
+            return replyToTurn(play.submit(request.pathPart(2), Request.text(request.body(), "guess")));
+        } else if (request.is("POST", "/api/games/{id}/questions")) {
+            return replyToTurn(play.ask(request.pathPart(2), Request.text(request.body(), "question")));
         } else if (request.is("POST", "/api/games/{id}/give-up")) {
             return giveUp(request.pathPart(2));
         } else if (request.is("GET", "/api/history")) {
@@ -182,8 +185,9 @@ public final class GameServer {
         return shown(play.find(id).orElseThrow(GameServer::unknownGame));
     }
 
-    private Reply submitGuess(String id, String input) {
-        TurnReply reply = play.submit(id, input).orElseThrow(GameServer::unknownGame);
+    /** The reply to a guess or a question. */
+    private static Reply replyToTurn(Optional<TurnReply> found) {
+        TurnReply reply = found.orElseThrow(GameServer::unknownGame);
         return switch (reply.outcome()) {
             case TurnOutcome.Answered _ -> shown(reply.state());
             case TurnOutcome.Refused(var problem) -> throw RequestProblem.badRequest(problem.name());

@@ -97,7 +97,7 @@ function show(screen) {
   for (const field of document.querySelectorAll("input[type=password]")) {
     field.value = ""; // The next person at this computer must not find a password.
   }
-  for (const submit of document.querySelectorAll("[type=submit]")) {
+  for (const submit of document.querySelectorAll("[type=submit], #ask")) {
     submit.disabled = false; // It may still wait for a reply that belongs to the screen before.
   }
   state.problem = null;
@@ -136,7 +136,7 @@ async function startGame() {
     crossed: new Set(),   // the digits that the player has crossed out, only a note (NG-Cross.4)
     result: null,
     startedAt: performance.now(),
-    lastGuessAt: performance.now(),
+    lastSubmitAt: performance.now(),
   };
   show("game");
   choosePlace(0);
@@ -259,20 +259,41 @@ function listenToCross(crossButton) {
   crossButton.addEventListener("mousedown", (event) => event.preventDefault());
 }
 
-async function submitGuess() {
+/** What is in the places. An empty one is sent as "_", so that the other digits do not move. */
+function placesAsText() {
+  return state.game.digits.map((digit) => digit || "_").join("");
+}
+
+function submitGuess() {
+  return submitPlaces("guesses", { guess: placesAsText() });
+}
+
+/** Only this button asks. The Enter key sends a guess, because a question costs a try (D48). */
+async function askAboutOneDigit() {
+  const submit = $("guess-form").querySelector("[type=submit]");
+  submit.disabled = true; // Then the Enter key sends nothing either.
+  await submitPlaces("questions", { question: placesAsText() });
+  submit.disabled = false;
+}
+
+async function submitPlaces(kind, body) {
   const game = state.game;
-  // An empty place is sent as "_", so that the other digits do not move.
-  const guess = game.digits.map((digit) => digit || "_").join("");
+  $("ask").disabled = true; // As the button for a guess, while the program answers.
   choosePlace(Math.max(game.digits.indexOf(""), 0));
-  const reply = await send("POST", `/api/games/${game.id}/guesses`, { guess });
-  if (reply.late || game.result) {
+  const reply = await send("POST", `/api/games/${game.id}/${kind}`, body);
+  if (reply.late) {
+    return; // show() has already enabled the buttons for the next game.
+  }
+  $("ask").disabled = false;
+  if (game.result) {
     return;
   }
-  if (reply.data.error === "SAME_AS_LAST_GUESS" && await receiveLostAnswer(game)) {
+  const sentBefore = ["SAME_AS_LAST_GUESS", "ALREADY_ASKED"].includes(reply.data.error);
+  if (sentBefore && await receiveLostAnswer(game)) {
     return;
   }
   if (reply.status === 400) {
-    game.lastGuessAt = performance.now(); // An invalid guess restarts the time limit too.
+    game.lastSubmitAt = performance.now(); // What is refused restarts the time limit too.
     showProblem(reply);
   } else {
     updateGame(reply);
@@ -283,8 +304,8 @@ async function submitGuess() {
 }
 
 /**
- * If the connection broke after the last guess, the program knows its answer and the page does not.
- * Returns true if the page has now received it, or if there is nothing more to say about this guess.
+ * If the connection broke after a guess or a question, the program knows its answer and the page does not.
+ * Returns true if the page has now received it, or if there is nothing more to say about it.
  */
 async function receiveLostAnswer(game) {
   const turnsBefore = game.turns.length;
@@ -312,8 +333,8 @@ function updateGame(reply) {
   }
   const answered = reply.data.turns.length > game.turns.length;
   if (answered) {
-    game.lastGuessAt = performance.now();
-    game.digits = emptyPlaces(game.numberOfDigits); // The guess is in the list now, so the next one can start.
+    game.lastSubmitAt = performance.now();
+    game.digits = emptyPlaces(game.numberOfDigits); // It is in the list now, so the next guess can start.
   }
   Object.assign(game, reply.data);
   game.startedAt = performance.now() - reply.data.elapsedMillis;
@@ -333,7 +354,7 @@ async function tick() {
     return;
   }
   $("clock").textContent = timeText(performance.now() - game.startedAt);
-  const waited = performance.now() - game.lastGuessAt;
+  const waited = performance.now() - game.lastSubmitAt;
   const mayHaveEnded = game.timeLimitSeconds > 0 && waited >= game.timeLimitSeconds * 1000; // 0: no time limit
   if (mayHaveEnded && !askingWhetherItEnded) {
     askingWhetherItEnded = true;
@@ -579,7 +600,7 @@ function renderGame(game) {
   $("player").textContent = game.player;
   $("clock").textContent = timeText(
     game.result ? game.elapsedMillis : performance.now() - game.startedAt);
-  fillTable("turns", game.turns.map((turn, index) => [index + 1, turn.guess, turn.answer]));
+  fillTable("turns", game.turns.map((turn, index) => [index + 1, ...turnTexts(turn)]));
 
   placeFields.forEach((field, place) => {
     field.hidden = place > lastPlace();
@@ -611,6 +632,12 @@ function renderGame(game) {
   }
 }
 
+/** A guess and its answer, for example "1234" and "+1 -1", or a question and its hint: "_ _ 7 _" and "true". */
+function turnTexts(turn) {
+  return turn.hint === undefined ? [turn.guess, turn.answer]
+    : [[...turn.guess].join(" "), text(turn.hint ? "hintTrue" : "hintFalse")];
+}
+
 function recordText(best) {
   return countedText("record", best.tries, { time: timeText(best.totalMillis) });
 }
@@ -637,7 +664,7 @@ function renderHistory(history) {
   if (history.details) {
     $("details-title").textContent = text("detailsOf", history.details.game);
     fillTable("details-turns", history.details.turns.map((turn, index) =>
-      [index + 1, turn.guess, turn.answer, timeText(turn.millis)]));
+      [index + 1, ...turnTexts(turn), timeText(turn.millis)]));
   }
 }
 
@@ -700,6 +727,7 @@ async function open() {
   document.addEventListener("keydown", listenBesidePlaces);
   onSubmit("sign-in-form", signIn);
   onSubmit("password-form", changePassword);
+  onClick("ask", askAboutOneDigit);
   onClick("give-up", giveUp);
   onClick("play-again", () => show("start"));
   onClick("my-history", () => showHistory($("name").value, "start"));

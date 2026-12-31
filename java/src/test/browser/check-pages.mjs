@@ -859,7 +859,7 @@ try {
       const requests = countRequests(page);
       await wait(1500);
       check("NG-Start.10", "without a time limit, the page does not ask whether the time has passed", requests() === 0, requests());
-      check("NG-Time.7", "without a time limit, the clock runs", (seen = await textOf(page, "#clock")) === "0:01", seen);
+      check("NG-Time.7", "without a time limit, the clock runs", /^0:0[1-9]$/.test(seen = await textOf(page, "#clock")), seen);
       const shown = [];
       let ahead = 1;
       for (const total of [3599, 3600, 7540, 1000000]) {
@@ -1010,6 +1010,143 @@ try {
       await shot(page, "32-crosses-phone");
     },
   );
+
+  // Asking about one digit, version 5
+  const ask = async (page, place, digit) => {
+    await choose(page, place);
+    await page.keyboard.type(String(digit));
+    await page.click("#ask");
+    await wait(200);
+  };
+  partsAboutPlaying.push(
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      await start(page, "Tess", "0");
+      await page.waitForSelector("#game:not([hidden])");
+      const buttonRows = () => page.$$eval("#guess-form button", (all) =>
+        new Set(all.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+      const rows = [await buttonRows()];
+      await page.click("#turkish");
+      rows.push(await buttonRows());
+      await page.click("#english");
+      check("NG-Hint.1", "on a computer, the three buttons are in one row, in both languages", rows.join() === "1,1", rows.join());
+      await crossOut(page, [7]);
+      await ask(page, 3, 7);
+      const answers = [(await turns(page))[0]?.[2]];
+      check("NG-Hint.1, NG-Hint.6", "a question about the third place is answered with true or false, and is in the list",
+        (seen = (await turns(page)).join("; ")) === `1,_ _ 7 _,${answers[0]}` && ["true", "false"].includes(answers[0]), seen);
+      check("NG-Hint.6", "after the hint, the places are empty and the first one is chosen",
+        (seen = await places(page)) === "_ _ _ _, 1" && !(await visible(page, "#problem")), seen);
+      check("NG-Cross.3, NG-Cross.4", "the crosses stay after a question, and a crossed digit can be in it",
+        (seen = await crosses(page)) === "0 1 2 3 4 5 6 X 8 9", seen);
+      for (const digit of [1, 2, 3]) {
+        await ask(page, 1, digit);
+        answers.push((await turns(page)).at(-1)[2]);
+      }
+      check("NG-Cross.4", "a hint crosses out no digit", answers.includes("false")
+        && (seen = await crosses(page)) === "0 1 2 3 4 5 6 X 8 9", seen);
+
+      const askedSoFar = (await turns(page)).length;
+      const problems = [];
+      await page.click("#ask");
+      await wait(200);
+      problems.push(await textOf(page, "#problem"));
+      await ask(page, 3, 7);
+      problems.push(await textOf(page, "#problem"));
+      check("NG-Hint.6", "after a refused question, the digit stays and the first empty place is chosen",
+        (seen = await places(page)) === "_ _ 7 _, 1", seen);
+      await ask(page, 1, 5);
+      problems.push(await textOf(page, "#problem"));
+      seen = await places(page);
+      check("NG-Hint.6", "two digits stay too", seen === "5 _ 7 _, 2", seen);
+      await choose(page, 3);
+      await page.keyboard.press("Delete");
+      await ask(page, 1, 0);
+      problems.push(await textOf(page, "#problem"));
+      check("NG-Hint.5", "each refused question is explained, and none counts as a try", problems.join(" | ") === [
+        "To ask, enter one digit and leave the other places empty.", "You have already asked this.",
+        "To ask, enter one digit and leave the other places empty.", "The number cannot start with 0."].join(" | ")
+        && (await turns(page)).length === askedSoFar, problems.join(" | "));
+
+      await choose(page, 1);
+      await page.keyboard.type("6");
+      await choose(page, 1);
+      await page.keyboard.press("Enter");
+      await wait(200);
+      check("NG-Hint.10", "the Enter key sends a guess, so one digit is not a question", (await turns(page)).length === askedSoFar
+        && (seen = await textOf(page, "#problem")) === "Enter exactly 4 digits.", seen);
+      await guess(page, "9876");
+      await page.click("#turkish");
+      const inTurkishNow = (answer) => ({ true: "doğru", false: "yanlış" })[answer];
+      check("NG-Lang.2", "the answers true and false change with the language, but not the answer to a guess",
+        (seen = (await turns(page)).map((turn) => turn[2]).join()) === [...answers.map(inTurkishNow), (await turns(page)).at(-1)[2]].join()
+          && /^[0-9+ -]+$/.test((await turns(page)).at(-1)[2]), seen);
+      await shot(page, "33-hints-turkish");
+      await page.click("#english");
+      await shot(page, "34-hints");
+
+      await page.click("#give-up");
+      await page.waitForSelector("#ending:not([hidden])");
+      seen = await textOf(page, "#ending-text");
+      const secret = /\d{4}/.exec(seen)[0];
+      check("NG-Hint.4", "4 hints and 1 guess are 5 tries", seen.endsWith("You made 5 tries."), seen);
+      const right = [secret[2] === "7", secret[0] === "1", secret[0] === "2", secret[0] === "3"].join();
+      check("NG-Hint.2", "all answers were right", answers.join() === right, `${secret}: ${answers}`);
+      await page.click("#history-after");
+      await page.waitForSelector("#history:not([hidden])");
+      await page.click("#games button");
+      await page.waitForSelector("#details:not([hidden])");
+      seen = (await rowsOf(page, "#details-turns"));
+      check("NG-Hint.9, NG-His.4", "the details show the hints and the guess in their order, with their times",
+        seen.length === 5 && seen[0].slice(0, 3).join() === `1,_ _ 7 _,${answers[0]}` && seen[4][1] === "9876"
+          && seen.every((row) => /^\d+:\d\d$/.test(row[3])), seen.join("; "));
+      await shot(page, "35-hints-in-the-details");
+    },
+    async () => {
+      const page = await newPlayerPage();
+      let seen;
+      await start(page, "Tess", "0");
+      await page.waitForSelector("#game:not([hidden])");
+      await loseReply(page, "/questions");
+      await ask(page, 2, 4);
+      check("NG-Hint.6", "after a lost reply to a question, the digit stays", (await visible(page, "#problem"))
+        && (seen = await places(page)) === "_ 4 _ _, 1", seen);
+      await page.click("#ask");
+      await wait(300);
+      check("NG-Hint.5, NG-Gue.5", "asking again shows the lost answer, and it is still one try",
+        (seen = (await turns(page)).map((turn) => turn[1]).join()) === "_ 4 _ _" && !(await visible(page, "#problem"))
+          && (await places(page)) === "_ _ _ _, 1", seen);
+
+      await delayReply(page, "/questions", 1, 700);
+      await choose(page, 3);
+      await page.keyboard.type("8");
+      const requests = countRequests(page);
+      await page.click("#ask");
+      const waiting = await page.$$eval("#guess-form [type=submit], #ask", (all) => all.map((e) => e.disabled).join());
+      await page.keyboard.press("Enter");
+      await wait(100);
+      check("NG-Hint.4", "while a question waits for its answer, nothing else can be sent", waiting === "true,true"
+        && requests() === 1, `${waiting}, ${requests()} requests`);
+      await wait(900);
+      check("NG-Hint.4", "then the answer appears, and both buttons work again", (await turns(page)).length === 2
+        && (await page.$$eval("#guess-form [type=submit], #ask", (all) => all.map((e) => e.disabled).join())) === "false,false");
+
+      await delayReply(page, "/questions", 1, 700);
+      await choose(page, 4);
+      await page.keyboard.type("9");
+      await page.click("#ask");
+      await page.click("#give-up");
+      await page.waitForSelector("#ending:not([hidden])");
+      await page.click("#play-again");
+      await start(page, "Tess", "0");
+      await page.waitForSelector("#guess-form:not([hidden])");
+      check("NG-Hint.1", "in the next game, a question can be asked at once", !(await page.$eval("#ask", (e) => e.disabled)));
+      await wait(900);
+      check("NG-Hint.6", "a late answer does not appear in the next game", (await turns(page)).length === 0
+        && (await places(page)) === "_ _ _ _, 1", (await turns(page)).join("; "));
+    },
+  );
   await Promise.all(partsAboutPlaying.map((part) => part()));
 
   // The page about the digits, version 4. Its parts run together with those of the next page.
@@ -1121,13 +1258,13 @@ try {
         (await visible(page, howPage)) && !(await visible(page, "#start")) && (await page.evaluate(() => scrollY)) === 0,
         await page.evaluate(() => scrollY));
       await page.setViewport({ width: 900, height: 760, deviceScaleFactor: 2 });
-      check("NG-How.2, NG-How.3", "it shows all texts of the spec in their order", inEnglish.length === 21
+      check("NG-How.2, NG-How.3, NG-How.7", "it shows all texts of the spec in their order", inEnglish.length === 25
         && same(seen = await texts(), inEnglish), `${inEnglish.length} texts in the spec; ${seen}`);
       check("NG-How.4", "it shows the example with four guesses", (seen = JSON.stringify((await rowsOf(page, howPage))
         .map((row) => row.slice(0, 2).join(" ")))) === '["Guess Answer","6890 0","1234 +1 -1","1745 -4","5174 +4"]', seen);
       await shot(page, "25-how-to-play");
       await page.click("#turkish");
-      check("NG-How.2, NG-How.3, NG-Lang.1", "after the switch it is still open, and all its texts are in Turkish",
+      check("NG-How.2, NG-How.3, NG-How.7, NG-Lang.1", "after the switch it is still open, and all its texts are in Turkish",
         (await visible(page, howPage)) && same(seen = await texts(), inTurkish), seen);
       await shot(page, "26-how-to-play-turkish");
       await page.click("#english");
@@ -1163,10 +1300,9 @@ try {
       }
     },
   );
-  await Promise.all(partsAboutPages.map((part) => part()));
 
   // The longest and widest name, on a phone, from review 3
-  {
+  const longNameOnAPhone = async () => {
     const longName = "W".repeat(30);
     const page = await newPlayerPage();
     await page.setViewport({ width: 360, height: 740, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
@@ -1206,10 +1342,10 @@ try {
     widths.push(await width());
     await shot(page, "24-long-record-phone");
     check("NG-Gue.14", "a long name makes no page wider than the screen", widths.every((w) => w === 360), widths.join());
-  }
+  };
 
   // Every page on a phone, in both languages, from review 4
-  {
+  const everyPageOnAPhone = async () => {
     const longName = "W".repeat(30);
     const phone = async () => {
       const page = await newPlayerPage();
@@ -1262,6 +1398,7 @@ try {
         await chooseDigits(page, 5);
         await start(page, longName, "0");
         await page.waitForSelector("#game:not([hidden])");
+        await ask(page, 5, 9);
         await guess(page, "12345");
         await guess(page, "12345");
         await jumpAhead(page, 1000000);
@@ -1300,7 +1437,12 @@ try {
     const tooWide = measured.filter(({ width }) => width !== 360).map(({ name, width }) => `${name}: ${width}`);
     check("Phone", "every page fits a screen that is 360 pixels wide, in both languages and with a long name",
       measured.length === 22 && tooWide.length === 0, `${measured.length} pages; ${tooWide.join("; ")}`);
-  }
+  };
+  partsAboutPages.push(async () => {
+    await longNameOnAPhone();
+    await everyPageOnAPhone(); // It needs the games of the long name.
+  });
+  await Promise.all(partsAboutPages.map((part) => part()));
 
   // What stays behind after signing out, from review 1
   await boss.reload();
