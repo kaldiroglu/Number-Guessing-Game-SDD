@@ -9,8 +9,8 @@ import java.util.random.RandomGenerator;
  */
 public record GameNumber(String digits) {
 
-    private static final int FEWEST_DIGITS = 2;
-    private static final int MOST_DIGITS = 5;
+    public static final int FEWEST_DIGITS = 2;
+    public static final int MOST_DIGITS = 5;
 
     public GameNumber {
         checkNumberOfDigits(digits.length());

@@ -8,9 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.kaldiroglu.numbergame.FreePort;
 import dev.kaldiroglu.numbergame.TestClock;
 import dev.kaldiroglu.numbergame.admin.AdminPassword;
+import dev.kaldiroglu.numbergame.game.FinishedGame;
 import dev.kaldiroglu.numbergame.game.GameNumber;
 import dev.kaldiroglu.numbergame.game.PlayerName;
 import dev.kaldiroglu.numbergame.game.Result;
+import dev.kaldiroglu.numbergame.game.Turn;
 import dev.kaldiroglu.numbergame.history.GameHistory;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -23,7 +25,10 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.IntFunction;
 import java.util.stream.StreamSupport;
@@ -466,6 +471,55 @@ class GameServerTest {
         assertEquals("1234", turn.get("guess").asString());
         assertEquals("+1 -1", turn.get("answer").asString());
         assertEquals(18_000, turn.get("millis").asLong());
+    }
+
+    @Test
+    @DisplayName("NG-His.6, NG-His.7, NG-His.8: the history comes with the best game for each number of digits")
+    void showsTheBestGames() {
+        saveAdasGames();
+        history.save(ended("graces", "Grace", "5174", Result.WON, 1, 10));
+
+        assertEquals(List.of("2: 6 tries, 74000", "3: none", "4: 5 tries, 185000", "5: none"), bestGamesOf("Ada"));
+        for (String digits : List.of("2", "3", "4", "5")) {
+            JsonNode record = start("Ada", digits).body().path("yourBest");
+            JsonNode inHistory = get("/api/history?name=Ada").body().get("best").get(Integer.parseInt(digits) - 2).path("best");
+            assertEquals(record, inHistory, "The record at the top of a game with " + digits + " digits");
+        }
+    }
+
+    @Test
+    @DisplayName("NG-His.9, NG-Del.5: after the admin deletes the best game, the next best one is shown")
+    void showsTheNextBestGameAfterADeletion() {
+        saveAdasGames();
+        password.set(PASSWORD);
+        String cookie = signIn(PASSWORD).cookie();
+
+        assertEquals(200, send("DELETE", "/api/admin/games/won-with-5", null, cookie).status());
+        assertEquals(List.of("2: 6 tries, 74000", "3: none", "4: 7 tries, 130000", "5: none"), bestGamesOf("Ada"));
+    }
+
+    /** The games of the example in section 3 of the spec. */
+    private void saveAdasGames() {
+        history.save(ended("won-with-7", "Ada", "5174", Result.WON, 7, 130));
+        history.save(ended("won-with-5", "Ada", "5174", Result.WON, 5, 185));
+        history.save(ended("given-up", "Ada", "5174", Result.GIVEN_UP, 2, 40));
+        history.save(ended("easy", "Ada", "52", Result.WON, 6, 74));
+        history.save(ended("difficult", "Ada", "51740", Result.ABANDONED, 4, 150));
+    }
+
+    private static FinishedGame ended(String id, String player, String secret, Result result, int tries, int seconds) {
+        GameNumber number = new GameNumber(secret);
+        Turn turn = new Turn(number, number.answerTo(number), Duration.ofSeconds(1));
+        return new FinishedGame(id, new PlayerName(player), LocalDate.of(2026, 12, 31), number, result,
+                Duration.ofSeconds(seconds), Collections.nCopies(tries, turn));
+    }
+
+    private List<String> bestGamesOf(String player) {
+        return get("/api/history?name=" + player).body().path("best").valueStream()
+                .map(entry -> entry.get("digits").asInt() + ": " + (entry.has("best")
+                        ? entry.get("best").get("tries").asInt() + " tries, " + entry.get("best").get("totalMillis").asLong()
+                        : "none"))
+                .toList();
     }
 
     // ---- Admin

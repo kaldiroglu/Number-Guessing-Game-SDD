@@ -25,6 +25,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.IntFunction;
+import java.util.stream.IntStream;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -205,7 +206,10 @@ public final class GameServer {
     // ---- Use case 2: see my history
 
     private Reply showHistory(PlayerName player) {
-        return new Reply(200, Replies.HistoryView.of(history.knownAs(player), history.gamesOf(player)));
+        List<Replies.BestWithDigits> best = IntStream.rangeClosed(GameNumber.FEWEST_DIGITS, GameNumber.MOST_DIGITS)
+                .mapToObj(digits -> Replies.BestWithDigits.of(digits, history.bestOf(player, digits)))
+                .toList();
+        return new Reply(200, Replies.HistoryView.of(history.knownAs(player), best, history.gamesOf(player)));
     }
 
     private Reply showDetails(String id) {

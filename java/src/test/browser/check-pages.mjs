@@ -666,7 +666,7 @@ try {
   ].map((part) => part()));
 
   // The number of digits, version 4. Each part has its own browser, so they run together.
-  await Promise.all([
+  const partsAboutPlaying = [
     async () => {
       const page = await newPlayerPage();
       let seen;
@@ -724,6 +724,41 @@ try {
       check("NG-Rec.4", "the win with 2 digits is not a record with 4 digits",
         (await textOf(page, "#records-title")) === "Records with 4 digits"
           && (await textOf(page, "#your-best")) === "No record yet", await textOf(page, "#your-best"));
+      await page.click("#give-up");
+      await page.waitForSelector("#ending:not([hidden])");
+      await page.click("#history-after");
+      await page.waitForSelector("#history:not([hidden])");
+      const bestGames = [["2 digits", record], ["3 digits", "No record yet"], ["4 digits", "No record yet"],
+        ["5 digits", "No record yet"]].join("; ");
+      check("NG-His.6, NG-His.7, NG-His.8", "the history shows the same best game as the top of the game screen",
+        (seen = (await rowsOf(page, "#best-games")).join("; ")) === bestGames, seen);
+      check("NG-His.6", "the best games are above the list of games", await page.evaluate(() =>
+        document.querySelector("#best-games").getBoundingClientRect().bottom
+          < document.querySelector("#games-table").getBoundingClientRect().top));
+      await shot(page, "30-best-games");
+      await page.click("#turkish");
+      check("NG-Lang.2", "the best games are in Turkish too", (seen = (await rowsOf(page, "#best-games")).join("; "))
+        .startsWith("2 rakam,") && seen.includes("4 rakam,Henüz rekor yok") && seen.includes(" deneme, "), seen);
+      await page.click("#english");
+      await page.click("#history-back");
+      await signIn(page, "second-secret");
+      await openGamesOf(page, "Kim");
+      check("NG-His.9", "the admin sees the same best games", (seen = (await rowsOf(page, "#best-games")).join("; "))
+        === bestGames, seen);
+      const wonGame = (await rowsOf(page, "#games")).findIndex((row) => row[2] === "Won");
+      await (await page.$$("#games .delete"))[wonGame].click();
+      await page.click("#question-delete");
+      await wait(400);
+      check("NG-His.9, NG-Del.5", "after the only won game is deleted, no best game is left, but the other games are",
+        (seen = (await rowsOf(page, "#best-games")).map((row) => row[1]).join()) === Array(4).fill("No record yet").join()
+          && (await rowsOf(page, "#games")).length > 0, seen);
+      await page.click("#history .sign-out");
+      await page.waitForSelector("#start:not([hidden])");
+      await type(page, "#name", "Nobody");
+      await page.click("#my-history");
+      await page.waitForSelector("#history:not([hidden])");
+      check("NG-His.7", "a player without games sees only that there are no games", (await visible(page, "#no-games"))
+        && !(await visible(page, "#best-games")) && !(await visible(page, "#games-table")));
       await page.goto(ADDRESS);
       await page.waitForSelector("#start:not([hidden])");
       await chooseDigits(page, 5);
@@ -799,9 +834,9 @@ try {
         (await textOf(page, "#best-so-far")) === "This is your best game with 3 digits so far!"
           && (await textOf(page, "#best-of-all")).startsWith("Max, "), await textOf(page, "#best-of-all"));
     },
-  ].map((part) => part()));
+  ];
 
-  // The time limit without an upper bound, version 5. Each part has its own browser, so they run together.
+  // The time limit without an upper bound, version 5
   /** Lets the page's own clock jump ahead. The program's clock goes on as usual. */
   const jumpAhead = (page, seconds) => page.evaluate((millis) => {
     const realNow = performance.now.bind(performance);
@@ -813,7 +848,7 @@ try {
     page.on("request", () => count++);
     return () => count;
   };
-  await Promise.all([
+  partsAboutPlaying.push(
     async () => {
       const page = await newPlayerPage();
       let seen;
@@ -844,7 +879,7 @@ try {
       const page = await newPlayerPage();
       // The texts for exact times, as the program would send them for saved games.
       await page.evaluate(() => {
-        window.fetch = async () => Response.json({ player: "Pia", games: [74, 3599, 3600, 7540, 1000000].map((seconds) =>
+        window.fetch = async () => Response.json({ player: "Pia", best: [], games: [74, 3599, 3600, 7540, 1000000].map((seconds) =>
           ({ id: "x", date: "2026-12-31", secret: "5174", result: "WON", tries: 5, totalMillis: seconds * 1000 + 999 })) });
       });
       await page.click("#my-history");
@@ -878,11 +913,12 @@ try {
           && (await textOf(page, "#problem")).startsWith("Enter 0 for no time limit"), await textOf(page, "#problem"));
       }
     },
-  ].map((part) => part()));
+  );
+  await Promise.all(partsAboutPlaying.map((part) => part()));
 
-  // The page about the digits, version 4
+  // The page about the digits, version 4. Its parts run together with those of the next page.
   const digitsPage = "#about-the-digits";
-  await Promise.all([
+  const partsAboutPages = [
     async () => {
       const page = await newPlayerPage();
       let seen;
@@ -956,7 +992,7 @@ try {
         await page.click("#digits-back");
       }
     },
-  ].map((part) => part()));
+  ];
 
   // The page that explains how to play, version 4
   const howPage = "#how-to-play";
@@ -964,7 +1000,7 @@ try {
   const tableOfTexts = spec.slice(spec.indexOf("| How to play | "), spec.indexOf("| Start game | "));
   const [inEnglish, inTurkish] = [0, 1].map((column) =>
     tableOfTexts.trim().split("\n").map((row) => row.slice(1, -1).split(" | ")[column].trim()));
-  await Promise.all([
+  partsAboutPages.push(
     async () => {
       const page = await newPlayerPage();
       let seen;
@@ -1030,7 +1066,8 @@ try {
         await page.click("#how-back");
       }
     },
-  ].map((part) => part()));
+  );
+  await Promise.all(partsAboutPages.map((part) => part()));
 
   // The longest and widest name, on a phone, from review 3
   {
@@ -1107,7 +1144,8 @@ try {
         if (!/history\?/.test(address)) return response;
         const { games, ...rest } = await response.json();
         return Response.json({ ...rest, games: ["WON", "GIVEN_UP", "ABANDONED"].map((result) =>
-          ({ ...games[0], secret: "98765", result, tries: 12, totalMillis: 1e9 })) });
+          ({ ...games[0], secret: "98765", result, tries: 12, totalMillis: 1e9 })),
+          best: [2, 3, 4, 5].map((digits) => ({ digits, best: { player: "Ada", tries: 12, totalMillis: 1e9 } })) });
       };
     });
     const openDetails = async (page) => {

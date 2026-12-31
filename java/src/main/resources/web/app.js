@@ -8,7 +8,7 @@ const state = {
   visit: 0,               // grows with every change of the screen, see send()
   problem: null,          // code of the message at the top, for example "REPEATED_DIGIT"
   game: null,             // the game being played, as described in startGame()
-  history: null,          // {player, games, details, backTo}
+  history: null,          // {player, best, games, details, backTo}
   players: [],
   question: null,         // what the admin may delete: {player, count} or {player, game}
   passwordChanged: false,
@@ -450,7 +450,7 @@ function forgetPlayers() {
 function forgetGames() {
   forgetPlayers();
   state.history = null;
-  for (const id of ["games", "details-turns"]) {
+  for (const id of ["best-of-each", "games", "details-turns"]) {
     fillTable(id, []);
   }
   for (const id of ["history-title", "details-title", "question-title", "question-game"]) {
@@ -599,6 +599,9 @@ function renderHistory(history) {
   $("history-title").textContent = text("historyOf", { player: history.player });
   $("no-games").hidden = history.games.length > 0;
   $("games-table").hidden = history.games.length === 0;
+  $("best-games").hidden = history.games.length === 0;
+  fillTable("best-of-each", history.best.map(({ digits, best }) =>
+    [text("withDigits", { digits }), best ? recordText(best) : text("noRecord")]));
   const forAdmin = openedByAdmin(history);
   fillTable("games", history.games.map((game) => {
     const buttons = [button("details", () => showDetails(game.id))];

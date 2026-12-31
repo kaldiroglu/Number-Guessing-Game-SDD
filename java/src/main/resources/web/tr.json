@@ -61,6 +61,8 @@
   "abandonedText": "{seconds} saniye boyunca tahmin yapılmadı. Sayı {secret} idi.",
   "playAgain": "Yeniden oyna",
   "historyOf": "{player} adlı oyuncunun oyunları",
+  "bestGames": "En iyi oyunlar",
+  "withDigits": "{digits} rakam",
   "noGames": "Henüz oyun yok.",
   "date": "Tarih",
   "number": "Sayı",

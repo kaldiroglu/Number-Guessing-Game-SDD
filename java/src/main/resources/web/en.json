@@ -61,6 +61,8 @@
   "abandonedText": "There was no guess for {seconds} seconds. The number was {secret}.",
   "playAgain": "Play again",
   "historyOf": "Games of {player}",
+  "bestGames": "Best games",
+  "withDigits": "{digits} digits",
   "noGames": "There are no games yet.",
   "date": "Date",
   "number": "Number",

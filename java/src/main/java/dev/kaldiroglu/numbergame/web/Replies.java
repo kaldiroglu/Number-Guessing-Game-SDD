@@ -74,10 +74,19 @@ final class Replies {
         }
     }
 
-    record HistoryView(String player, List<HistoryEntry> games) {
+    /** The player's best game with this number of digits. It is left out if there is none. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record BestWithDigits(int digits, BestView best) {
 
-        static HistoryView of(PlayerName player, List<FinishedGame> games) {
-            return new HistoryView(player.text(), games.stream().map(HistoryEntry::of).toList());
+        static BestWithDigits of(int digits, Optional<FinishedGame> best) {
+            return new BestWithDigits(digits, BestView.of(best));
+        }
+    }
+
+    record HistoryView(String player, List<BestWithDigits> best, List<HistoryEntry> games) {
+
+        static HistoryView of(PlayerName player, List<BestWithDigits> best, List<FinishedGame> games) {
+            return new HistoryView(player.text(), best, games.stream().map(HistoryEntry::of).toList());
         }
     }
 
