@@ -3,7 +3,8 @@
 **Model:** Claude Opus 5.6
 **Created:** 2026-12-31
 
-Status: **waiting for the author's decisions.**
+Status: **decided by the author, 2026-12-31** ("yup", to all proposals, including the new sentences for `spec.md` and
+the new rule in `CLAUDE.md`).
 
 > **About this file.** This review covers what changed since version 4: the time limit without an upper bound, the
 > best games in the history, the crossed-out digits, and the questions about one digit. The rules are in `REVIEW.md`.
@@ -26,12 +27,12 @@ Status: **waiting for the author's decisions.**
 
 | # | Pass | What happens | Requirement | Proposed | Author's decision |
 |---|---|---|---|---|---|
-| 1 | Bugs | On a phone, a double tap on *Ask about one digit* can press *Give up*. | NG-Hint.7, NG-End.3 | show messages below the buttons | open |
-| nit 1 | Compliance | *How to play* does not say which questions are refused. | NG-How.7, NG-Hint.5 | add two sentences | open |
-| nit 2 | Compliance | The tests of the best games also pass with a wrong rule. | NG-His.6, NG-Hint.4 | improve the tests | open |
-| nit 3 | Compliance | Other deliberate mistakes are not noticed. | see below | add tests | open |
-| nit 4 | Bugs | With the keyboard, the way to the digits changes the chosen place. | NG-Cross.6 | the Tab key stops only at the chosen place | open |
-| nit 5 | Compliance | `architecture.md` calls `Turn` a record. | none | correct the sentence | open |
+| 1 | Bugs | On a phone, a double tap on *Ask about one digit* can press *Give up*. | NG-Hint.7, NG-End.3 | show messages below the buttons | correct it |
+| nit 1 | Compliance | *How to play* does not say which questions are refused. | NG-How.7, NG-Hint.5 | add two sentences | correct it |
+| nit 2 | Compliance | The tests of the best games also pass with a wrong rule. | NG-His.6, NG-Hint.4 | improve the tests | correct it |
+| nit 3 | Compliance | Other deliberate mistakes are not noticed. | see below | add tests | correct it |
+| nit 4 | Bugs | With the keyboard, the way to the digits changes the chosen place. | NG-Cross.6 | the Tab key stops only at the chosen place | correct it |
+| nit 5 | Compliance | `architecture.md` calls `Turn` a record. | none | correct the sentence | correct it |
 
 ## Finding 1, with its example
 

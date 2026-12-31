@@ -29,7 +29,7 @@ middle and everything technical is around them. It is not a complete example of 
 | Dependency inversion | The rules do not call technical code directly. They receive what they need from outside. | `Game` receives a clock, and a function to call when the game ends. It does not know that this function saves the game. |
 | One place where the parts are put together | A part does not search for the other parts. It receives them. | `Main` creates the history and the password, and gives them to the server. |
 | No invalid objects | A value that breaks the rules cannot be created, so nobody has to check it again. | `GameNumber`, `PlayerName`, `FinishedGame`. A `Game` cannot be created with a time limit that is not allowed. |
-| Values that never change | A value that cannot change can be shared without risk. | `Answer`, `Turn` and `FinishedGame` are records. Only `Game` changes while it is played. |
+| Values that never change | A value that cannot change can be shared without risk. | `Answer`, `Guess`, `Hint` and `FinishedGame` are records. Only `Game` changes while it is played. |
 | Information hiding | A detail is known in one place only. | `SavedGame` defines which values of a game are in the file. `Replies` defines which values the browser receives. |
 | Simplicity | Build only what is needed now. | No framework and no database. There is no interface that has only one implementation. |
 

@@ -83,6 +83,11 @@ NG-End.5, NG-His.1, NG-His.4, NG-How.3 and NG-Lang.2, and the words *tries*, *ti
 *submit* in section 1. The page *How to play* explains the new possibilities (NG-How.7). The rules for guesses,
 answers and records stay the same.
 
+**What the review of version 5 changed.** `review/review-5.md` led to three changes in section 4: the text about
+questions on the page *How to play* also tells which questions are refused, the Tab key goes from the chosen place to
+the buttons, and messages during a game are below the buttons. They follow from the author's decisions on 2026-12-31
+about finding 1 and nits 1 and 4. No requirement changed.
+
 **What the marks mean.** They show where Claude helped to find gaps. The author reviewed and accepted
 every marked item.
 
@@ -679,7 +684,9 @@ Help during the game
   crosses are only your notes.
 - You can ask about one digit in one place. Enter the digit in this place, leave the
   other places empty and choose "Ask about one digit". The game answers true or
-  false. Each question counts as one try.
+  false. Each question counts as one try. You cannot ask the same question twice, or
+  ask about 0 in the first place. A question that is not allowed does not count as
+  a try.
 - False means only that the digit is not in this place. It can still be in another
   place.
 
@@ -709,8 +716,12 @@ Player: Ada                                           Time 0:43
 
 The game has as many places as its secret has digits. The last question got its answer, so the places are empty
 again. Every place is a dark gray rectangle, as at the end of a game, and an empty place shows an
-underscore, for example `5 _ 7 _`. The arrow keys left and right move from place to place. The key Backspace
+underscore, for example `5 _ 7 _`. The arrow keys left and right move from place to place. The Tab key
+goes from the chosen place to the buttons, and not to another place. The key Backspace
 removes the digit in the chosen place; if that place is already empty, it chooses the place on the left.
+
+During a game, a message such as "Enter exactly 4 digits." is shown below the three buttons, so that it never moves
+them. On the other pages, messages are at the top.
 
 In this sketch, X stands for the crossed digits 0, 6, 8 and 9. On the page, the digit can still be read under the X.
 On a narrow screen, the ten digits are in two rows.
@@ -824,7 +835,7 @@ player is deleted, the admin sees the list of players.
 | The clock shows the time of the whole game. If two won games with the same number of digits have the same number of tries, the faster one is better. | Saat, oyunun toplam süresini gösterir. Rakam sayısı ve deneme sayısı aynı olan iki kazanılmış oyundan daha kısa süren daha iyidir. |
 | Help during the game | Oyun sırasında yardım |
 | Below your guess, you see the digits 0 to 9. Choose a digit to cross it out, for example because it is not in the secret. Choose it again to remove the cross. The crosses are only your notes. | Tahmininizin altında 0'dan 9'a kadar rakamlar vardır. Bir rakamın üzerini çizmek için, örneğin gizli sayıda olmadığı için, o rakamı seçin. Çarpıyı kaldırmak için rakamı yeniden seçin. Çarpılar yalnızca sizin notlarınızdır. |
-| You can ask about one digit in one place. Enter the digit in this place, leave the other places empty and choose "Ask about one digit". The game answers true or false. Each question counts as one try. | Bir yerdeki tek bir rakamı sorabilirsiniz. Rakamı o yere girin, diğer yerleri boş bırakın ve "Bir rakamı sor" düğmesini seçin. Oyun doğru veya yanlış yanıtını verir. Her soru bir deneme sayılır. |
+| You can ask about one digit in one place. Enter the digit in this place, leave the other places empty and choose "Ask about one digit". The game answers true or false. Each question counts as one try. You cannot ask the same question twice, or ask about 0 in the first place. A question that is not allowed does not count as a try. | Bir yerdeki tek bir rakamı sorabilirsiniz. Rakamı o yere girin, diğer yerleri boş bırakın ve "Bir rakamı sor" düğmesini seçin. Oyun doğru veya yanlış yanıtını verir. Her soru bir deneme sayılır. Aynı soruyu iki kez soramazsınız ve ilk yerde 0'ı soramazsınız. Geçersiz bir soru deneme sayılmaz. |
 | False means only that the digit is not in this place. It can still be in another place. | Yanlış yanıtı yalnızca rakamın o yerde olmadığını gösterir. Rakam yine de başka bir yerde olabilir. |
 | You can give up at any time. Then the game shows the secret. | İstediğiniz zaman pes edebilirsiniz. O zaman oyun gizli sayıyı gösterir. |
 | Start game | Oyunu başlat |

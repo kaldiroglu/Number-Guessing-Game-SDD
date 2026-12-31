@@ -49,6 +49,9 @@ first day, and nothing more.
 - Every page fits a screen that is 360 pixels wide. The browser test checks each page in both languages, and
   with a name of 30 wide letters where a name is shown. (Added after the same kind of mistake was found in
   review 3 and in review 4.)
+- The page *How to play* tells every reason for which a guess or a question is refused. If the spec gets a new
+  reason, the text on the page changes in the same commit. (Added after the same kind of mistake was found in
+  review 4 and in review 5.)
 - English names and comments, American spelling. Turkish text belongs only in `tr.json` and in
   test data.
 - Every new `.md` file starts with the model name and the creation date.
